@@ -10,16 +10,15 @@ class FakeStreamlit:
         self.submitted = submitted
         self.session_state = {}
         self.messages = []
+        self.uploader_kwargs = None
 
-    def form(self, *args, **kwargs):
-        return nullcontext()
-
-    def form_submit_button(self, *args, **kwargs):
+    def button(self, *args, **kwargs):
         return self.submitted
 
     def file_uploader(self, *args, **kwargs):
         assert kwargs["type"] == ["pdf"]
-        assert "on_change" not in kwargs
+        assert callable(kwargs["on_change"])
+        self.uploader_kwargs = kwargs
         return self.selected
 
     def caption(self, message):
@@ -92,6 +91,21 @@ def test_selection_callback_persists_file_before_page_rerun(monkeypatch):
     }
 
 
+def test_uploader_is_outside_form_and_registers_capture_callback(monkeypatch):
+    fake_st = FakeStreamlit(FakeUpload(), submitted=False)
+    monkeypatch.setattr(uploader, "st", fake_st)
+
+    result = uploader.render_direct_pdf_upload(
+        FakeClient(), FakeUser(), "personal", key="test_upload"
+    )
+
+    assert result.uploaded is False
+    assert callable(fake_st.uploader_kwargs["on_change"])
+    assert fake_st.uploader_kwargs["args"] == (
+        "test_upload_file", "test_upload_captured_file"
+    )
+
+
 def test_valid_pdf_creates_signed_token_after_browser_selection(monkeypatch):
     payload = b"%PDF-1.7\\nvalid document"
     fake_st = FakeStreamlit(FakeUpload(payload=payload))
@@ -115,26 +129,9 @@ def test_valid_pdf_creates_signed_token_after_browser_selection(monkeypatch):
     assert fake_st.session_state["test_upload_uploaded_fingerprint"]
 
 
-def test_file_in_session_state_is_used_when_widget_return_is_empty(monkeypatch):
-    payload = b"%PDF-1.7\\nreceived in widget state"
-    fake_st = FakeStreamlit()
-    fake_st.session_state["test_upload_captured_file"] = {
-        "name": "document.pdf", "payload": payload,
-    }
-    client = FakeClient()
-    monkeypatch.setattr(uploader, "st", fake_st)
-
-    result = uploader.render_direct_pdf_upload(
-        client, FakeUser(), "personal", key="test_upload"
-    )
-
-    assert result.uploaded is True
-    assert client.storage.bucket.calls[0][2] == payload
-
-
 def test_captured_file_survives_widget_rerun(monkeypatch):
     payload = b"%PDF-1.7\\nselected before rerun"
-    fake_st = FakeStreamlit()
+    fake_st = FakeStreamlit(submitted=True)
     fake_st.session_state["test_upload_captured_file"] = {
         "name": "document.pdf", "payload": payload,
     }
@@ -152,7 +149,7 @@ def test_captured_file_survives_widget_rerun(monkeypatch):
 
 
 def test_no_selection_does_not_attempt_upload(monkeypatch):
-    fake_st = FakeStreamlit(submitted=False)
+    fake_st = FakeStreamlit(submitted=True)
     monkeypatch.setattr(uploader, "st", fake_st)
     result = uploader.render_direct_pdf_upload(FakeClient(), FakeUser())
     assert result.uploaded is False
@@ -194,7 +191,7 @@ def test_supabase_sdk_error_is_not_marked_uploaded(monkeypatch):
     assert "sowia_pdf_upload_uploaded_fingerprint" not in fake_st.session_state
 
 
-def test_selection_waits_for_explicit_form_submission(monkeypatch):
+def test_selection_waits_for_explicit_button_click(monkeypatch):
     fake_st = FakeStreamlit(FakeUpload(), submitted=False)
     client = FakeClient()
     monkeypatch.setattr(uploader, "st", fake_st)
