@@ -17,7 +17,7 @@ existante `public.sowia_growth_leads`.
 ## Configuration Render
 
 Créer un Cron Job Python sur la branche dédiée, région Frankfurt, plan Starter,
-avec la commande de build `pip install -r requirements.txt`, la commande de
+avec la commande de build `pip install -r requirements-growth-worker.txt`, la commande de
 démarrage `python growth_prospecting_worker.py` et le calendrier UTC
 `0 8 * * *` (tous les jours à 08:00 UTC).
 
