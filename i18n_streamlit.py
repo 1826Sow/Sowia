@@ -72,6 +72,34 @@ def _translate_html_headings(value, language, translate):
     return value
 
 
+def _translate_html_text_nodes(value, language, translate):
+    """Translate only exact catalogue matches in visible HTML text nodes.
+
+    Tags, attributes, CSS, URLs and unknown/user-authored text are preserved.
+    """
+    from html import escape, unescape
+
+    parts = re.split(r"(<[^>]*>)", value)
+    output = []
+    for part in parts:
+        if not part or part.startswith("<"):
+            output.append(part)
+            continue
+        decoded = unescape(part)
+        stripped = decoded.strip()
+        if not stripped:
+            output.append(part)
+            continue
+        translated = _translate_catalogue_only(stripped, language, translate)
+        if translated == stripped:
+            output.append(part)
+            continue
+        leading = decoded[: len(decoded) - len(decoded.lstrip())]
+        trailing = decoded[len(decoded.rstrip()):]
+        output.append(leading + escape(translated, quote=False) + trailing)
+    return "".join(output)
+
+
 def _translate_markdown_text(value, language, translate):
     """Translate exact UI phrases line by line while preserving Markdown."""
     output = []
@@ -90,7 +118,9 @@ def _translate_markdown_text(value, language, translate):
         # Translate only explicit heading/title/kicker elements, never paragraph copy,
         # CSS, attributes, URLs or user-authored content.
         if "<" in line and ">" in line:
-            output.append(_translate_html_headings(line, language, translate))
+            localized_html = _translate_html_headings(line, language, translate)
+            localized_html = _translate_html_text_nodes(localized_html, language, translate)
+            output.append(localized_html)
             continue
 
         ending = "\n" if line.endswith("\n") else ""
