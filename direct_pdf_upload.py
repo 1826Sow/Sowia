@@ -1,6 +1,7 @@
 """Reliable browser-native PDF upload through Streamlit and Supabase Storage."""
 from types import SimpleNamespace
 import hashlib
+import uuid
 
 import streamlit as st
 
@@ -40,7 +41,13 @@ def render_direct_pdf_upload(
     client, user, workspace_id="personal", *, key="sowia_pdf_upload"
 ):
     """Capture a browser selection and upload it only after an explicit click."""
-    widget_key = key + "_file"
+    # A browser can keep displaying a selected filename after its Streamlit
+    # websocket session has reconnected, even though the server-side upload
+    # object has been discarded. Rotate the widget key on that condition so
+    # the stale browser selection is cleared and can be uploaded again.
+    widget_nonce_key = key + "_widget_nonce"
+    widget_nonce = st.session_state.get(widget_nonce_key, "initial")
+    widget_key = key + "_file_" + str(widget_nonce)
     captured_key = key + "_captured_file"
 
     # Let Streamlit complete its normal browser-to-server transfer. The 10 MB
@@ -96,13 +103,24 @@ def render_direct_pdf_upload(
 
     has_file = isinstance(captured, dict) and isinstance(captured.get("payload"), bytes)
     if not has_file:
+        notice_key = key + "_upload_notice"
+        notice = st.session_state.pop(notice_key, None)
+        if notice:
+            st.warning(notice)
         if submitted:
-            st.error(
-                "Le navigateur affiche le nom du PDF, mais le serveur n'a reçu aucun contenu. "
-                "Le transfert n'a pas été lancé ; réessayez après la fin du chargement."
+            # Do not leave a stale filename selected in the browser. Streamlit
+            # can retain the frontend label after a websocket reconnect while
+            # the server-side UploadedFile has already been evicted.
+            st.session_state.pop(captured_key, None)
+            st.session_state[notice_key] = (
+                "La connexion de transfert a été interrompue avant la réception du PDF. "
+                "La sélection précédente a été réinitialisée : choisissez à nouveau le fichier, "
+                "attendez la fin du chargement, puis relancez le transfert."
             )
+            st.session_state[widget_nonce_key] = uuid.uuid4().hex
+            st.rerun()
         else:
-            st.caption("Choisissez un PDF, puis appuyez sur le bouton de transfert.")
+            st.caption("Choisissez un PDF, attendez la fin du chargement, puis appuyez sur le bouton de transfert.")
         return SimpleNamespace(uploaded=False, file_name=None, file_size=None, file_path=None, upload_error=None)
 
     filename = str(captured.get("name") or "document.pdf")
