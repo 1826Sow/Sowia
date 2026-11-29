@@ -9043,11 +9043,11 @@ elif page == "SOWIA CONTROL CENTER":
             "Détail": subscription_detail,
         })
 
+        # Contrôle HTTP public strictement en lecture seule; aucune configuration n'est modifiée.
+        checks.extend(sowia_service_health.build_service_checks())
         st.markdown("#### État des composants")
         st.dataframe(checks, use_container_width=True, hide_index=True)
 
-        # Contrôle HTTP public strictement en lecture seule; aucune configuration n'est modifiée.
-        checks.extend(sowia_service_health.build_service_checks())
         technical_alerts = sowia_global_alerts.build_technical_alerts(checks)
         st.markdown("#### 🗂️ Journal des incidents")
         incident_rows = []
