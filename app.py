@@ -1880,7 +1880,7 @@ if page == "Accueil":
     for key_col, (label, description, destination) in zip(key_action_cols, key_actions):
         with key_col:
             with st.container(border=True):
-                st.markdown(f"**{label}**")
+                st.markdown(f"**{translate_ui(label, language)}**")
                 st.caption(description)
                 st.button("Ouvrir", key=f"home_key_{destination}", use_container_width=True,
                           on_click=go_to_page, args=(destination,))
@@ -1956,7 +1956,7 @@ if page == "Accueil":
                 with folder_cols[index % 2]:
                     # Normalize the visible product name without changing internal route keys.
                     st.markdown(f"**{destination.replace('SOWIA', 'SOW IA').replace('Sowia', 'SOW IA')}**")
-                    st.caption(description.replace("SOWIA", "SOW IA").replace("Sowia", "SOW IA"))
+                    st.caption(translate_ui(description.replace("SOWIA", "SOW IA").replace("Sowia", "SOW IA"), language))
                     st.button("Ouvrir", key=f"home_folder_{destination}", use_container_width=True,
                               on_click=go_to_page, args=(destination,))
     st.caption("Les dossiers organisent l'accès aux fonctions existantes ; ils ne suppriment ni ne modifient les données des projets.")
@@ -1976,11 +1976,11 @@ elif page == "Hub SOWIA":
     )
     top_metrics = st.columns(3)
     with top_metrics[0]:
-        st.metric("Espace actif", workspace_title)
+        st.metric(translate_ui("Espace actif", language), translate_ui(workspace_title, language))
     with top_metrics[1]:
-        st.metric("Compte", "Connecté" if cloud_mode and current_user is not None else "Mode local")
+        st.metric(translate_ui("Compte", language), translate_ui("Connecté" if cloud_mode and current_user is not None else "Mode local", language))
     with top_metrics[2]:
-        st.metric("Accès administration", "Autorisé" if is_sowia_admin else "Non attribué")
+        st.metric(translate_ui("Accès administration", language), translate_ui("Autorisé" if is_sowia_admin else "Non attribué", language))
 
     # Compact resume panel: reads only the signed-in user's active workspace.
     import dashboard_overview
@@ -2005,7 +2005,7 @@ elif page == "Hub SOWIA":
         unsafe_allow_html=True,
     )
     st.caption("Le registre persistant est accessible dans « Mes échanges & projets ». Les conversations anciennes et les fichiers existants ne sont pas importés automatiquement.")
-    st.markdown("#### Accès rapides")
+    st.markdown("#### " + translate_ui("Accès rapides", language))
     hub_quick_access = [
         ("💬 Mes échanges & projets", "Mes échanges & projets", "Gérer vos projets, leurs statuts et les livrables associés."),
         ("↩ Reprendre mes échanges", "Historique", "Retrouver les conversations disponibles."),
@@ -2020,10 +2020,10 @@ elif page == "Hub SOWIA":
             with st.container(border=True):
                 if destination == "SOWIA NIGHT EXCHANGE":
                     st.image("assets/sections/night-exchange.svg", use_container_width=True)
-                st.markdown(f"**{label.replace('SOWIA', 'SOW IA').replace('Sowia', 'SOW IA')}**")
+                st.markdown(f"**{translate_ui(label.replace('SOWIA', 'SOW IA').replace('Sowia', 'SOW IA'), language)}**")
                 if destination == "SOWIA NIGHT EXCHANGE":
                     st.markdown("**BOURSE AUX APPLICATIONS**")
-                st.caption(description.replace("SOWIA", "SOW IA").replace("Sowia", "SOW IA"))
+                st.caption(translate_ui(description.replace("SOWIA", "SOW IA").replace("Sowia", "SOW IA"), language))
                 st.button("Ouvrir", key=f"hub_quick_{index}", use_container_width=True,
                           on_click=go_to_page, args=(destination,))
     st.image("assets/sections/final-tech.svg", use_container_width=True)
@@ -2032,16 +2032,16 @@ elif page == "Hub SOWIA":
         '<div class="sowia-final-tech-title">🧪 FINAL TECH</div>',
         unsafe_allow_html=True,
     )
-    st.caption("Espace Final Tech — protocole de double approbation et contrôles associés.")
+    st.caption(translate_ui("Espace Final Tech — protocole de double approbation et contrôles associés.", language))
     st.link_button(
-        "Consulter la documentation Final Tech",
+        translate_ui("Consulter la documentation Final Tech", language),
         "https://github.com/1826Sow/Sowia/blob/main/docs/FINAL_TEC_DUAL_APPROVAL_PROTOCOL.md",
         use_container_width=True,
     )
     st.divider()
-    st.markdown("### 👤 Espace Personnel")
+    st.markdown("### " + translate_ui("👤 Espace Personnel", language))
     st.image("assets/workspaces/personal.svg", use_container_width=True)
-    st.caption("Vos outils quotidiens, votre mémoire et vos documents privés.")
+    st.caption(translate_ui("Vos outils quotidiens, votre mémoire et vos documents privés.", language))
     personal_items = [
         ("💬 Assistant IA", "Assistant IA", "Dialoguer avec SOW IA"),
         ("🧠 Mémoire", "Ma mémoire", "Retrouver vos informations utiles"),
@@ -2054,11 +2054,11 @@ elif page == "Hub SOWIA":
             with col:
                 with st.container(border=True):
                     st.markdown(f"**{label}**")
-                    st.caption(description)
+                    st.caption(translate_ui(description, language))
                     st.button("Ouvrir", key=f"hub_personal_{destination}", use_container_width=True,
                               on_click=go_to_page, args=(destination,))
     st.divider()
-    st.markdown("### 🏢 Espace Professionnel")
+    st.markdown("### " + translate_ui("🏢 Espace Professionnel", language))
     st.image("assets/workspaces/professional.svg", use_container_width=True)
     if premium_active:
         st.caption("Votre espace professionnel Premium est disponible. Les données restent séparées de l’espace personnel.")
@@ -2341,16 +2341,16 @@ elif page == "Hub SOWIA":
             st.info("Connectez-vous à votre espace sécurisé pour consulter et gérer vos PDF privés. Les paiements restent désactivés.")
         st.divider()
     st.markdown(
-        '<div class="partner-intro"><h3>🤝 Construisons des partenariats utiles et durables</h3>'
-        '<p>SOW IA développe une plateforme destinée à simplifier le travail, éclairer les décisions et créer de nouvelles opportunités. '
-        'Nous souhaitons collaborer avec des startups, entreprises, experts, intégrateurs et acteurs technologiques.</p></div>',
+        '<div class="partner-intro"><h3>' + translate_ui("🤝 Construisons des partenariats utiles et durables", language) + '</h3>'
+        '<p>' + translate_ui("SOW IA développe une plateforme destinée à simplifier le travail, éclairer les décisions et créer de nouvelles opportunités.", language) + ' '
+        + translate_ui("Nous souhaitons collaborer avec des startups, entreprises, experts, intégrateurs et acteurs technologiques.", language) + '</p></div>',
         unsafe_allow_html=True,
     )
     st.markdown(
         '<div class="trust-row">'
-        '<div class="trust-item"><strong>🔎 Une approche transparente</strong><span>Les informations, sources, limites et validations humaines doivent rester visibles.</span></div>'
-        '<div class="trust-item"><strong>🧩 Une plateforme évolutive</strong><span>Des outils métiers, documents, recherche et espaces professionnels réunis progressivement.</span></div>'
-        '<div class="trust-item"><strong>🌐 Une ambition ouverte</strong><span>Des collaborations multiculturelles et multilingues, avec des offres adaptées aux marchés.</span></div>'
+        '<div class="trust-item"><strong>' + translate_ui("🔎 Une approche transparente", language) + '</strong><span>' + translate_ui("Les informations, sources, limites et validations humaines doivent rester visibles.", language) + '</span></div>'
+        '<div class="trust-item"><strong>' + translate_ui("🧩 Une plateforme évolutive", language) + '</strong><span>' + translate_ui("Des outils métiers, documents, recherche et espaces professionnels réunis progressivement.", language) + '</span></div>'
+        '<div class="trust-item"><strong>' + translate_ui("🌐 Une ambition ouverte", language) + '</strong><span>' + translate_ui("Des collaborations multiculturelles et multilingues, avec des offres adaptées aux marchés.", language) + '</span></div>'
         '</div>',
         unsafe_allow_html=True,
     )
