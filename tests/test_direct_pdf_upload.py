@@ -27,6 +27,12 @@ class FakeStreamlit:
     def error(self, message):
         self.messages.append(("error", message))
 
+    def warning(self, message):
+        self.messages.append(("warning", message))
+
+    def rerun(self):
+        raise RuntimeError("rerun requested")
+
     def success(self, message):
         self.messages.append(("success", message))
 
@@ -102,7 +108,7 @@ def test_uploader_is_outside_form_and_registers_capture_callback(monkeypatch):
     assert result.uploaded is False
     assert callable(fake_st.uploader_kwargs["on_change"])
     assert fake_st.uploader_kwargs["args"] == (
-        "test_upload_file", "test_upload_captured_file"
+        "test_upload_file_initial", "test_upload_captured_file"
     )
 
 
@@ -151,10 +157,13 @@ def test_captured_file_survives_widget_rerun(monkeypatch):
 def test_no_selection_does_not_attempt_upload(monkeypatch):
     fake_st = FakeStreamlit(submitted=True)
     monkeypatch.setattr(uploader, "st", fake_st)
-    result = uploader.render_direct_pdf_upload(FakeClient(), FakeUser())
-    assert result.uploaded is False
-    assert result.file_name is None
-    assert result.upload_error is None
+    try:
+        uploader.render_direct_pdf_upload(FakeClient(), FakeUser())
+    except RuntimeError as exc:
+        assert str(exc) == "rerun requested"
+    else:
+        raise AssertionError("A missing browser payload should reset the uploader")
+    assert fake_st.session_state["sowia_pdf_upload_widget_nonce"] != "initial"
 
 
 def test_non_pdf_extension_is_rejected_before_upload(monkeypatch):
@@ -203,3 +212,25 @@ def test_selection_waits_for_explicit_button_click(monkeypatch):
     assert result.uploaded is False
     assert client.storage.bucket.calls == []
     assert any("PDF prêt" in message for kind, message in fake_st.messages if kind == "caption")
+
+
+def test_missing_server_payload_resets_stale_browser_selection(monkeypatch):
+    fake_st = FakeStreamlit(selected=None, submitted=True)
+    fake_st.session_state["test_upload_captured_file"] = None
+    monkeypatch.setattr(uploader, "st", fake_st)
+
+    try:
+        uploader.render_direct_pdf_upload(
+            FakeClient(), FakeUser(), "personal", key="test_upload"
+        )
+    except RuntimeError as exc:
+        assert str(exc) == "rerun requested"
+    else:
+        raise AssertionError("The stale selection should trigger a clean rerun")
+
+    assert fake_st.session_state["test_upload_widget_nonce"] != "initial"
+    assert "test_upload_captured_file" not in fake_st.session_state
+    assert "sélection précédente a été réinitialisée" in fake_st.session_state[
+        "test_upload_upload_notice"
+    ]
+    assert fake_st.uploader_kwargs["key"].startswith("test_upload_file_initial")
