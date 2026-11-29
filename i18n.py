@@ -1698,3 +1698,14 @@ _POST_LOGIN_TRANSLATIONS["English"].update({
     "CENTRE DE PILOTAGE GLOBAL": "GLOBAL CONTROL CENTER",
     "Aucune action évaluée dans cette session. Ajoutez une première action pour démarrer.": "No actions evaluated in this session. Add a first action to get started."
 });
+
+
+def resolve_ui_language(session_state):
+    """Use account language after sign-in, otherwise the pre-login selection."""
+    if not hasattr(session_state, "get"):
+        return "Français"
+    return (
+        session_state.get("sowia_language")
+        or session_state.get("sowia_pre_auth_language")
+        or "Français"
+    )
