@@ -1880,7 +1880,7 @@ if page == "Accueil":
     for key_col, (label, description, destination) in zip(key_action_cols, key_actions):
         with key_col:
             with st.container(border=True):
-                st.markdown(f"**{label}**")
+                st.markdown(f"**{translate_ui(label, language)}**")
                 st.caption(description)
                 st.button("Ouvrir", key=f"home_key_{destination}", use_container_width=True,
                           on_click=go_to_page, args=(destination,))
@@ -2023,7 +2023,7 @@ elif page == "Hub SOWIA":
                 st.markdown(f"**{translate_ui(label.replace('SOWIA', 'SOW IA').replace('Sowia', 'SOW IA'), language)}**")
                 if destination == "SOWIA NIGHT EXCHANGE":
                     st.markdown("**BOURSE AUX APPLICATIONS**")
-                st.caption(description.replace("SOWIA", "SOW IA").replace("Sowia", "SOW IA"))
+                st.caption(translate_ui(description.replace("SOWIA", "SOW IA").replace("Sowia", "SOW IA"), language))
                 st.button("Ouvrir", key=f"hub_quick_{index}", use_container_width=True,
                           on_click=go_to_page, args=(destination,))
     st.image("assets/sections/final-tech.svg", use_container_width=True)
@@ -2032,16 +2032,16 @@ elif page == "Hub SOWIA":
         '<div class="sowia-final-tech-title">🧪 FINAL TECH</div>',
         unsafe_allow_html=True,
     )
-    st.caption("Espace Final Tech — protocole de double approbation et contrôles associés.")
+    st.caption(translate_ui("Espace Final Tech — protocole de double approbation et contrôles associés.", language))
     st.link_button(
-        "Consulter la documentation Final Tech",
+        translate_ui("Consulter la documentation Final Tech", language),
         "https://github.com/1826Sow/Sowia/blob/main/docs/FINAL_TEC_DUAL_APPROVAL_PROTOCOL.md",
         use_container_width=True,
     )
     st.divider()
     st.markdown("### " + translate_ui("👤 Espace Personnel", language))
     st.image("assets/workspaces/personal.svg", use_container_width=True)
-    st.caption("Vos outils quotidiens, votre mémoire et vos documents privés.")
+    st.caption(translate_ui("Vos outils quotidiens, votre mémoire et vos documents privés.", language))
     personal_items = [
         ("💬 Assistant IA", "Assistant IA", "Dialoguer avec SOW IA"),
         ("🧠 Mémoire", "Ma mémoire", "Retrouver vos informations utiles"),
@@ -2054,11 +2054,11 @@ elif page == "Hub SOWIA":
             with col:
                 with st.container(border=True):
                     st.markdown(f"**{label}**")
-                    st.caption(description)
+                    st.caption(translate_ui(description, language))
                     st.button("Ouvrir", key=f"hub_personal_{destination}", use_container_width=True,
                               on_click=go_to_page, args=(destination,))
     st.divider()
-    st.markdown("### 🏢 Espace Professionnel")
+    st.markdown("### " + translate_ui("🏢 Espace Professionnel", language))
     st.image("assets/workspaces/professional.svg", use_container_width=True)
     if premium_active:
         st.caption("Votre espace professionnel Premium est disponible. Les données restent séparées de l’espace personnel.")
