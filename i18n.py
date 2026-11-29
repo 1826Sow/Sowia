@@ -1273,7 +1273,7 @@ _DASHBOARD_TRANSLATIONS = {
         "Des outils métiers, documents, recherche et espaces professionnels réunis progressivement.": "Business tools, documents, search and professional workspaces brought together progressively.",
         "Une ambition ouverte": "An open ambition",
         "Des collaborations multiculturelles et multilingues, avec des offres adaptées aux marchés.": "Multicultural and multilingual collaboration, with offers adapted to each market.",
-        "Notre priorité : des partenariats vérifiables, des objectifs mesurables et une création de valeur réciproque.": "Our priority: verifiable partnerships, measurable objectives and reciprocal value creation."
+        "Notre priorité : des partenariats vérifiables, des objectifs mesurables et une création de valeur réciproque.": "Our priority: verifiable partnerships, measurable objectives and reciprocal value creation.",
         "🛡️ SOW IA GLOBAL TRUST": "🛡️ SOW IA GLOBAL TRUST",
         "Un cadre de confiance fondé sur les collaborations acceptées, des évaluations réciproques et des signalements confidentiels.": "A trust framework based on accepted collaborations, mutual reviews and confidential reports.",
         "Évaluer une collaboration": "Review a collaboration",
