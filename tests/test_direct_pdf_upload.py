@@ -105,6 +105,8 @@ def test_component_receives_only_signed_capability_and_public_key(monkeypatch):
 
     assert result.uploaded is False
     data = calls[0]["data"]
+    assert callable(calls[0]["on_uploaded_change"])
+    assert callable(calls[0]["on_failed_change"])
     assert data["signed_url"].startswith("https://project.supabase.co/storage/")
     assert data["public_key"] == "sb_publishable_public_test"
     assert data["path"].startswith("user-123/personal/")
