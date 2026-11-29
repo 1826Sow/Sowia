@@ -31,3 +31,15 @@ def test_dashboard_copy_is_translated_in_every_supported_language(source, langua
     translated = translate(source, language)
     assert translated
     assert translated != source, f"{source!r} is untranslated for {language}"
+
+
+def test_dashboard_catalogue_is_complete_without_network_fallback():
+    from i18n import _DASHBOARD_TRANSLATIONS
+
+    english_sources = set(_DASHBOARD_TRANSLATIONS["English"])
+    for language in LANGUAGES[1:]:
+        catalogue = _DASHBOARD_TRANSLATIONS[language]
+        missing = english_sources - set(catalogue)
+        assert not missing, f"{language} is missing curated dashboard translations: {sorted(missing)}"
+        untranslated = [source for source in english_sources if catalogue[source] == source]
+        assert not untranslated, f"{language} contains untranslated dashboard labels: {sorted(untranslated)}"
