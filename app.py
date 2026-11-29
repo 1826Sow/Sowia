@@ -3,10 +3,10 @@ import uuid
 import html
 import streamlit as st
 from settings import get_setting
-from i18n import LANGUAGES as SOWIA_LANGUAGES, translate as translate_ui
+from i18n import LANGUAGES as SOWIA_LANGUAGES, resolve_ui_language, translate as translate_ui
 from i18n_streamlit import install_streamlit_localization
 
-install_streamlit_localization(st, translate_ui, lambda: st.session_state.get("sowia_language", "Français"))
+install_streamlit_localization(st, translate_ui, lambda: resolve_ui_language(st.session_state))
 
 # Keep only the lightweight configuration and authentication dependencies before login.
 from config import APP_NAME
