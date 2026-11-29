@@ -915,6 +915,7 @@ import sowia_global_alerts
 import sowia_business_card
 import project_registry_ui
 import agent_studio_ui
+import sowia_service_health
 from document_templates import PROFESSIONAL_TEMPLATE_NAMES, get_professional_template
 from memory_export import format_memory_export
 from memory_engine import select_relevant_memories
@@ -9042,6 +9043,8 @@ elif page == "SOWIA CONTROL CENTER":
             "Détail": subscription_detail,
         })
 
+        # Contrôle HTTP public strictement en lecture seule; aucune configuration n'est modifiée.
+        checks.extend(sowia_service_health.build_service_checks())
         st.markdown("#### État des composants")
         st.dataframe(checks, use_container_width=True, hide_index=True)
 
