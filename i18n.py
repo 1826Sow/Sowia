@@ -1457,6 +1457,9 @@ def translate(text: str, language: str = "Français", *, allow_fallback: bool = 
     # Merge the original catalogue with the additional navigation labels.
     # Separate dictionaries prevent duplicate language keys from overwriting
     # the broader translation catalogue during module loading.
+    translated = _COMMON_AUTH_LANDING.get(language, {}).get(text)
+    if translated is not None:
+        return translated
     translated = _BASE_TRANSLATIONS.get(language, {}).get(text)
     if translated is not None:
         return translated
