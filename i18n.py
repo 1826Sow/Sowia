@@ -1553,7 +1553,7 @@ _POST_LOGIN_TRANSLATIONS["English"].update({
     "projet(s) non terminé(s) parmi les projets affichés.": "unfinished project(s) among the displayed projects.",
     "Dernière activité :": "Last activity:",
     "Actions rapides": "Quick Actions", "Choisissez une tâche : le message sera préparé dans l’assistant, sans être envoyé automatiquement.": "Choose a task: the message will be prepared in the assistant without being sent automatically.",
-    "Échanges récents": "Recent conversations", "Projets récents": "Recent projects",
+    "Échanges récents": "Recent exchanges", "Projets récents": "Recent projects",
     "En cours": "In progress", "À tester": "To test", "Validé": "Approved", "Terminé": "Completed",
     "Opportunités & revenus": "Opportunities & Revenue",
     "Paramètres & accessibilité": "Settings & Accessibility",
