@@ -39,44 +39,53 @@ def create_signed_pdf_upload(client, user, workspace_id="personal"):
 def render_direct_pdf_upload(
     client, user, workspace_id="personal", *, key="sowia_pdf_upload"
 ):
-    """Capture the browser selection first, then transfer it through Supabase."""
+    """Capture a browser selection outside forms, then transfer it on button click."""
     widget_key = key + "_file"
     captured_key = key + "_captured_file"
-    # A form prevents processing an incomplete browser selection during an
-    # intermediate uploader rerun. Transfer begins only after explicit submit.
-    with st.form(key=key + "_form", clear_on_submit=False):
-        selected = st.file_uploader(
-            "Choisir le PDF à transférer",
-            type=["pdf"],
-            accept_multiple_files=False,
-            key=widget_key,
-            help="PDF uniquement · 10 Mo maximum.",
-            max_upload_size=10,
-        )
-        submitted = st.form_submit_button(
-            "Transférer vers le Laboratoire PDF",
-            type="primary",
-            use_container_width=True,
-        )
 
-    if not submitted:
+    # Keep the uploader outside st.form: its on_change callback must run as soon
+    # as the browser finishes uploading the file, before the next page rerun.
+    selected = st.file_uploader(
+        "Choisir le PDF à transférer",
+        type=["pdf"],
+        accept_multiple_files=False,
+        key=widget_key,
+        help="PDF uniquement · 10 Mo maximum.",
+        max_upload_size=10,
+        on_change=_capture_uploaded_pdf,
+        args=(widget_key, captured_key),
+    )
+
+    captured = st.session_state.get(captured_key)
+    if not isinstance(captured, dict) or not isinstance(captured.get("payload"), bytes):
         if selected is not None:
-            st.caption("PDF prêt. Appuyez sur « Transférer vers le Laboratoire PDF » pour lancer l’envoi sécurisé.")
-        else:
-            st.caption("Choisissez un PDF, puis appuyez sur « Transférer vers le Laboratoire PDF ».")
+            try:
+                payload = selected.getvalue()
+                captured = {
+                    "name": str(getattr(selected, "name", "") or "document.pdf"),
+                    "payload": payload,
+                }
+                st.session_state[captured_key] = captured
+            except Exception:
+                captured = None
+
+    has_file = isinstance(captured, dict) and isinstance(captured.get("payload"), bytes)
+    if not has_file:
+        st.caption("Choisissez un PDF. Une fois son nom affiché, appuyez sur le bouton de transfert.")
         return SimpleNamespace(uploaded=False, file_name=None, file_size=None, file_path=None, upload_error=None)
 
-    if selected is not None:
-        filename = str(getattr(selected, "name", "") or "document.pdf")
-        payload = selected.getvalue()
-        st.session_state[captured_key] = {"name": filename, "payload": payload}
-    else:
-        captured = st.session_state.get(captured_key)
-        if not isinstance(captured, dict) or not isinstance(captured.get("payload"), bytes):
-            st.error("Le navigateur n’a pas transmis le PDF au serveur. Sélectionnez-le à nouveau puis relancez le transfert.")
-            return SimpleNamespace(uploaded=False, file_name=None, file_size=None, file_path=None, upload_error="Fichier non reçu par le serveur.")
-        filename = str(captured.get("name") or "document.pdf")
-        payload = captured["payload"]
+    filename = str(captured.get("name") or "document.pdf")
+    payload = captured["payload"]
+    st.caption(f"PDF prêt : {filename} · {len(payload) / 1048576:.2f} Mo")
+
+    submitted = st.button(
+        "Transférer vers le Laboratoire PDF",
+        key=key + "_submit",
+        type="primary",
+        use_container_width=True,
+    )
+    if not submitted:
+        return SimpleNamespace(uploaded=False, file_name=filename, file_size=len(payload), file_path=None, upload_error=None)
 
     if not filename.lower().endswith(".pdf"):
         error = "Format non PDF."
@@ -91,7 +100,6 @@ def render_direct_pdf_upload(
         st.error("Le fichier sélectionné ne semble pas être un PDF valide.")
         return SimpleNamespace(uploaded=False, file_name=filename, file_size=len(payload), file_path=None, upload_error=error)
 
-    st.caption(f"Fichier sélectionné : {filename} · {len(payload) / 1048576:.2f} Mo")
     fingerprint = hashlib.sha256(filename.encode("utf-8") + bytes([0]) + payload).hexdigest()
     fingerprint_key = key + "_uploaded_fingerprint"
     if st.session_state.get(fingerprint_key) == fingerprint:
