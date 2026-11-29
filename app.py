@@ -24,6 +24,8 @@ from sowia_supabase_auth import (
     create_user_client,
     github_authorization_url,
     read_email_auth_fragment,
+    request_password_recovery,
+    update_recovered_password,
     sign_out,
 )
 from session_security import clear_private_session_state, clear_workspace_session_state, clear_stale_document_delete_confirmation, clear_authenticated_session_state, logout_authenticated_session
