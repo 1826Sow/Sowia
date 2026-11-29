@@ -14,8 +14,18 @@ _LOCALIZABLE_STREAMLIT_CALLS = (
     "toggle", "file_uploader", "date_input", "time_input",
     "number_input", "slider", "select_slider", "multiselect",
     "expander", "metric", "markdown", "text", "tabs", "status", "chat_input",
-    "spinner", "progress",
+    "spinner", "progress", "write",
 )
+
+
+def _translate_catalogue_only(value, language, translate):
+    """Translate only exact catalogue entries; fail closed for unknown translators."""
+    try:
+        return translate(value, language, allow_fallback=False)
+    except TypeError:
+        # A translator without strict catalogue mode cannot safely distinguish
+        # interface labels from user-authored text, so preserve the original.
+        return value
 
 
 def _translate_markdown_phrase(value, language, translate, *, allow_fallback=False):
@@ -131,7 +141,16 @@ def install_streamlit_localization(st_module, translate, get_language):
             label_index = 1 if __bound else 0
             mutable_args = list(args)
 
-            if len(mutable_args) > label_index and isinstance(mutable_args[label_index], str):
+            if __method == "write":
+                # st.write may display user-authored text. Translate only exact
+                # curated UI labels; never apply automatic fallback translation
+                # to project names, conversations, files or free-form content.
+                mutable_args = [
+                    _translate_catalogue_only(value, language, translate)
+                    if isinstance(value, str) else value
+                    for value in mutable_args
+                ]
+            elif len(mutable_args) > label_index and isinstance(mutable_args[label_index], str):
                 first = mutable_args[label_index]
                 if __method == "markdown":
                     first = _translate_markdown_text(first, language, translate)

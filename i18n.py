@@ -1209,6 +1209,216 @@ _POST_LOGIN_TRANSLATIONS = {
     }
 }
 
+
+# Complete the post-login dashboard catalogue. These are fixed interface labels;
+# user projects, conversations, files and other user-authored content are not translated.
+_POST_LOGIN_TRANSLATIONS["English"].update({
+    "Votre compte et vos espaces de travail": "Your account and workspaces",
+    "Toutes les catégories et leurs rubriques sont accessibles ici.": "All categories and their sections are available here.",
+    "Espace professionnel sécurisé": "Secure professional workspace",
+    "Connecté": "Connected",
+    "Accès administrateur": "Administration access",
+    "Non attribué": "Not assigned",
+    "Reprendre mon activité": "Resume my activity",
+    "Vos derniers projets et discussions dans l’espace actif.": "Your latest projects and discussions in the active space.",
+    "Les espaces Personnel et Professionnel restent strictement séparés.": "Personal and Professional spaces remain strictly separate.",
+    "Projets récents": "Recent projects",
+    "Projets affichés": "Projects displayed",
+    "projet(s) non terminé(s) parmi les projets affichés.": "unfinished project(s) among the projects displayed.",
+    "En cours": "In progress",
+    "Modifié le": "Modified on",
+    "Échanges récents": "Recent exchanges",
+    "Dernière activité :": "Last activity:",
+    "Actions rapides": "Quick Actions",
+    "Choisissez une tâche : le message sera préparé dans l’assistant, sans être envoyé automatiquement.": "Choose a task: the message will be prepared in the wizard, without being sent automatically.",
+    "CENTRE DE PILOTAGE PERSONNEL": "PERSONAL CONTROL CENTER",
+    "Mes discussions & projets": "My discussions & projects",
+    "Retrouvez vos conversations, reprenez vos travaux, accédez à vos documents et gardez vos projets au même endroit.": "Find your conversations, resume your work, access your documents and keep your projects in one place.",
+    "Les données restent isolées entre vos espaces Personnel et Professionnel.": "Data remains isolated between your Personal and Professional spaces.",
+    "À tester": "To test",
+    "Validé": "Validated",
+    "Terminé": "Completed",
+    "Le registre persistant est accessible dans « Mes échanges & projets ».": "The persistent register is available in “My discussions & projects”.",
+    "Les anciennes conversations et les fichiers existants ne sont pas importés automatiquement.": "Old conversations and existing files are not imported automatically.",
+    "Accès rapide": "Quick Access",
+    "Gérez vos projets, leurs statuts et les livrables associés.": "Manage your projects, their statuses and associated deliverables.",
+    "Continuer avec SOW IA": "Continue with SOW IA",
+    "Reprendre mes échanges": "Resume my conversations",
+    "Retrouvez les conversations disponibles.": "Find available conversations.",
+    "Mes livrables & documents": "My deliverables & documents",
+    "Consultez vos PDF et fichiers enregistrés.": "View your saved PDFs and files.",
+    "BOURSE AUX APPLICATIONS": "APP MARKETPLACE",
+    "Espace Final Tech — protocole de double validation et contrôles associés.": "Final Tech Space — dual approval protocol and associated controls.",
+    "Espace Personnel": "Personal Workspace",
+    "Vos outils quotidiens, votre mémoire et vos documents privés.": "Your daily tools, your memory and your private documents.",
+    "Discutez avec SOW IA": "Chat with SOW IA",
+    "Retrouvez vos informations utiles": "Find your useful information",
+    "Gérez vos fichiers personnels": "Manage your personal files",
+    "Explorez les informations et les sources": "Explore information and sources",
+    "Espace Professionnel": "Professional Workspace",
+    "Votre espace professionnel Premium est disponible. Les données restent séparées de l’espace Personnel.": "Your Premium professional space is available. Data remains separate from the Personal space.",
+    "Indicateurs professionnels": "Professional indicators",
+    "Pistes partenaires": "Partner tracks",
+    "Pistes de suivi": "Follow-up tracks",
+    "Décisions enregistrées": "Decisions recorded",
+    "Décisions évaluées": "Decisions evaluated",
+    "1. Intelligence & décisions": "1. Intelligence & decisions",
+    "Comparer les décisions et enregistrer les résultats pour les statistiques.": "Compare decisions and store results for statistics.",
+    "2. Entreprises & collaborations": "2. Companies & collaborations",
+    "Identifier des partenaires et préparer des collaborations.": "Identify partners and prepare collaborations.",
+    "Opportunités & revenus": "Opportunities & revenue",
+    "Organiser les pistes commerciales et leur suivi.": "Organize commercial leads and their follow-up.",
+    "3. Club privé & partenaires VIP": "3. Private Club & VIP partners",
+    "4. Développement international": "4. International development",
+    "Préparer une approche multilingue adaptée aux marchés.": "Prepare a multilingual approach adapted to the markets.",
+    "5. Finance & marchés": "5. Finance & markets",
+    "6. Sécurité & administration": "6. Security & administration",
+    "Paramètres & accessibilité": "Settings & accessibility",
+    "Vue synthétique des six piliers.": "Summary view of the six pillars.",
+    "Les compteurs ne sont affichés qu’après une lecture réelle des données.": "Counters are displayed only after a successful data read.",
+    "Moteur de priorisation SOW IA": "SOW IA prioritization engine",
+    "Action à évaluer": "Action to evaluate",
+    "Pilier concerné": "Pillar concerned",
+    "Impact attendu · 0 faible à 5 élevé": "Expected impact · 0 low to 5 high",
+    "Urgence · 0 faible à 5 immédiate": "Urgency · 0 low to 5 immediate",
+    "Faisabilité · 0 difficile à 5 facile": "Feasibility · 0 difficult to 5 easy",
+    "Charge/coût · 0 faible à 5 élevé": "Effort/cost · 0 low to 5 high",
+    "Risque · 0 faible à 5 critique": "Risk · 0 low to 5 critical",
+    "Statut de conformité": "Compliance status",
+    "À vérifier": "To be checked",
+    "Aucune action évaluée dans cette session. Ajoutez une première action pour commencer.": "No actions evaluated in this session. Add a first action to get started.",
+    "Tous les outils SOW IA": "All SOW IA tools",
+    "Tableau de bord professionnel": "Professional Dashboard",
+    "PDF enregistrés": "Saved PDFs",
+    "Notes mémoire": "Memory notes",
+    "Messages de cette session": "Messages from this session",
+    "Construisons des partenariats utiles et durables": "Let’s build useful and lasting partnerships",
+    "Une approche transparente": "A transparent approach",
+    "Une plateforme évolutive": "An evolving platform",
+    "Une ambition ouverte": "An open ambition",
+    "Notre priorité : des partenariats vérifiables, des objectifs mesurables et une création de valeur réciproque.": "Our priority: verifiable partnerships, measurable objectives and reciprocal value creation.",
+    "Vos espaces SOW IA": "Your SOW IA spaces",
+    "Les outils sont organisés par activité. La navigation complète reste accessible dans le menu latéral.": "Tools are organized by activity. Complete navigation remains available in the side menu.",
+    "Espace personnel": "Personal space",
+    "Écosystème & développement": "Ecosystem & development",
+    "Stratégie & intelligence": "Strategy & intelligence",
+    "Finances & investissements": "Finance & investments",
+    "Administration & paramètres": "Administration & settings"
+})
+_POST_LOGIN_TRANSLATIONS["Español"].update({
+    "Votre compte et vos espaces de travail": "Tu cuenta y tus espacios de trabajo",
+    "Projets récents": "Proyectos recientes", "Échanges récents": "Intercambios recientes",
+    "Actions rapides": "Acciones rápidas", "Mes discussions & projets": "Mis conversaciones y proyectos",
+    "Accès rapide": "Acceso rápido", "Espace Personnel": "Espacio personal",
+    "Espace Professionnel": "Espacio profesional", "Indicateurs professionnels": "Indicadores profesionales",
+    "Opportunités & revenus": "Oportunidades e ingresos", "Paramètres & accessibilité": "Configuración y accesibilidad",
+    "Tous les outils SOW IA": "Todas las herramientas de SOW IA", "Vos espaces SOW IA": "Tus espacios SOW IA",
+    "À tester": "Por probar", "Validé": "Validado", "Terminé": "Completado"
+})
+_POST_LOGIN_TRANSLATIONS["中文"].update({
+    "Votre compte et vos espaces de travail": "您的账户和工作空间",
+    "Projets récents": "最近项目", "Échanges récents": "最近交流",
+    "Actions rapides": "快捷操作", "Mes discussions & projets": "我的讨论与项目",
+    "Accès rapide": "快速访问", "Espace Personnel": "个人空间",
+    "Espace Professionnel": "专业空间", "Indicateurs professionnels": "专业指标",
+    "Opportunités & revenus": "机会与收入", "Paramètres & accessibilité": "设置与无障碍功能",
+    "Tous les outils SOW IA": "所有 SOW IA 工具", "Vos espaces SOW IA": "您的 SOW IA 空间",
+    "À tester": "待测试", "Validé": "已验证", "Terminé": "已完成"
+})
+_POST_LOGIN_TRANSLATIONS["Deutsch"].update({
+    "Votre compte et vos espaces de travail": "Ihr Konto und Ihre Arbeitsbereiche",
+    "Projets récents": "Aktuelle Projekte", "Échanges récents": "Letzte Unterhaltungen",
+    "Actions rapides": "Schnellaktionen", "Mes discussions & projets": "Meine Unterhaltungen & Projekte",
+    "Accès rapide": "Schnellzugriff", "Espace Personnel": "Persönlicher Bereich",
+    "Espace Professionnel": "Geschäftlicher Bereich", "Indicateurs professionnels": "Geschäftliche Kennzahlen",
+    "Opportunités & revenus": "Chancen & Einnahmen", "Paramètres & accessibilité": "Einstellungen & Barrierefreiheit",
+    "Tous les outils SOW IA": "Alle SOW-IA-Tools", "Vos espaces SOW IA": "Ihre SOW-IA-Bereiche",
+    "À tester": "Zu testen", "Validé": "Bestätigt", "Terminé": "Abgeschlossen"
+})
+_POST_LOGIN_TRANSLATIONS["العربية"].update({
+    "Votre compte et vos espaces de travail": "حسابك ومساحات العمل الخاصة بك",
+    "Projets récents": "المشاريع الأخيرة", "Échanges récents": "المحادثات الأخيرة",
+    "Actions rapides": "إجراءات سريعة", "Mes discussions & projets": "مناقشاتي ومشاريعي",
+    "Accès rapide": "الوصول السريع", "Espace Personnel": "المساحة الشخصية",
+    "Espace Professionnel": "المساحة المهنية", "Indicateurs professionnels": "المؤشرات المهنية",
+    "Opportunités & revenus": "الفرص والإيرادات", "Paramètres & accessibilité": "الإعدادات وإمكانية الوصول",
+    "Tous les outils SOW IA": "جميع أدوات SOW IA", "Vos espaces SOW IA": "مساحات SOW IA الخاصة بك",
+    "À tester": "قيد الاختبار", "Validé": "تم التحقق", "Terminé": "مكتمل"
+})
+
+
+
+# Additional labels visible on the Hub quick-access cards and navigation.
+_POST_LOGIN_TRANSLATIONS["English"].update({
+    "🧪 Laboratoire PDF": "🧪 PDF Laboratory",
+    "Laboratoire PDF": "PDF Laboratory",
+    "💬 Mes échanges & projets": "💬 My conversations & projects",
+    "Mes échanges & projets": "My conversations & projects",
+    "🧠 Mémoire": "🧠 Memory",
+    "📄 Documents": "📄 Documents",
+    "🌐 Recherche": "🌐 Search",
+    "Décisions humaines vs SOW IA": "Human Decisions vs SOW IA",
+    "Intelligence & décisions": "Intelligence & decisions",
+    "Entreprises & collaborations": "Companies & collaborations",
+    "Club privé & partenaires VIP": "Private Club & VIP partners",
+    "Développement international": "International development",
+    "Finance & investissements": "Finance & investments",
+    "Revenus & paiements": "Revenue & payments",
+    "Technologies & fournisseurs": "Technology & vendors",
+    "Bourse aux applications": "App marketplace",
+    "Personnel": "Personal",
+    "Professionnel": "Professional"
+})
+_POST_LOGIN_TRANSLATIONS["Español"].update({
+    "🧪 Laboratoire PDF": "🧪 Laboratorio PDF", "Laboratoire PDF": "Laboratorio PDF",
+    "💬 Mes échanges & projets": "💬 Mis conversaciones y proyectos", "Mes échanges & projets": "Mis conversaciones y proyectos",
+    "🧠 Mémoire": "🧠 Memoria", "🌐 Recherche": "🌐 Búsqueda",
+    "Décisions humaines vs SOW IA": "Decisiones humanas vs SOW IA",
+    "Intelligence & décisions": "Inteligencia y decisiones",
+    "Entreprises & collaborations": "Empresas y colaboraciones",
+    "Club privé & partenaires VIP": "Club privado y socios VIP",
+    "Développement international": "Desarrollo internacional",
+    "Finance & investissements": "Finanzas e inversiones",
+    "Revenus & paiements": "Ingresos y pagos",
+    "Technologies & fournisseurs": "Tecnología y proveedores",
+    "Bourse aux applications": "Mercado de aplicaciones",
+    "Personnel": "Personal", "Professionnel": "Profesional"
+})
+_POST_LOGIN_TRANSLATIONS["中文"].update({
+    "🧪 Laboratoire PDF": "🧪 PDF 实验室", "Laboratoire PDF": "PDF 实验室",
+    "💬 Mes échanges & projets": "💬 我的交流与项目", "Mes échanges & projets": "我的交流与项目",
+    "🧠 Mémoire": "🧠 记忆", "🌐 Recherche": "🌐 搜索",
+    "Décisions humaines vs SOW IA": "人工决策与 SOW IA 对比",
+    "Intelligence & décisions": "智能与决策", "Entreprises & collaborations": "企业与合作",
+    "Club privé & partenaires VIP": "私人俱乐部与 VIP 合作伙伴", "Développement international": "国际发展",
+    "Finance & investissements": "金融与投资", "Revenus & paiements": "收入与付款",
+    "Technologies & fournisseurs": "技术与供应商", "Bourse aux applications": "应用市场",
+    "Personnel": "个人", "Professionnel": "专业"
+})
+_POST_LOGIN_TRANSLATIONS["Deutsch"].update({
+    "🧪 Laboratoire PDF": "🧪 PDF-Labor", "Laboratoire PDF": "PDF-Labor",
+    "💬 Mes échanges & projets": "💬 Meine Unterhaltungen & Projekte", "Mes échanges & projets": "Meine Unterhaltungen & Projekte",
+    "🧠 Mémoire": "🧠 Gedächtnis", "🌐 Recherche": "🌐 Suche",
+    "Décisions humaines vs SOW IA": "Menschliche Entscheidungen vs. SOW IA",
+    "Intelligence & décisions": "Intelligenz & Entscheidungen", "Entreprises & collaborations": "Unternehmen & Zusammenarbeit",
+    "Club privé & partenaires VIP": "Privater Club & VIP-Partner", "Développement international": "Internationale Entwicklung",
+    "Finance & investissements": "Finanzen & Investitionen", "Revenus & paiements": "Einnahmen & Zahlungen",
+    "Technologies & fournisseurs": "Technologie & Anbieter", "Bourse aux applications": "App-Marktplatz",
+    "Personnel": "Persönlich", "Professionnel": "Geschäftlich"
+})
+_POST_LOGIN_TRANSLATIONS["العربية"].update({
+    "🧪 Laboratoire PDF": "🧪 مختبر PDF", "Laboratoire PDF": "مختبر PDF",
+    "💬 Mes échanges & projets": "💬 محادثاتي ومشاريعي", "Mes échanges & projets": "محادثاتي ومشاريعي",
+    "🧠 Mémoire": "🧠 الذاكرة", "🌐 Recherche": "🌐 البحث",
+    "Décisions humaines vs SOW IA": "القرارات البشرية مقابل SOW IA",
+    "Intelligence & décisions": "الذكاء والقرارات", "Entreprises & collaborations": "الشركات والتعاون",
+    "Club privé & partenaires VIP": "النادي الخاص وشركاء VIP", "Développement international": "التطوير الدولي",
+    "Finance & investissements": "التمويل والاستثمارات", "Revenus & paiements": "الإيرادات والمدفوعات",
+    "Technologies & fournisseurs": "التكنولوجيا والموردون", "Bourse aux applications": "سوق التطبيقات",
+    "Personnel": "شخصي", "Professionnel": "مهني"
+})
+
+
 def translate(text: str, language: str = "Français", *, allow_fallback: bool = True) -> str:
     """Translate a supported interface label; French is the canonical fallback."""
     # Keep the product name visually consistent in every translated UI label.
@@ -1314,6 +1524,7 @@ def _translate_missing_interface_copy(text: str, language: str) -> str:
             if isinstance(segment, list) and segment and isinstance(segment[0], str)
         )
         return result.strip() if result.strip() else text
+
     except Exception:
         # Translation outages must never prevent the user from using SOW IA.
         return text
