@@ -245,6 +245,8 @@ def render_direct_pdf_upload(
                 "max_bytes": MAX_PDF_BYTES,
             },
             default={"uploaded": None, "failed": None},
+            on_uploaded_change=lambda: None,
+            on_failed_change=lambda: None,
             key=key,
         )
     except Exception as exc:
