@@ -39,51 +39,76 @@ def create_signed_pdf_upload(client, user, workspace_id="personal"):
 def render_direct_pdf_upload(
     client, user, workspace_id="personal", *, key="sowia_pdf_upload"
 ):
-    """Capture a browser selection outside forms, then transfer it on button click."""
+    """Capture a browser selection and upload it only after an explicit click."""
     widget_key = key + "_file"
     captured_key = key + "_captured_file"
 
-    # Keep the uploader outside st.form: its on_change callback must run as soon
-    # as the browser finishes uploading the file, before the next page rerun.
+    # Let Streamlit complete its normal browser-to-server transfer. The 10 MB
+    # product limit is checked below, after receipt, so the browser does not
+    # silently suppress the submit action for an oversized selection.
     selected = st.file_uploader(
         "Choisir le PDF à transférer",
         type=["pdf"],
         accept_multiple_files=False,
         key=widget_key,
         help="PDF uniquement · 10 Mo maximum.",
-        max_upload_size=10,
         on_change=_capture_uploaded_pdf,
         args=(widget_key, captured_key),
     )
 
     captured = st.session_state.get(captured_key)
-    if not isinstance(captured, dict) or not isinstance(captured.get("payload"), bytes):
-        if selected is not None:
-            try:
-                payload = selected.getvalue()
+    if selected is not None:
+        try:
+            payload = selected.getvalue()
+            if isinstance(payload, bytes):
                 captured = {
                     "name": str(getattr(selected, "name", "") or "document.pdf"),
                     "payload": payload,
                 }
                 st.session_state[captured_key] = captured
-            except Exception:
-                captured = None
+        except Exception:
+            pass
 
-    has_file = isinstance(captured, dict) and isinstance(captured.get("payload"), bytes)
-    if not has_file:
-        st.caption("Choisissez un PDF. Une fois son nom affiché, appuyez sur le bouton de transfert.")
-        return SimpleNamespace(uploaded=False, file_name=None, file_size=None, file_path=None, upload_error=None)
-
-    filename = str(captured.get("name") or "document.pdf")
-    payload = captured["payload"]
-    st.caption(f"PDF prêt : {filename} · {len(payload) / 1048576:.2f} Mo")
-
+    # Always render the action. Clicking it causes a fresh server rerun and
+    # re-reads the widget state, which avoids hiding the only recovery action
+    # when the browser has displayed a filename but the first rerun had no
+    # UploadedFile object yet.
     submitted = st.button(
         "Transférer vers le Laboratoire PDF",
         key=key + "_submit",
         type="primary",
         use_container_width=True,
     )
+
+    if submitted:
+        selected_now = st.session_state.get(widget_key)
+        if selected_now is not None:
+            try:
+                payload_now = selected_now.getvalue()
+                if isinstance(payload_now, bytes):
+                    captured = {
+                        "name": str(getattr(selected_now, "name", "") or "document.pdf"),
+                        "payload": payload_now,
+                    }
+                    st.session_state[captured_key] = captured
+            except Exception:
+                pass
+
+    has_file = isinstance(captured, dict) and isinstance(captured.get("payload"), bytes)
+    if not has_file:
+        if submitted:
+            st.error(
+                "Le navigateur affiche le nom du PDF, mais le serveur n'a reçu aucun contenu. "
+                "Le transfert n'a pas été lancé ; réessayez après la fin du chargement."
+            )
+        else:
+            st.caption("Choisissez un PDF, puis appuyez sur le bouton de transfert.")
+        return SimpleNamespace(uploaded=False, file_name=None, file_size=None, file_path=None, upload_error=None)
+
+    filename = str(captured.get("name") or "document.pdf")
+    payload = captured["payload"]
+    st.caption(f"PDF détecté : {filename} · {len(payload) / 1048576:.2f} Mo")
+
     if not submitted:
         return SimpleNamespace(uploaded=False, file_name=filename, file_size=len(payload), file_path=None, upload_error=None)
 
