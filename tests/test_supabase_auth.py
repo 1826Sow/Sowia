@@ -310,7 +310,7 @@ def test_complete_email_magic_link_verifies_only_allowed_email_types():
     }]
 
 
-@pytest.mark.parametrize("token,kind", [("", "magiclink"), ("x", "recovery"), ("x" * 4097, "magiclink")])
+@pytest.mark.parametrize("token,kind", [("", "magiclink"), ("x", "unsupported"), ("x" * 4097, "magiclink")])
 def test_complete_email_magic_link_rejects_invalid_or_unsupported_tokens(token, kind):
     with pytest.raises(ValueError, match="Lien de connexion invalide"):
         supabase_auth.complete_email_magic_link(object(), token, kind)
