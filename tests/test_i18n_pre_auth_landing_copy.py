@@ -13,6 +13,7 @@ def test_pre_auth_landing_copy_has_exact_english_translations():
         "Importez, lisez et convertissez des documents et des images PDF.": "Import, read, and convert PDF documents and images.",
         "Espaces dédiés au renseignement mondial, aux projets et à la collaboration.": "Spaces dedicated to global intelligence, projects, and collaboration.",
         "Connexion à SOW IA": "Sign in to SOW IA",
+        "Connectez-vous avec l’adresse e-mail déjà associée à votre compte SOW IA : utilisez votre mot de passe ou demandez un lien sécurisé à usage unique. Aucun compte GitHub n’est requis.": "Sign in with the email address already linked to your SOW IA account: use your password or request a secure one-time link. No GitHub account is required.",
         "Connexion avec mot de passe": "Sign in with password",
         "Adresse e-mail de votre compte SOW IA": "Email address for your SOW IA account",
     }
