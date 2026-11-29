@@ -1528,3 +1528,114 @@ def _translate_missing_interface_copy(text: str, language: str) -> str:
     except Exception:
         # Translation outages must never prevent the user from using SOW IA.
         return text
+
+
+// Hub dashboard copy: exact catalogue entries used by the post-login workspace.
+// Keep all supported languages aligned; do not translate user-generated content.
+_POST_LOGIN_TRANSLATIONS["English"].update({
+    "Un point d’entrée unique pour vos outils personnels, vos activités professionnelles et les services réservés à l’administration.": "A single entry point for your personal tools, professional activities and administration services.",
+    "Professionnel": "Professional", "Personnel": "Personal",
+    "Connecté": "Signed in", "Non attribué": "Not assigned",
+    "Retrouvez vos conversations, reprenez vos travaux, accédez à vos documents et gardez vos projets au même endroit. Les données restent isolées entre vos espaces Personnel et Professionnel.": "Find your conversations, resume your work, access your documents and keep your projects in one place. Data remains separate between your Personal and Professional workspaces.",
+    "Le registre persistant est accessible dans « Mes échanges & projets ». Les anciennes conversations et les fichiers existants ne sont pas importés automatiquement.": "The persistent register is available in “My conversations & projects”. Previous conversations and existing files are not imported automatically.",
+    "Retrouvez vos informations utiles": "Find your useful information",
+    "Gérer vos projets, leurs statuts et les livrables associés.": "Manage your projects, their statuses and associated deliverables.",
+    "Reprenez votre travail avec l’assistant.": "Resume your work with the assistant.",
+    "Analysez un document ou poursuivez son traitement.": "Analyze a document or continue processing it.",
+    "Retrouvez les conversations disponibles.": "Find available conversations.",
+    "Consultez vos PDF et fichiers enregistrés.": "View your saved PDFs and files.",
+    "Votre espace professionnel Premium est disponible. Les données restent séparées de votre espace personnel.": "Your Premium professional workspace is available. Data remains separate from your Personal workspace.",
+    "Un point d’entrée unique": "A single entry point",
+    "Espace actif": "Active space", "Compte": "Account", "Accès administration": "Administration access",
+    "Reprendre mon activité": "Resume my activity",
+    "Vos derniers projets et échanges dans l’espace actif.": "Your latest projects and conversations in the active workspace.",
+    "Projets affichés": "Projects displayed",
+    "projet(s) non terminé(s) parmi les projets affichés.": "unfinished project(s) among the displayed projects.",
+    "Dernière activité :": "Last activity:",
+    "Actions rapides": "Quick Actions", "Choisissez une tâche : le message sera préparé dans l’assistant, sans être envoyé automatiquement.": "Choose a task: the message will be prepared in the assistant without being sent automatically.",
+    "Échanges récents": "Recent conversations", "Projets récents": "Recent projects",
+    "En cours": "In progress", "À tester": "To test", "Validé": "Approved", "Terminé": "Completed",
+    "Opportunités & revenus": "Opportunities & Revenue",
+    "Paramètres & accessibilité": "Settings & Accessibility",
+    "Mémoire": "Memory", "Mes échanges & projets": "My conversations & projects",
+    "Les outils sont organisés par activité. La navigation complète reste accessible dans le menu latéral.": "Tools are organized by activity. Full navigation remains available in the side menu.",
+    "Les informations, les sources, les limites et les validations humaines doivent rester visibles.": "Information, sources, limitations and human approvals must remain visible.",
+    "Une plateforme évolutive": "An evolving platform",
+    "Des outils métiers, documents, recherche et espaces professionnels réunis progressivement.": "Business tools, documents, search and professional workspaces brought together progressively.",
+    "Une ambition ouverte": "An open ambition",
+    "Des collaborations multiculturelles et multilingues, avec des offres adaptées aux marchés.": "Multicultural and multilingual collaborations, with offers adapted to each market.",
+    "Notre priorité : des partenariats vérifiables, des objectifs mesurables et une création de valeur réciproque.": "Our priority: verifiable partnerships, measurable objectives and reciprocal value creation.",
+    "Les outils sont organisés par activité. Ouvrez uniquement la rubrique dont vous avez besoin ; la navigation complète reste accessible dans le menu latéral.": "Tools are organized by activity. Open only the section you need; full navigation remains available in the side menu."
+});
+_POST_LOGIN_TRANSLATIONS["Español"].update({
+    "Un point d’entrée unique pour vos outils personnels, vos activités professionnelles et les services réservés à l’administration.": "Un único punto de acceso a tus herramientas personales, actividades profesionales y servicios de administración.",
+    "Connecté": "Conectado", "Non attribué": "No asignado",
+    "Retrouvez vos conversations, reprenez vos travaux, accédez à vos documents et gardez vos projets au même endroit. Les données restent isolées entre vos espaces Personnel et Professionnel.": "Encuentra tus conversaciones, retoma tu trabajo, accede a tus documentos y reúne tus proyectos en un solo lugar. Los datos permanecen separados entre los espacios Personal y Profesional.",
+    "Le registre persistant est accessible dans « Mes échanges & projets ». Les anciennes conversations et les fichiers existants ne sont pas importés automatiquement.": "El registro persistente está disponible en «Mis conversaciones y proyectos». Las conversaciones anteriores y los archivos existentes no se importan automáticamente.",
+    "Espace actif": "Espacio activo", "Compte": "Cuenta", "Accès administration": "Acceso de administración",
+    "Projets affichés": "Proyectos mostrados", "Actions rapides": "Acciones rápidas",
+    "Échanges récents": "Conversaciones recientes", "Projets récents": "Proyectos recientes",
+    "À tester": "Por probar", "Validé": "Aprobado", "Terminé": "Completado", "En cours": "En curso",
+    "Opportunités & revenus": "Oportunidades e ingresos", "Paramètres & accessibilité": "Configuración y accesibilidad",
+    "Mémoire": "Memoria",
+    "Les informations, les sources, les limites et les validations humaines doivent rester visibles.": "La información, las fuentes, las limitaciones y las aprobaciones humanas deben permanecer visibles.",
+    "Une plateforme évolutive": "Una plataforma evolutiva",
+    "Des outils métiers, documents, recherche et espaces professionnels réunis progressivement.": "Herramientas profesionales, documentos, búsqueda y espacios de trabajo reunidos progresivamente.",
+    "Une ambition ouverte": "Una ambición abierta",
+    "Des collaborations multiculturelles et multilingues, avec des offres adaptées aux marchés.": "Colaboraciones multiculturales y multilingües, con ofertas adaptadas a cada mercado.",
+    "Notre priorité : des partenariats vérifiables, des objectifs mesurables et une création de valeur réciproque.": "Nuestra prioridad: alianzas verificables, objetivos medibles y creación de valor recíproco."
+});
+_POST_LOGIN_TRANSLATIONS["中文"].update({
+    "Un point d’entrée unique pour vos outils personnels, vos activités professionnelles et les services réservés à l’administration.": "个人工具、专业活动和管理服务的统一入口。",
+    "Connecté": "已登录", "Non attribué": "未分配",
+    "Retrouvez vos conversations, reprenez vos travaux, accédez à vos documents et gardez vos projets au même endroit. Les données restent isolées entre vos espaces Personnel et Professionnel.": "查找对话、继续工作、访问文档，并在同一位置管理项目。个人空间与专业空间的数据始终相互隔离。",
+    "Le registre persistant est accessible dans « Mes échanges & projets ». Les anciennes conversations et les fichiers existants ne sont pas importés automatiquement.": "可在“我的交流与项目”中访问持久化记录。旧对话和现有文件不会自动导入。",
+    "Espace actif": "当前空间", "Compte": "账户", "Accès administration": "管理权限",
+    "Projets affichés": "显示的项目", "Actions rapides": "快捷操作",
+    "Échanges récents": "最近对话", "Projets récents": "最近项目",
+    "À tester": "待测试", "Validé": "已批准", "Terminé": "已完成", "En cours": "进行中",
+    "Opportunités & revenus": "商机与收入", "Paramètres & accessibilité": "设置与无障碍功能",
+    "Mémoire": "记忆",
+    "Les informations, les sources, les limites et les validations humaines doivent rester visibles.": "信息、来源、限制和人工审批必须保持透明可见。",
+    "Une plateforme évolutive": "可持续发展的平台",
+    "Des outils métiers, documents, recherche et espaces professionnels réunis progressivement.": "逐步整合业务工具、文档、搜索和专业工作空间。",
+    "Une ambition ouverte": "开放愿景",
+    "Des collaborations multiculturelles et multilingues, avec des offres adaptées aux marchés.": "开展多元文化、多语言合作，并提供适应不同市场的方案。",
+    "Notre priorité : des partenariats vérifiables, des objectifs mesurables et une création de valeur réciproque.": "我们的首要任务是建立可验证的合作关系、设定可衡量的目标并创造互惠价值。"
+});
+_POST_LOGIN_TRANSLATIONS["Deutsch"].update({
+    "Un point d’entrée unique pour vos outils personnels, vos activités professionnelles et les services réservés à l’administration.": "Ein zentraler Zugang zu persönlichen Werkzeugen, beruflichen Aktivitäten und Verwaltungsdiensten.",
+    "Connecté": "Angemeldet", "Non attribué": "Nicht zugewiesen",
+    "Retrouvez vos conversations, reprenez vos travaux, accédez à vos documents et gardez vos projets au même endroit. Les données restent isolées entre vos espaces Personnel et Professionnel.": "Finden Sie Ihre Unterhaltungen, setzen Sie Ihre Arbeit fort, greifen Sie auf Dokumente zu und verwalten Sie Ihre Projekte zentral. Persönliche und berufliche Daten bleiben strikt getrennt.",
+    "Le registre persistant est accessible dans « Mes échanges & projets ». Les anciennes conversations et les fichiers existants ne sont pas importés automatiquement.": "Das dauerhafte Register ist unter „Meine Unterhaltungen & Projekte“ verfügbar. Frühere Unterhaltungen und vorhandene Dateien werden nicht automatisch importiert.",
+    "Espace actif": "Aktiver Bereich", "Compte": "Konto", "Accès administration": "Administrationszugriff",
+    "Projets affichés": "Angezeigte Projekte", "Actions rapides": "Schnellaktionen",
+    "Échanges récents": "Letzte Unterhaltungen", "Projets récents": "Letzte Projekte",
+    "À tester": "Zu testen", "Validé": "Freigegeben", "Terminé": "Abgeschlossen", "En cours": "In Bearbeitung",
+    "Opportunités & revenus": "Chancen & Einnahmen", "Paramètres & accessibilité": "Einstellungen & Barrierefreiheit",
+    "Mémoire": "Gedächtnis",
+    "Les informations, les sources, les limites et les validations humaines doivent rester visibles.": "Informationen, Quellen, Einschränkungen und menschliche Freigaben müssen sichtbar bleiben.",
+    "Une plateforme évolutive": "Eine skalierbare Plattform",
+    "Des outils métiers, documents, recherche et espaces professionnels réunis progressivement.": "Geschäftswerkzeuge, Dokumente, Suche und berufliche Arbeitsbereiche werden schrittweise zusammengeführt.",
+    "Une ambition ouverte": "Eine offene Vision",
+    "Des collaborations multiculturelles et multilingues, avec des offres adaptées aux marchés.": "Multikulturelle und mehrsprachige Zusammenarbeit mit marktgerechten Angeboten.",
+    "Notre priorité : des partenariats vérifiables, des objectifs mesurables et une création de valeur réciproque.": "Unsere Priorität: überprüfbare Partnerschaften, messbare Ziele und gegenseitige Wertschöpfung."
+});
+_POST_LOGIN_TRANSLATIONS["العربية"].update({
+    "Un point d’entrée unique pour vos outils personnels, vos activités professionnelles et les services réservés à l’administration.": "بوابة موحدة لأدواتك الشخصية وأنشطتك المهنية وخدمات الإدارة.",
+    "Connecté": "تم تسجيل الدخول", "Non attribué": "غير مخصص",
+    "Retrouvez vos conversations, reprenez vos travaux, accédez à vos documents et gardez vos projets au même endroit. Les données restent isolées entre vos espaces Personnel et Professionnel.": "اعثر على محادثاتك، واستأنف أعمالك، واطلع على مستنداتك، واحتفظ بمشاريعك في مكان واحد. تظل البيانات منفصلة بين المساحتين الشخصية والمهنية.",
+    "Le registre persistant est accessible dans « Mes échanges & projets ». Les anciennes conversations et les fichiers existants ne sont pas importés automatiquement.": "يمكن الوصول إلى السجل الدائم من «محادثاتي ومشاريعي». لا يتم استيراد المحادثات القديمة والملفات الموجودة تلقائيًا.",
+    "Espace actif": "المساحة النشطة", "Compte": "الحساب", "Accès administration": "صلاحية الإدارة",
+    "Projets affichés": "المشاريع المعروضة", "Actions rapides": "إجراءات سريعة",
+    "Échanges récents": "المحادثات الأخيرة", "Projets récents": "المشاريع الأخيرة",
+    "À tester": "قيد الاختبار", "Validé": "تمت الموافقة", "Terminé": "مكتمل", "En cours": "قيد التنفيذ",
+    "Opportunités & revenus": "الفرص والإيرادات", "Paramètres & accessibilité": "الإعدادات وإمكانية الوصول",
+    "Mémoire": "الذاكرة",
+    "Les informations, les sources, les limites et les validations humaines doivent rester visibles.": "يجب أن تظل المعلومات والمصادر والقيود والموافقات البشرية واضحة.",
+    "Une plateforme évolutive": "منصة قابلة للتطور",
+    "Des outils métiers, documents, recherche et espaces professionnels réunis progressivement.": "دمج أدوات الأعمال والمستندات والبحث ومساحات العمل المهنية تدريجيًا.",
+    "Une ambition ouverte": "طموح منفتح",
+    "Des collaborations multiculturelles et multilingues, avec des offres adaptées aux marchés.": "تعاون متعدد الثقافات واللغات مع عروض ملائمة للأسواق.",
+    "Notre priorité : des partenariats vérifiables, des objectifs mesurables et une création de valeur réciproque.": "أولويتنا: شراكات قابلة للتحقق وأهداف قابلة للقياس وخلق قيمة متبادلة."
+});
