@@ -308,9 +308,9 @@ def test_signed_url_must_belong_to_configured_supabase_project(monkeypatch):
 def test_browser_component_streams_file_body_without_sending_bytes_to_python():
     assert 'method: "PUT"' in uploader._COMPONENT_JS
     assert "body: file" in uploader._COMPONENT_JS
-    assert 'setTriggerValue("uploaded"' in uploader._COMPONENT_JS
+    assert 'setStateValue("uploaded"' in uploader._COMPONENT_JS
     assert "arrayBuffer()" in uploader._COMPONENT_JS
-    assert "setStateValue" not in uploader._COMPONENT_JS
+    assert 'setStateValue("failed"' in uploader._COMPONENT_JS
 
 
 def test_create_signed_pdf_upload_compatibility_helper_returns_path_and_token(monkeypatch):

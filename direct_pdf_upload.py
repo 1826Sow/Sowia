@@ -44,7 +44,7 @@ _COMPONENT_CSS = """
 
 _COMPONENT_JS = """
 export default function(component) {
-  const { parentElement, data, setTriggerValue } = component;
+  const { parentElement, data, setStateValue } = component;
   const input = parentElement.querySelector("#sowia-pdf-file");
   const button = parentElement.querySelector("#sowia-pdf-submit");
   const selectedLabel = parentElement.querySelector("#sowia-pdf-selected");
@@ -105,7 +105,7 @@ export default function(component) {
       if (!response.ok) {
         let detail = "";
         try { detail = await response.text(); } catch (_) {}
-        setTriggerValue("failed", {
+        setStateValue("failed", {
           error: (detail || ("HTTP " + response.status)).slice(0, 180),
           request_id: data.request_id
         });
@@ -115,14 +115,14 @@ export default function(component) {
       }
 
       status.textContent = "PDF transmis. Vérification de sécurité…";
-      setTriggerValue("uploaded", {
+      setStateValue("uploaded", {
         path: data.path,
         name: file.name,
         size: file.size,
         request_id: data.request_id
       });
     } catch (error) {
-      setTriggerValue("failed", {
+      setStateValue("failed", {
         error: String(error && error.message ? error.message : "Connexion au stockage interrompue").slice(0, 180),
         request_id: data.request_id
       });
@@ -247,7 +247,7 @@ def render_direct_pdf_upload(
             default={"uploaded": None, "failed": None},
             on_uploaded_change=lambda: None,
             on_failed_change=lambda: None,
-            key=key,
+            key=f"{key}_{state['request_id']}",
         )
     except Exception as exc:
         detail = str(getattr(exc, "message", "") or str(exc)).strip()
