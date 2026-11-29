@@ -995,6 +995,35 @@ _COMMON_AUTH_LANDING = {
     },
 }
 
+# Older landing-page wording still present in some cached browser sessions and
+# deployed revisions. Keep it covered so every visible pre-auth paragraph follows
+# the selected language during rollout and browser refreshes.
+_LEGACY_PRE_AUTH_COPY = {
+    "English": {
+        "Explorez SOW IA : un espace numérique réunissant l’assistance par IA, l’aide à la décision, les outils documentaires et des espaces dédiés aux projets et à la collaboration.": "Explore SOW IA: a digital space bringing together AI assistance, decision support, document tools, and dedicated spaces for projects and collaboration.",
+        "Découvrez l'Assistant IA, les outils PDF et le laboratoire PDF, SOW IA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange et Final Tech.": "Discover the AI Assistant, PDF tools and PDF Lab, SOW IA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange and Final Tech.",
+    },
+    "Español": {
+        "Explorez SOW IA : un espace numérique réunissant l’assistance par IA, l’aide à la décision, les outils documentaires et des espaces dédiés aux projets et à la collaboration.": "Explora SOW IA: un espacio digital que reúne asistencia de IA, apoyo a la toma de decisiones, herramientas documentales y espacios dedicados a proyectos y colaboración.",
+        "Découvrez l'Assistant IA, les outils PDF et le laboratoire PDF, SOW IA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange et Final Tech.": "Descubre el Asistente IA, las herramientas PDF y el Laboratorio PDF, SOW IA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange y Final Tech.",
+    },
+    "中文": {
+        "Explorez SOW IA : un espace numérique réunissant l’assistance par IA, l’aide à la décision, les outils documentaires et des espaces dédiés aux projets et à la collaboration.": "探索 SOW IA：集成 AI 辅助、决策支持、文档工具以及项目与协作专属空间的数字平台。",
+        "Découvrez l'Assistant IA, les outils PDF et le laboratoire PDF, SOW IA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange et Final Tech.": "了解 AI 助手、PDF 工具和 PDF 实验室，以及 SOW IA GLOBAL INTELLIGENCE、GLOBAL PORTFOLIO CONTROL、Night Exchange 和 Final Tech。",
+    },
+    "Deutsch": {
+        "Explorez SOW IA : un espace numérique réunissant l’assistance par IA, l’aide à la décision, les outils documentaires et des espaces dédiés aux projets et à la collaboration.": "Entdecken Sie SOW IA: einen digitalen Raum mit KI-Unterstützung, Entscheidungshilfen, Dokumentenwerkzeugen und Bereichen für Projekte und Zusammenarbeit.",
+        "Découvrez l'Assistant IA, les outils PDF et le laboratoire PDF, SOW IA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange et Final Tech.": "Entdecken Sie den KI-Assistenten, PDF-Werkzeuge und das PDF-Labor sowie SOW IA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange und Final Tech.",
+    },
+    "العربية": {
+        "Explorez SOW IA : un espace numérique réunissant l’assistance par IA, l’aide à la décision, les outils documentaires et des espaces dédiés aux projets et à la collaboration.": "استكشف SOW IA: مساحة رقمية تجمع بين المساعدة بالذكاء الاصطناعي ودعم اتخاذ القرار وأدوات المستندات ومساحات مخصصة للمشاريع والتعاون.",
+        "Découvrez l'Assistant IA, les outils PDF et le laboratoire PDF, SOW IA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange et Final Tech.": "اكتشف المساعد الذكي وأدوات PDF ومختبر PDF، بالإضافة إلى SOW IA GLOBAL INTELLIGENCE وGLOBAL PORTFOLIO CONTROL وNight Exchange وFinal Tech.",
+    },
+}
+for _language, _entries in _LEGACY_PRE_AUTH_COPY.items():
+    _COMMON_AUTH_LANDING[_language].update(_entries)
+
+
 # Authentication feedback must follow the language selected before signup.
 _AUTH_FLOW_TRANSLATIONS = {
     "English": {
@@ -1428,6 +1457,14 @@ def translate(text: str, language: str = "Français", *, allow_fallback: bool = 
     if language not in LANGUAGES:
         language = "Français"
     translated = _POST_LOGIN_TRANSLATIONS.get(language, {}).get(text)
+    if translated is not None:
+        return translated
+    # Pre-authentication copy lives in dedicated catalogues so the language
+    # selected on the login screen is applied before account preferences exist.
+    translated = _COMMON_AUTH_LANDING.get(language, {}).get(text)
+    if translated is not None:
+        return translated
+    translated = _AUTH_FLOW_TRANSLATIONS.get(language, {}).get(text)
     if translated is not None:
         return translated
     # Preserve common Markdown wrappers while translating their visible text.
