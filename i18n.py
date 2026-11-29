@@ -1431,7 +1431,7 @@ _POST_LOGIN_TRANSLATIONS.setdefault("English", {}).update({
     "Importez, lisez et convertissez des documents et des images PDF.": "Import, read, and convert PDF documents and images.",
     "Espaces dédiés au renseignement mondial, aux projets et à la collaboration.": "Spaces dedicated to global intelligence, projects, and collaboration.",
     "Connexion à SOW IA": "Sign in to SOW IA",
-    "Connectez-vous avec l'adresse e-mail déjà associée à votre compte SOW IA : utilisez votre mot de passe ou demandez un lien sécurisé à usage unique. Aucun compte GitHub n'est requis.": "Sign in with the email address already linked to your SOW IA account: use your password or request a secure one-time link. No GitHub account is required.",
+    "Connectez-vous avec l’adresse e-mail déjà associée à votre compte SOW IA : utilisez votre mot de passe ou demandez un lien sécurisé à usage unique. Aucun compte GitHub n’est requis.": "Sign in with the email address already linked to your SOW IA account: use your password or request a secure one-time link. No GitHub account is required.",
     "Diagnostic de retour : ": "Sign-in callback status: ",
     "aucun retour de connexion reçu": "no sign-in response received",
     "retour de connexion reçu": "sign-in response received",
