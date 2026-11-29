@@ -41,5 +41,5 @@ def test_dashboard_catalogue_is_complete_without_network_fallback():
         catalogue = _DASHBOARD_TRANSLATIONS[language]
         missing = english_sources - set(catalogue)
         assert not missing, f"{language} is missing curated dashboard translations: {sorted(missing)}"
-        untranslated = [source for source in english_sources if source != "English" and catalogue[source] == source]
+        untranslated = [source for source in english_sources if source not in {"English", "🛡️ SOW IA GLOBAL TRUST"} and catalogue[source] == source]
         assert not untranslated, f"{language} contains untranslated dashboard labels: {sorted(untranslated)}"
