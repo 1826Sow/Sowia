@@ -471,6 +471,8 @@ if cloud_mode:
                 email_tokens["token_hash"],
                 email_tokens.get("type"),
             )
+            if email_tokens.get("type") == "recovery":
+                st.session_state["sowia_password_recovery_pending"] = True
             st.session_state.pop("sowia_email_auth_fragment", None)
             st.rerun()
 
@@ -479,6 +481,8 @@ if cloud_mode:
                 email_tokens["access_token"],
                 email_tokens["refresh_token"],
             )
+            if email_tokens.get("type") == "recovery":
+                st.session_state["sowia_password_recovery_pending"] = True
             # Keep the requested address until the authenticated identity is
             # checked below. Never silently accept a previously active account.
             st.session_state.pop("sowia_email_auth_fragment", None)
@@ -489,6 +493,8 @@ if cloud_mode:
         email_token_type = st.query_params.get("type")
         if email_token_hash:
             complete_email_magic_link(supabase_client, email_token_hash, email_token_type)
+            if str(email_token_type or "").lower() == "recovery":
+                st.session_state["sowia_password_recovery_pending"] = True
             st.query_params.clear()
             st.rerun()
 
@@ -596,6 +602,46 @@ if cloud_mode:
             st.session_state.pop("sowia_authenticated_user_id", None)
             st.error("Accès refusé : seuls les comptes SOW IA autorisés peuvent accéder à cette application.")
             st.stop()
+
+
+    if current_user is not None and st.session_state.get("sowia_password_recovery_pending"):
+        st.markdown('<div class="hero"><h1>SOW IA</h1><p>Réinitialisation sécurisée du mot de passe</p></div>', unsafe_allow_html=True)
+        recovery_language = st.session_state.get("sowia_pre_auth_language", "Français")
+        st.subheader(translate_ui("Choisir un nouveau mot de passe", recovery_language))
+        new_password = st.text_input(
+            translate_ui("Nouveau mot de passe (8 caractères minimum)", recovery_language),
+            type="password",
+            key="sowia_recovery_new_password",
+        )
+        confirm_password = st.text_input(
+            translate_ui("Confirmer le nouveau mot de passe", recovery_language),
+            type="password",
+            key="sowia_recovery_confirm_password",
+        )
+        if st.button(
+            translate_ui("Enregistrer le nouveau mot de passe", recovery_language),
+            key="sowia_recovery_save_password",
+            type="primary",
+            use_container_width=True,
+        ):
+            if len(new_password or "") < 8:
+                st.error(translate_ui("Le mot de passe doit contenir au moins 8 caractères.", recovery_language))
+            elif new_password != confirm_password:
+                st.error(translate_ui("Les deux mots de passe ne correspondent pas.", recovery_language))
+            else:
+                try:
+                    update_recovered_password(supabase_client, new_password)
+                    st.session_state.pop("sowia_password_recovery_pending", None)
+                    st.session_state.pop("sowia_recovery_new_password", None)
+                    st.session_state.pop("sowia_recovery_confirm_password", None)
+                    st.success(translate_ui("Votre mot de passe a été modifié. Vous allez accéder à votre espace SOW IA.", recovery_language))
+                    st.rerun()
+                except Exception as recovery_update_exc:
+                    safe_code = str(getattr(recovery_update_exc, "code", "") or "").strip()[:80]
+                    st.error(translate_ui("Le nouveau mot de passe n'a pas pu être enregistré. Demandez un nouveau lien de réinitialisation.", recovery_language))
+                    if safe_code:
+                        st.caption(translate_ui("Diagnostic : ", recovery_language) + type(recovery_update_exc).__name__ + " · " + safe_code)
+        st.stop()
 
     if current_user is None:
         # The language picker must be available before both registration and sign-in.
@@ -790,7 +836,48 @@ if cloud_mode:
                         if safe_code:
                             st.caption(translate_ui("Diagnostic : ", language) + type(password_exc).__name__ + " · " + safe_code)
 
+
             st.divider()
+            st.markdown("#### " + translate_ui("Mot de passe oublié ?", language))
+            st.caption(
+                translate_ui(
+                    "Saisissez l'adresse e-mail de votre compte dans le champ ci-dessus. SOW IA vous enverra un lien sécurisé pour choisir un nouveau mot de passe.",
+                    language,
+                )
+            )
+            if st.button(
+                translate_ui("Réinitialiser mon mot de passe", language),
+                key="sowia_password_recovery_request",
+                use_container_width=True,
+            ):
+                try:
+                    candidate_recovery_email = str(password_login_email or "").strip().lower()
+                    if not redirect_to:
+                        raise ValueError("URL HTTPS de retour invalide")
+                    recovery_client = create_email_user_client()
+                    request_password_recovery(
+                        recovery_client,
+                        candidate_recovery_email,
+                        redirect_to,
+                    )
+                    st.session_state["sowia_email_login_pending"] = candidate_recovery_email
+                    st.success(
+                        translate_ui(
+                            "Si cette adresse correspond à un compte SOW IA, un lien de réinitialisation a été demandé. Vérifiez aussi les courriers indésirables.",
+                            language,
+                        )
+                    )
+                except Exception as recovery_exc:
+                    st.error(
+                        translate_ui(
+                            "La demande n'a pas abouti. Vérifiez l'adresse e-mail et réessayez.",
+                            language,
+                        )
+                    )
+                    safe_code = str(getattr(recovery_exc, "code", "") or "").strip()[:80]
+                    if safe_code:
+                        st.caption(translate_ui("Diagnostic : ", language) + type(recovery_exc).__name__ + " · " + safe_code)
+
             st.markdown("#### " + translate_ui("Connexion par e-mail", language))
             st.caption(
                 translate_ui(
