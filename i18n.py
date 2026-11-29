@@ -1530,8 +1530,8 @@ def _translate_missing_interface_copy(text: str, language: str) -> str:
         return text
 
 
-// Hub dashboard copy: exact catalogue entries used by the post-login workspace.
-// Keep all supported languages aligned; do not translate user-generated content.
+# Hub dashboard copy: exact catalogue entries used by the post-login workspace.
+# Keep all supported languages aligned; do not translate user-generated content.
 _POST_LOGIN_TRANSLATIONS["English"].update({
     "Un point d’entrée unique pour vos outils personnels, vos activités professionnelles et les services réservés à l’administration.": "A single entry point for your personal tools, professional activities and administration services.",
     "Professionnel": "Professional", "Personnel": "Personal",
