@@ -1327,7 +1327,7 @@ _DASHBOARD_TRANSLATIONS = {
         "Une approche transparente": "Un enfoque transparente",
         "Une plateforme évolutive": "Una plataforma evolutiva",
         "Une ambition ouverte": "Una ambición abierta",
-        "Notre priorité : des partenariats vérifiables, des objectifs mesurables et une création de valeur réciproque.": "Nuestra prioridad: alianzas verificables, objetivos medibles y creación de valor mutuo."
+        "Notre priorité : des partenariats vérifiables, des objectifs mesurables et une création de valeur réciproque.": "Nuestra prioridad: alianzas verificables, objetivos medibles y creación de valor mutuo.",
         "Votre compte et vos espaces de travail": "Tu cuenta y tus espacios de trabajo",
         "Toutes les catégories et leurs rubriques sont accessibles ici.": "Todas las categorías y sus secciones están disponibles aquí.",
         "Gérez vos documents personnels.": "Gestiona tus documentos personales.",
@@ -1390,7 +1390,7 @@ _DASHBOARD_TRANSLATIONS = {
         "Une approche transparente": "透明的方法",
         "Une plateforme évolutive": "可持续发展的平台",
         "Une ambition ouverte": "开放的愿景",
-        "Notre priorité : des partenariats vérifiables, des objectifs mesurables et une création de valeur réciproque.": "我们的首要任务：可验证的合作伙伴关系、可衡量的目标和互惠的价值创造。"
+        "Notre priorité : des partenariats vérifiables, des objectifs mesurables et une création de valeur réciproque.": "我们的首要任务：可验证的合作伙伴关系、可衡量的目标和互惠的价值创造。",
         "Votre compte et vos espaces de travail": "您的账户和工作空间",
         "Toutes les catégories et leurs rubriques sont accessibles ici.": "您可以在此访问所有类别及其栏目。",
         "Gérez vos documents personnels.": "管理您的个人文档。",
@@ -1453,7 +1453,7 @@ _DASHBOARD_TRANSLATIONS = {
         "Une approche transparente": "Ein transparenter Ansatz",
         "Une plateforme évolutive": "Eine skalierbare Plattform",
         "Une ambition ouverte": "Eine offene Vision",
-        "Notre priorité : des partenariats vérifiables, des objectifs mesurables et une création de valeur réciproque.": "Unsere Priorität: überprüfbare Partnerschaften, messbare Ziele und gegenseitige Wertschöpfung."
+        "Notre priorité : des partenariats vérifiables, des objectifs mesurables et une création de valeur réciproque.": "Unsere Priorität: überprüfbare Partnerschaften, messbare Ziele und gegenseitige Wertschöpfung.",
         "Votre compte et vos espaces de travail": "Ihr Konto und Ihre Arbeitsbereiche",
         "Toutes les catégories et leurs rubriques sont accessibles ici.": "Hier finden Sie alle Kategorien und ihre Bereiche.",
         "Gérez vos documents personnels.": "Verwalten Sie Ihre persönlichen Dokumente.",
@@ -1516,7 +1516,7 @@ _DASHBOARD_TRANSLATIONS = {
         "Une approche transparente": "نهج يتسم بالشفافية",
         "Une plateforme évolutive": "منصة قابلة للتطوير",
         "Une ambition ouverte": "طموح منفتح",
-        "Notre priorité : des partenariats vérifiables, des objectifs mesurables et une création de valeur réciproque.": "أولويتنا: شراكات قابلة للتحقق، وأهداف قابلة للقياس، وخلق قيمة متبادلة."
+        "Notre priorité : des partenariats vérifiables, des objectifs mesurables et une création de valeur réciproque.": "أولويتنا: شراكات قابلة للتحقق، وأهداف قابلة للقياس، وخلق قيمة متبادلة.",
         "Votre compte et vos espaces de travail": "حسابك ومساحات العمل الخاصة بك",
         "Toutes les catégories et leurs rubriques sont accessibles ici.": "يمكنك الوصول إلى جميع الفئات وأقسامها من هنا.",
         "Gérez vos documents personnels.": "أدر مستنداتك الشخصية.",
