@@ -3950,7 +3950,7 @@ elif page == "Analyse PDF":
             try:
                 if not temporary_path:
                     raise RuntimeError("Chemin temporaire du PDF absent.")
-                verified_bytes = download_document(
+                verified_bytes = getattr(upload_result, "content", None) or download_document(
                     supabase_client,
                     current_user,
                     temporary_path,
@@ -4281,7 +4281,7 @@ elif page == "Mes documents":
             try:
                 if not temporary_path:
                     raise RuntimeError("Chemin temporaire du PDF absent.")
-                temporary_bytes = download_document(
+                temporary_bytes = getattr(upload_result, "content", None) or download_document(
                     supabase_client,
                     current_user,
                     temporary_path,
