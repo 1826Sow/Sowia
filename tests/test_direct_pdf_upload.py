@@ -286,9 +286,15 @@ def test_server_rejects_payload_over_ten_mib(monkeypatch):
 
 def test_signed_url_must_belong_to_configured_supabase_project(monkeypatch):
     fake_st, client, _calls = install_fakes(monkeypatch)
-    client.storage.bucket.signed_url = (
-        "https://attacker.example/storage/v1/object/upload/sign/"
-        "sowia-files/user-123/personal/test.pdf?token=stolen"
+    monkeypatch.setattr(
+        uploader,
+        "_signed_upload_details",
+        lambda *_args: (
+            "user-123/personal/test.pdf",
+            "short-lived",
+            "https://attacker.example/storage/v1/object/upload/sign/"
+            "sowia-files/user-123/personal/test.pdf?token=stolen",
+        ),
     )
 
     result = uploader.render_direct_pdf_upload(
