@@ -856,7 +856,7 @@ _COMMON_AUTH_LANDING = {
     "English": {
         "Votre espace personnel sécurisé.": "Your secure personal workspace.",
         "Explorez SOW IA : un espace numérique qui réunit assistance par intelligence artificielle, aide à la décision, outils documentaires et espaces dédiés aux projets et aux échanges.": "Explore SOW IA: a digital space bringing together AI assistance, decision support, document tools, and dedicated spaces for projects and collaboration.",
-        "Découvrez notamment l’Assistant IA, les outils PDF et le Laboratoire PDF, SOWIA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange et Final Tech.": "Discover the AI Assistant, PDF tools and PDF Lab, SOWIA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange and Final Tech.",
+        "Découvrez notamment l’Assistant IA, les outils PDF et le Laboratoire PDF, SOW IA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange et Final Tech.": "Discover the AI Assistant, PDF tools and PDF Lab, SOWIA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange and Final Tech.",
         "Créez votre compte ou connectez-vous pour accéder à votre espace personnel sécurisé. Certaines fonctionnalités et certains services peuvent nécessiter un abonnement Premium.": "Create an account or sign in to access your secure personal workspace. Some features and services may require a Premium subscription.",
         "ASSISTANT IA": "AI ASSISTANT",
         "Un espace de dialogue et d’aide à la réflexion.": "A space for conversation and thoughtful decision-making.",
@@ -884,7 +884,7 @@ _COMMON_AUTH_LANDING = {
     "Español": {
         "Votre espace personnel sécurisé.": "Tu espacio personal seguro.",
         "Explorez SOW IA : un espace numérique qui réunit assistance par intelligence artificielle, aide à la décision, outils documentaires et espaces dédiés aux projets et aux échanges.": "Explora SOW IA: un espacio digital que reúne asistencia de inteligencia artificial, apoyo a la toma de decisiones, herramientas documentales y espacios para proyectos e intercambios.",
-        "Découvrez notamment l’Assistant IA, les outils PDF et le Laboratoire PDF, SOWIA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange et Final Tech.": "Descubre el Asistente IA, las herramientas PDF y el Laboratorio PDF, SOWIA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange y Final Tech.",
+        "Découvrez notamment l’Assistant IA, les outils PDF et le Laboratoire PDF, SOW IA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange et Final Tech.": "Descubre el Asistente IA, las herramientas PDF y el Laboratorio PDF, SOWIA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange y Final Tech.",
         "Créez votre compte ou connectez-vous pour accéder à votre espace personnel sécurisé. Certaines fonctionnalités et certains services peuvent nécessiter un abonnement Premium.": "Crea una cuenta o inicia sesión para acceder a tu espacio personal seguro. Algunas funciones y servicios pueden requerir una suscripción Premium.",
         "ASSISTANT IA": "ASISTENTE IA",
         "Un espace de dialogue et d’aide à la réflexion.": "Un espacio de diálogo y apoyo para reflexionar.",
@@ -912,7 +912,7 @@ _COMMON_AUTH_LANDING = {
     "中文": {
         "Votre espace personnel sécurisé.": "您的安全个人工作空间。",
         "Explorez SOW IA : un espace numérique qui réunit assistance par intelligence artificielle, aide à la décision, outils documentaires et espaces dédiés aux projets et aux échanges.": "探索 SOW IA：集人工智能辅助、决策支持、文档工具以及项目与交流空间于一体的数字平台。",
-        "Découvrez notamment l’Assistant IA, les outils PDF et le Laboratoire PDF, SOWIA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange et Final Tech.": "了解人工智能助手、PDF 工具与 PDF 实验室，以及 SOWIA GLOBAL INTELLIGENCE、GLOBAL PORTFOLIO CONTROL、Night Exchange 和 Final Tech。",
+        "Découvrez notamment l’Assistant IA, les outils PDF et le Laboratoire PDF, SOW IA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange et Final Tech.": "了解人工智能助手、PDF 工具与 PDF 实验室，以及 SOWIA GLOBAL INTELLIGENCE、GLOBAL PORTFOLIO CONTROL、Night Exchange 和 Final Tech。",
         "Créez votre compte ou connectez-vous pour accéder à votre espace personnel sécurisé. Certaines fonctionnalités et certains services peuvent nécessiter un abonnement Premium.": "创建账户或登录以访问您的安全个人空间。部分功能和服务可能需要 Premium 订阅。",
         "ASSISTANT IA": "人工智能助手",
         "Un espace de dialogue et d’aide à la réflexion.": "用于交流和辅助思考的空间。",
@@ -940,7 +940,7 @@ _COMMON_AUTH_LANDING = {
     "Deutsch": {
         "Votre espace personnel sécurisé.": "Ihr sicherer persönlicher Arbeitsbereich.",
         "Explorez SOW IA : un espace numérique qui réunit assistance par intelligence artificielle, aide à la décision, outils documentaires et espaces dédiés aux projets et aux échanges.": "Entdecken Sie SOW IA: einen digitalen Raum mit KI-Unterstützung, Entscheidungshilfen, Dokumentenwerkzeugen sowie Bereichen für Projekte und Austausch.",
-        "Découvrez notamment l’Assistant IA, les outils PDF et le Laboratoire PDF, SOWIA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange et Final Tech.": "Entdecken Sie den KI-Assistenten, PDF-Werkzeuge und das PDF-Labor sowie SOWIA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange und Final Tech.",
+        "Découvrez notamment l’Assistant IA, les outils PDF et le Laboratoire PDF, SOW IA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange et Final Tech.": "Entdecken Sie den KI-Assistenten, PDF-Werkzeuge und das PDF-Labor sowie SOWIA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange und Final Tech.",
         "Créez votre compte ou connectez-vous pour accéder à votre espace personnel sécurisé. Certaines fonctionnalités et certains services peuvent nécessiter un abonnement Premium.": "Erstellen Sie ein Konto oder melden Sie sich an, um Ihren sicheren persönlichen Bereich zu nutzen. Einige Funktionen und Dienste erfordern möglicherweise ein Premium-Abonnement.",
         "ASSISTANT IA": "KI-ASSISTENT",
         "Un espace de dialogue et d’aide à la réflexion.": "Ein Bereich für Dialog und Unterstützung beim Nachdenken.",
@@ -968,7 +968,7 @@ _COMMON_AUTH_LANDING = {
     "العربية": {
         "Votre espace personnel sécurisé.": "مساحتك الشخصية الآمنة.",
         "Explorez SOW IA : un espace numérique qui réunit assistance par intelligence artificielle, aide à la décision, outils documentaires et espaces dédiés aux projets et aux échanges.": "استكشف SOW IA: مساحة رقمية تجمع بين المساعدة بالذكاء الاصطناعي ودعم اتخاذ القرار وأدوات المستندات ومساحات مخصصة للمشاريع والتواصل.",
-        "Découvrez notamment l’Assistant IA, les outils PDF et le Laboratoire PDF, SOWIA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange et Final Tech.": "اكتشف المساعد الذكي وأدوات PDF ومختبر PDF، بالإضافة إلى SOWIA GLOBAL INTELLIGENCE وGLOBAL PORTFOLIO CONTROL وNight Exchange وFinal Tech.",
+        "Découvrez notamment l’Assistant IA, les outils PDF et le Laboratoire PDF, SOW IA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange et Final Tech.": "اكتشف المساعد الذكي وأدوات PDF ومختبر PDF، بالإضافة إلى SOWIA GLOBAL INTELLIGENCE وGLOBAL PORTFOLIO CONTROL وNight Exchange وFinal Tech.",
         "Créez votre compte ou connectez-vous pour accéder à votre espace personnel sécurisé. Certaines fonctionnalités et certains services peuvent nécessiter un abonnement Premium.": "أنشئ حسابًا أو سجّل الدخول للوصول إلى مساحتك الشخصية الآمنة. قد تتطلب بعض الميزات والخدمات اشتراك Premium.",
         "ASSISTANT IA": "مساعد الذكاء الاصطناعي",
         "Un espace de dialogue et d’aide à la réflexion.": "مساحة للحوار والمساعدة على التفكير.",
