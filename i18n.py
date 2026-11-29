@@ -1452,3 +1452,7 @@ def _translate_missing_interface_copy(text: str, language: str) -> str:
             if isinstance(segment, list) and segment and isinstance(segment[0], str)
         )
         return result.strip() if result.strip() else text
+
+    except Exception:
+        # Translation outages must never prevent the user from using SOW IA.
+        return text
