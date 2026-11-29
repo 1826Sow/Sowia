@@ -27,6 +27,12 @@ class FakeStreamlit:
     def error(self, message):
         self.messages.append(("error", message))
 
+    def warning(self, message):
+        self.messages.append(("warning", message))
+
+    def rerun(self):
+        raise RuntimeError("rerun requested")
+
     def success(self, message):
         self.messages.append(("success", message))
 
@@ -203,3 +209,25 @@ def test_selection_waits_for_explicit_button_click(monkeypatch):
     assert result.uploaded is False
     assert client.storage.bucket.calls == []
     assert any("PDF prêt" in message for kind, message in fake_st.messages if kind == "caption")
+
+
+def test_missing_server_payload_resets_stale_browser_selection(monkeypatch):
+    fake_st = FakeStreamlit(selected=None, submitted=True)
+    fake_st.session_state["test_upload_captured_file"] = None
+    monkeypatch.setattr(uploader, "st", fake_st)
+
+    try:
+        uploader.render_direct_pdf_upload(
+            FakeClient(), FakeUser(), "personal", key="test_upload"
+        )
+    except RuntimeError as exc:
+        assert str(exc) == "rerun requested"
+    else:
+        raise AssertionError("The stale selection should trigger a clean rerun")
+
+    assert fake_st.session_state["test_upload_widget_nonce"] != "initial"
+    assert "test_upload_captured_file" not in fake_st.session_state
+    assert "sélection précédente a été réinitialisée" in fake_st.session_state[
+        "test_upload_upload_notice"
+    ]
+    assert fake_st.uploader_kwargs["key"].startswith("test_upload_file_initial")
