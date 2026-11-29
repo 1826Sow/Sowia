@@ -18,6 +18,16 @@ _LOCALIZABLE_STREAMLIT_CALLS = (
 )
 
 
+def _translate_catalogue_only(value, language, translate):
+    """Translate only exact catalogue entries; fail closed for unknown translators."""
+    try:
+        return translate(value, language, allow_fallback=False)
+    except TypeError:
+        # A translator without strict catalogue mode cannot safely distinguish
+        # interface labels from user-authored text, so preserve the original.
+        return value
+
+
 def _translate_markdown_phrase(value, language, translate, *, allow_fallback=False):
     """Translate a short UI heading; ordinary Markdown text stays catalogue-only."""
     try:
@@ -136,7 +146,7 @@ def install_streamlit_localization(st_module, translate, get_language):
                 # curated UI labels; never apply automatic fallback translation
                 # to project names, conversations, files or free-form content.
                 mutable_args = [
-                    translate(value, language, allow_fallback=False)
+                    _translate_catalogue_only(value, language, translate)
                     if isinstance(value, str) else value
                     for value in mutable_args
                 ]
