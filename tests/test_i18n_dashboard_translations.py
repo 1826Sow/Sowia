@@ -13,7 +13,7 @@ def test_dashboard_labels_are_translated_in_english():
         "Espace Personnel": "Personal Workspace",
         "Espace Professionnel": "Professional Workspace",
         "Opportunités & revenus": "Opportunities & revenue",
-        "Paramètres & accessibilité": "Settings & accessibility",
+        "Paramètres & accessibilité": "Settings & Accessibility",
         "Tous les outils SOW IA": "All SOW IA tools",
         "Vos espaces SOW IA": "Your SOW IA spaces",
     }
