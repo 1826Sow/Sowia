@@ -1690,7 +1690,7 @@ _POST_LOGIN_TRANSLATIONS["English"].update({
     "Des collaborations multiculturelles et multilingues, avec des offres adaptées aux marchés.": "Multicultural and multilingual collaborations, with offerings tailored to each market.",
     "Découvrir les partenariats": "Explore partnerships",
     "Voir les opportunités": "View opportunities",
-    "Vos espaces SOW IA": "Your SOW IA workspaces",
+    "Vos espaces SOW IA": "Your SOW IA spaces",
     "Les outils sont rangés par activité. Ouvrez uniquement la rubrique dont vous avez besoin ; la navigation complète reste accessible dans le menu latéral.": "Tools are organized by activity. Open only the section you need; full navigation remains available in the side menu.",
     "Tous les outils SOW IA": "All SOW IA tools",
     "Consulter la documentation Final Tech": "View Final Tech documentation",
