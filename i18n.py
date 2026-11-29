@@ -1276,6 +1276,7 @@ _DASHBOARD_TRANSLATIONS = {
         "Notre priorité : des partenariats vérifiables, des objectifs mesurables et une création de valeur réciproque.": "Our priority: verifiable partnerships, measurable objectives and reciprocal value creation."
     },
     "Español": {
+        "English": "English",
         "Un point d’entrée unique pour vos outils personnels, vos activités professionnelles et les services réservés à l’administration.": "Un único punto de acceso a tus herramientas personales, actividades profesionales y servicios reservados a la administración.",
         "Reprenez votre activité": "Retoma tu actividad",
         "Vos derniers projets et échanges dans l’espace actif.": "Tus proyectos y conversaciones recientes en el espacio activo.",
@@ -1338,6 +1339,7 @@ _DASHBOARD_TRANSLATIONS = {
         "Des collaborations multiculturelles et multilingues, avec des offres adaptées aux marchés.": "Colaboraciones multiculturales y multilingües, con ofertas adaptadas a cada mercado.",
     },
     "中文": {
+        "English": "English",
         "Un point d’entrée unique pour vos outils personnels, vos activités professionnelles et les services réservés à l’administration.": "一个统一入口，整合个人工具、专业活动和仅限管理员使用的服务。",
         "Reprenez votre activité": "继续您的工作",
         "Vos derniers projets et échanges dans l’espace actif.": "当前空间中的最新项目和交流。",
@@ -1400,6 +1402,7 @@ _DASHBOARD_TRANSLATIONS = {
         "Des collaborations multiculturelles et multilingues, avec des offres adaptées aux marchés.": "开展多文化、多语言合作，并提供适应不同市场的方案。",
     },
     "Deutsch": {
+        "English": "English",
         "Un point d’entrée unique pour vos outils personnels, vos activités professionnelles et les services réservés à l’administration.": "Ein zentraler Zugang zu persönlichen Werkzeugen, beruflichen Aktivitäten und administrativen Diensten.",
         "Reprenez votre activité": "Aktivität fortsetzen",
         "Vos derniers projets et échanges dans l’espace actif.": "Ihre neuesten Projekte und Unterhaltungen im aktiven Bereich.",
@@ -1462,6 +1465,7 @@ _DASHBOARD_TRANSLATIONS = {
         "Des collaborations multiculturelles et multilingues, avec des offres adaptées aux marchés.": "Multikulturelle und mehrsprachige Zusammenarbeit mit auf die Märkte abgestimmten Angeboten.",
     },
     "العربية": {
+        "English": "English",
         "Un point d’entrée unique pour vos outils personnels, vos activités professionnelles et les services réservés à l’administration.": "بوابة موحدة لأدواتك الشخصية وأنشطتك المهنية والخدمات المخصصة للإدارة.",
         "Reprenez votre activité": "استأنف نشاطك",
         "Vos derniers projets et échanges dans l’espace actif.": "أحدث مشاريعك ومحادثاتك في المساحة النشطة.",
