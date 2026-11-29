@@ -1327,6 +1327,15 @@ _DASHBOARD_TRANSLATIONS = {
         "Une plateforme évolutive": "Una plataforma evolutiva",
         "Une ambition ouverte": "Una ambición abierta",
         "Notre priorité : des partenariats vérifiables, des objectifs mesurables et une création de valeur réciproque.": "Nuestra prioridad: alianzas verificables, objetivos medibles y creación de valor mutuo."
+        "Votre compte et vos espaces de travail": "Tu cuenta y tus espacios de trabajo",
+        "Toutes les catégories et leurs rubriques sont accessibles ici.": "Todas las categorías y sus secciones están disponibles aquí.",
+        "Gérez vos documents personnels.": "Gestiona tus documentos personales.",
+        "Synthèse des six piliers. Les compteurs ne sont affichés qu’après une lecture réelle des données ; les fonctions non reliées à un indicateur centralisé sont signalées comme telles.": "Resumen de los seis pilares. Los contadores solo se muestran tras una lectura real de los datos; las funciones sin indicador centralizado se señalan como tales.",
+        "Cette vue ne constitue ni un audit de conformité ni une mesure de performance. Les lignes non connectées ne sont pas comptabilisées comme des zéros.": "Esta vista no constituye una auditoría de cumplimiento ni una medición del rendimiento. Los elementos no conectados no se contabilizan como cero.",
+        "SOW IA développe une plateforme destinée à simplifier le travail, éclairer les décisions et créer de nouvelles opportunités. Nous souhaitons collaborer avec des startups, entreprises, experts, intégrateurs et acteurs technologiques.": "SOW IA desarrolla una plataforma para simplificar el trabajo, mejorar la toma de decisiones y crear nuevas oportunidades. Buscamos colaborar con startups, empresas, expertos, integradores y actores tecnológicos.",
+        "Les informations, sources, limites et validations humaines doivent rester visibles.": "La información, las fuentes, las limitaciones y las aprobaciones humanas deben permanecer visibles.",
+        "Des outils métiers, documents, recherche et espaces professionnels réunis progressivement.": "Herramientas empresariales, documentos, búsqueda y espacios profesionales integrados progresivamente.",
+        "Des collaborations multiculturelles et multilingues, avec des offres adaptées aux marchés.": "Colaboraciones multiculturales y multilingües, con ofertas adaptadas a cada mercado.",
     },
     "中文": {
         "Un point d’entrée unique pour vos outils personnels, vos activités professionnelles et les services réservés à l’administration.": "一个统一入口，整合个人工具、专业活动和仅限管理员使用的服务。",
@@ -1380,6 +1389,15 @@ _DASHBOARD_TRANSLATIONS = {
         "Une plateforme évolutive": "可持续发展的平台",
         "Une ambition ouverte": "开放的愿景",
         "Notre priorité : des partenariats vérifiables, des objectifs mesurables et une création de valeur réciproque.": "我们的首要任务：可验证的合作伙伴关系、可衡量的目标和互惠的价值创造。"
+        "Votre compte et vos espaces de travail": "您的账户和工作空间",
+        "Toutes les catégories et leurs rubriques sont accessibles ici.": "您可以在此访问所有类别及其栏目。",
+        "Gérez vos documents personnels.": "管理您的个人文档。",
+        "Synthèse des six piliers. Les compteurs ne sont affichés qu’après une lecture réelle des données ; les fonctions non reliées à un indicateur centralisé sont signalées comme telles.": "六大支柱概览。只有在成功读取实际数据后才显示计数器；未连接集中指标的功能会单独标明。",
+        "Cette vue ne constitue ni un audit de conformité ni une mesure de performance. Les lignes non connectées ne sont pas comptabilisées comme des zéros.": "此视图不构成合规审计或绩效评估。未连接的项目不会按零计数。",
+        "SOW IA développe une plateforme destinée à simplifier le travail, éclairer les décisions et créer de nouvelles opportunités. Nous souhaitons collaborer avec des startups, entreprises, experts, intégrateurs et acteurs technologiques.": "SOW IA 正在开发一个旨在简化工作、辅助决策并创造新机会的平台。我们希望与初创企业、公司、专家、集成商和技术机构合作。",
+        "Les informations, sources, limites et validations humaines doivent rester visibles.": "信息、来源、限制和人工审批必须清晰可见。",
+        "Des outils métiers, documents, recherche et espaces professionnels réunis progressivement.": "逐步整合业务工具、文档、搜索和专业工作空间。",
+        "Des collaborations multiculturelles et multilingues, avec des offres adaptées aux marchés.": "开展多文化、多语言合作，并提供适应不同市场的方案。",
     },
     "Deutsch": {
         "Un point d’entrée unique pour vos outils personnels, vos activités professionnelles et les services réservés à l’administration.": "Ein zentraler Zugang zu persönlichen Werkzeugen, beruflichen Aktivitäten und administrativen Diensten.",
@@ -1433,6 +1451,15 @@ _DASHBOARD_TRANSLATIONS = {
         "Une plateforme évolutive": "Eine skalierbare Plattform",
         "Une ambition ouverte": "Eine offene Vision",
         "Notre priorité : des partenariats vérifiables, des objectifs mesurables et une création de valeur réciproque.": "Unsere Priorität: überprüfbare Partnerschaften, messbare Ziele und gegenseitige Wertschöpfung."
+        "Votre compte et vos espaces de travail": "Ihr Konto und Ihre Arbeitsbereiche",
+        "Toutes les catégories et leurs rubriques sont accessibles ici.": "Hier finden Sie alle Kategorien und ihre Bereiche.",
+        "Gérez vos documents personnels.": "Verwalten Sie Ihre persönlichen Dokumente.",
+        "Synthèse des six piliers. Les compteurs ne sont affichés qu’après une lecture réelle des données ; les fonctions non reliées à un indicateur centralisé sont signalées comme telles.": "Übersicht über die sechs Säulen. Zähler werden nur nach einem erfolgreichen Datenabruf angezeigt; nicht zentral angebundene Funktionen werden entsprechend gekennzeichnet.",
+        "Cette vue ne constitue ni un audit de conformité ni une mesure de performance. Les lignes non connectées ne sont pas comptabilisées comme des zéros.": "Diese Ansicht ist weder ein Compliance-Audit noch eine Leistungsmessung. Nicht angebundene Einträge werden nicht als Null gezählt.",
+        "SOW IA développe une plateforme destinée à simplifier le travail, éclairer les décisions et créer de nouvelles opportunités. Nous souhaitons collaborer avec des startups, entreprises, experts, intégrateurs et acteurs technologiques.": "SOW IA entwickelt eine Plattform, die Arbeit vereinfacht, Entscheidungen unterstützt und neue Chancen schafft. Wir möchten mit Start-ups, Unternehmen, Fachleuten, Integratoren und Technologiepartnern zusammenarbeiten.",
+        "Les informations, sources, limites et validations humaines doivent rester visibles.": "Informationen, Quellen, Einschränkungen und menschliche Freigaben müssen sichtbar bleiben.",
+        "Des outils métiers, documents, recherche et espaces professionnels réunis progressivement.": "Geschäftswerkzeuge, Dokumente, Suche und berufliche Arbeitsbereiche werden schrittweise zusammengeführt.",
+        "Des collaborations multiculturelles et multilingues, avec des offres adaptées aux marchés.": "Multikulturelle und mehrsprachige Zusammenarbeit mit auf die Märkte abgestimmten Angeboten.",
     },
     "العربية": {
         "Un point d’entrée unique pour vos outils personnels, vos activités professionnelles et les services réservés à l’administration.": "بوابة موحدة لأدواتك الشخصية وأنشطتك المهنية والخدمات المخصصة للإدارة.",
@@ -1486,6 +1513,15 @@ _DASHBOARD_TRANSLATIONS = {
         "Une plateforme évolutive": "منصة قابلة للتطوير",
         "Une ambition ouverte": "طموح منفتح",
         "Notre priorité : des partenariats vérifiables, des objectifs mesurables et une création de valeur réciproque.": "أولويتنا: شراكات قابلة للتحقق، وأهداف قابلة للقياس، وخلق قيمة متبادلة."
+        "Votre compte et vos espaces de travail": "حسابك ومساحات العمل الخاصة بك",
+        "Toutes les catégories et leurs rubriques sont accessibles ici.": "يمكنك الوصول إلى جميع الفئات وأقسامها من هنا.",
+        "Gérez vos documents personnels.": "أدر مستنداتك الشخصية.",
+        "Synthèse des six piliers. Les compteurs ne sont affichés qu’après une lecture réelle des données ; les fonctions non reliées à un indicateur centralisé sont signalées comme telles.": "نظرة عامة على الركائز الست. لا تظهر العدادات إلا بعد قراءة البيانات الفعلية بنجاح؛ ويتم تمييز الوظائف غير المرتبطة بمؤشر مركزي.",
+        "Cette vue ne constitue ni un audit de conformité ni une mesure de performance. Les lignes non connectées ne sont pas comptabilisées comme des zéros.": "لا تمثل هذه الصفحة تدقيقًا للامتثال أو قياسًا للأداء. ولا تُحتسب العناصر غير المتصلة على أنها أصفار.",
+        "SOW IA développe une plateforme destinée à simplifier le travail, éclairer les décisions et créer de nouvelles opportunités. Nous souhaitons collaborer avec des startups, entreprises, experts, intégrateurs et acteurs technologiques.": "تطوّر SOW IA منصة تهدف إلى تبسيط العمل ودعم اتخاذ القرارات وخلق فرص جديدة. ونتطلع إلى التعاون مع الشركات الناشئة والمؤسسات والخبراء ومتكاملي الأنظمة والجهات التقنية.",
+        "Les informations, sources, limites et validations humaines doivent rester visibles.": "يجب أن تظل المعلومات والمصادر والقيود والموافقات البشرية واضحة.",
+        "Des outils métiers, documents, recherche et espaces professionnels réunis progressivement.": "دمج أدوات الأعمال والمستندات والبحث ومساحات العمل المهنية تدريجيًا.",
+        "Des collaborations multiculturelles et multilingues, avec des offres adaptées aux marchés.": "تعاون متعدد الثقافات واللغات، مع عروض ملائمة للأسواق المختلفة.",
     }
 }
 
