@@ -1836,3 +1836,60 @@ _HUB_GAP_TRANSLATIONS = {
 }
 for _language, _entries in _HUB_GAP_TRANSLATIONS.items():
     _POST_LOGIN_TRANSLATIONS.setdefault(_language, {}).update(_entries)
+
+
+# Additional exact keys used by the personal-workspace and quick-access cards.
+_HUB_CARD_TRANSLATIONS = {
+    "English": {
+        "Dialoguer avec SOW IA": "Chat with SOW IA",
+        "Retrouver vos informations utiles": "Find your useful information",
+        "Gérer vos fichiers personnels": "Manage your personal files",
+        "Explorer des informations et des sources": "Explore information and sources",
+        "Espace Final Tech — protocole de double approbation et contrôles associés.": "Final Tech space — dual-approval protocol and associated controls.",
+        "Consulter la documentation Final Tech": "View Final Tech documentation",
+        "🏢 Espace Professionnel": "🏢 Professional Workspace",
+        "🏢 Espace professionnel": "🏢 Professional workspace",
+    },
+    "Español": {
+        "Dialoguer avec SOW IA": "Chatear con SOW IA",
+        "Retrouver vos informations utiles": "Encontrar tu información útil",
+        "Gérer vos fichiers personnels": "Gestionar tus archivos personales",
+        "Explorer des informations et des sources": "Explorar información y fuentes",
+        "Espace Final Tech — protocole de double approbation et contrôles associés.": "Espacio Final Tech: protocolo de doble aprobación y controles asociados.",
+        "Consulter la documentation Final Tech": "Consultar la documentación de Final Tech",
+        "🏢 Espace Professionnel": "🏢 Espacio profesional",
+        "🏢 Espace professionnel": "🏢 Espacio profesional",
+    },
+    "中文": {
+        "Dialoguer avec SOW IA": "与 SOW IA 对话",
+        "Retrouver vos informations utiles": "查找有用的信息",
+        "Gérer vos fichiers personnels": "管理个人文件",
+        "Explorer des informations et des sources": "探索信息和来源",
+        "Espace Final Tech — protocole de double approbation et contrôles associés.": "Final Tech 空间——双重审批协议及相关控制。",
+        "Consulter la documentation Final Tech": "查看 Final Tech 文档",
+        "🏢 Espace Professionnel": "🏢 专业空间",
+        "🏢 Espace professionnel": "🏢 专业空间",
+    },
+    "Deutsch": {
+        "Dialoguer avec SOW IA": "Mit SOW IA chatten",
+        "Retrouver vos informations utiles": "Nützliche Informationen finden",
+        "Gérer vos fichiers personnels": "Persönliche Dateien verwalten",
+        "Explorer des informations et des sources": "Informationen und Quellen erkunden",
+        "Espace Final Tech — protocole de double approbation et contrôles associés.": "Final-Tech-Bereich – Doppelgenehmigungsprotokoll und zugehörige Kontrollen.",
+        "Consulter la documentation Final Tech": "Final-Tech-Dokumentation ansehen",
+        "🏢 Espace Professionnel": "🏢 Beruflicher Bereich",
+        "🏢 Espace professionnel": "🏢 Beruflicher Bereich",
+    },
+    "العربية": {
+        "Dialoguer avec SOW IA": "التحدث مع SOW IA",
+        "Retrouver vos informations utiles": "العثور على معلوماتك المفيدة",
+        "Gérer vos fichiers personnels": "إدارة ملفاتك الشخصية",
+        "Explorer des informations et des sources": "استكشاف المعلومات والمصادر",
+        "Espace Final Tech — protocole de double approbation et contrôles associés.": "مساحة Final Tech — بروتوكول الموافقة المزدوجة والضوابط المرتبطة به.",
+        "Consulter la documentation Final Tech": "عرض وثائق Final Tech",
+        "🏢 Espace Professionnel": "🏢 المساحة المهنية",
+        "🏢 Espace professionnel": "🏢 المساحة المهنية",
+    },
+}
+for _language, _entries in _HUB_CARD_TRANSLATIONS.items():
+    _POST_LOGIN_TRANSLATIONS.setdefault(_language, {}).update(_entries)
