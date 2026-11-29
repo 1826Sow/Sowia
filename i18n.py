@@ -1555,7 +1555,7 @@ _POST_LOGIN_TRANSLATIONS["English"].update({
     "Actions rapides": "Quick Actions", "Choisissez une tâche : le message sera préparé dans l’assistant, sans être envoyé automatiquement.": "Choose a task: the message will be prepared in the assistant without being sent automatically.",
     "Échanges récents": "Recent exchanges", "Projets récents": "Recent projects",
     "En cours": "In progress", "À tester": "To test", "Validé": "Approved", "Terminé": "Completed",
-    "Opportunités & revenus": "Opportunities & Revenue",
+    "Opportunités & revenus": "Opportunities & revenue",
     "Paramètres & accessibilité": "Settings & Accessibility",
     "Mémoire": "Memory", "Mes échanges & projets": "My conversations & projects",
     "Les outils sont organisés par activité. La navigation complète reste accessible dans le menu latéral.": "Tools are organized by activity. Full navigation remains available in the side menu.",
