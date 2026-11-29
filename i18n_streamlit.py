@@ -159,7 +159,12 @@ def install_streamlit_localization(st_module, translate, get_language):
 
                 def localized_format(option, _formatter=caller_format, _language=language):
                     display = _formatter(option) if _formatter else option
-                    return translate(display, _language) if isinstance(display, str) else display
+                    if display is None:
+                        return ""
+                    # Streamlit format_func must return display text. Keep the
+                    # original option (including numeric values) unchanged.
+                    translated = translate(display, _language) if isinstance(display, str) else display
+                    return str(translated)
 
                 kwargs["format_func"] = localized_format
 
