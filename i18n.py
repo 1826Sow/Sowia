@@ -1347,6 +1347,78 @@ _POST_LOGIN_TRANSLATIONS["العربية"].update({
 })
 
 
+
+# Additional labels visible on the Hub quick-access cards and navigation.
+_POST_LOGIN_TRANSLATIONS["English"].update({
+    "🧪 Laboratoire PDF": "🧪 PDF Laboratory",
+    "Laboratoire PDF": "PDF Laboratory",
+    "💬 Mes échanges & projets": "💬 My conversations & projects",
+    "Mes échanges & projets": "My conversations & projects",
+    "🧠 Mémoire": "🧠 Memory",
+    "📄 Documents": "📄 Documents",
+    "🌐 Recherche": "🌐 Search",
+    "Décisions humaines vs SOW IA": "Human Decisions vs SOW IA",
+    "Intelligence & décisions": "Intelligence & decisions",
+    "Entreprises & collaborations": "Companies & collaborations",
+    "Club privé & partenaires VIP": "Private Club & VIP partners",
+    "Développement international": "International development",
+    "Finance & investissements": "Finance & investments",
+    "Revenus & paiements": "Revenue & payments",
+    "Technologies & fournisseurs": "Technology & vendors",
+    "Bourse aux applications": "App marketplace",
+    "Personnel": "Personal",
+    "Professionnel": "Professional"
+})
+_POST_LOGIN_TRANSLATIONS["Español"].update({
+    "🧪 Laboratoire PDF": "🧪 Laboratorio PDF", "Laboratoire PDF": "Laboratorio PDF",
+    "💬 Mes échanges & projets": "💬 Mis conversaciones y proyectos", "Mes échanges & projets": "Mis conversaciones y proyectos",
+    "🧠 Mémoire": "🧠 Memoria", "🌐 Recherche": "🌐 Búsqueda",
+    "Décisions humaines vs SOW IA": "Decisiones humanas vs SOW IA",
+    "Intelligence & décisions": "Inteligencia y decisiones",
+    "Entreprises & collaborations": "Empresas y colaboraciones",
+    "Club privé & partenaires VIP": "Club privado y socios VIP",
+    "Développement international": "Desarrollo internacional",
+    "Finance & investissements": "Finanzas e inversiones",
+    "Revenus & paiements": "Ingresos y pagos",
+    "Technologies & fournisseurs": "Tecnología y proveedores",
+    "Bourse aux applications": "Mercado de aplicaciones",
+    "Personnel": "Personal", "Professionnel": "Profesional"
+})
+_POST_LOGIN_TRANSLATIONS["中文"].update({
+    "🧪 Laboratoire PDF": "🧪 PDF 实验室", "Laboratoire PDF": "PDF 实验室",
+    "💬 Mes échanges & projets": "💬 我的交流与项目", "Mes échanges & projets": "我的交流与项目",
+    "🧠 Mémoire": "🧠 记忆", "🌐 Recherche": "🌐 搜索",
+    "Décisions humaines vs SOW IA": "人工决策与 SOW IA 对比",
+    "Intelligence & décisions": "智能与决策", "Entreprises & collaborations": "企业与合作",
+    "Club privé & partenaires VIP": "私人俱乐部与 VIP 合作伙伴", "Développement international": "国际发展",
+    "Finance & investissements": "金融与投资", "Revenus & paiements": "收入与付款",
+    "Technologies & fournisseurs": "技术与供应商", "Bourse aux applications": "应用市场",
+    "Personnel": "个人", "Professionnel": "专业"
+})
+_POST_LOGIN_TRANSLATIONS["Deutsch"].update({
+    "🧪 Laboratoire PDF": "🧪 PDF-Labor", "Laboratoire PDF": "PDF-Labor",
+    "💬 Mes échanges & projets": "💬 Meine Unterhaltungen & Projekte", "Mes échanges & projets": "Meine Unterhaltungen & Projekte",
+    "🧠 Mémoire": "🧠 Gedächtnis", "🌐 Recherche": "🌐 Suche",
+    "Décisions humaines vs SOW IA": "Menschliche Entscheidungen vs. SOW IA",
+    "Intelligence & décisions": "Intelligenz & Entscheidungen", "Entreprises & collaborations": "Unternehmen & Zusammenarbeit",
+    "Club privé & partenaires VIP": "Privater Club & VIP-Partner", "Développement international": "Internationale Entwicklung",
+    "Finance & investissements": "Finanzen & Investitionen", "Revenus & paiements": "Einnahmen & Zahlungen",
+    "Technologies & fournisseurs": "Technologie & Anbieter", "Bourse aux applications": "App-Marktplatz",
+    "Personnel": "Persönlich", "Professionnel": "Geschäftlich"
+})
+_POST_LOGIN_TRANSLATIONS["العربية"].update({
+    "🧪 Laboratoire PDF": "🧪 مختبر PDF", "Laboratoire PDF": "مختبر PDF",
+    "💬 Mes échanges & projets": "💬 محادثاتي ومشاريعي", "Mes échanges & projets": "محادثاتي ومشاريعي",
+    "🧠 Mémoire": "🧠 الذاكرة", "🌐 Recherche": "🌐 البحث",
+    "Décisions humaines vs SOW IA": "القرارات البشرية مقابل SOW IA",
+    "Intelligence & décisions": "الذكاء والقرارات", "Entreprises & collaborations": "الشركات والتعاون",
+    "Club privé & partenaires VIP": "النادي الخاص وشركاء VIP", "Développement international": "التطوير الدولي",
+    "Finance & investissements": "التمويل والاستثمارات", "Revenus & paiements": "الإيرادات والمدفوعات",
+    "Technologies & fournisseurs": "التكنولوجيا والموردون", "Bourse aux applications": "سوق التطبيقات",
+    "Personnel": "شخصي", "Professionnel": "مهني"
+})
+
+
 def translate(text: str, language: str = "Français", *, allow_fallback: bool = True) -> str:
     """Translate a supported interface label; French is the canonical fallback."""
     # Keep the product name visually consistent in every translated UI label.
