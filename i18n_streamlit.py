@@ -18,6 +18,17 @@ _LOCALIZABLE_STREAMLIT_CALLS = (
 )
 
 
+def get_streamlit_language(session_state):
+    """Return the active UI language for both pre-auth and authenticated screens."""
+    if session_state.get("sowia_authenticated_user_id"):
+        return session_state.get("sowia_language") or "Français"
+    return (
+        session_state.get("sowia_pre_auth_language")
+        or session_state.get("sowia_language")
+        or "Français"
+    )
+
+
 def _translate_catalogue_only(value, language, translate):
     """Translate only exact catalogue entries; fail closed for unknown translators."""
     try:
