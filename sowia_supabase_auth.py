@@ -286,3 +286,25 @@ def authenticated_user(client):
 
 def sign_out(client):
     client.auth.sign_out()
+
+
+
+def request_password_recovery(client, email, redirect_to):
+    """Send a password-reset email using the current TEST app callback."""
+    address = str(email or "").strip().lower()
+    if not address or len(address) > 254 or address.count("@") != 1:
+        raise ValueError("Adresse e-mail invalide.")
+    if not redirect_to or not str(redirect_to).startswith("https://"):
+        raise ValueError("L'adresse de retour HTTPS n'est pas configurée.")
+    return client.auth.reset_password_for_email(
+        address,
+        options={"redirect_to": str(redirect_to)},
+    )
+
+
+def update_recovered_password(client, password):
+    """Change the password only with the Supabase session from the recovery link."""
+    secret = str(password or "")
+    if len(secret) < 8:
+        raise ValueError("Le mot de passe doit contenir au moins 8 caractères.")
+    return client.auth.update_user({"password": secret})
