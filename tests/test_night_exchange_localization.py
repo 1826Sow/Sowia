@@ -52,3 +52,29 @@ def test_app_marketplace_page_does_not_reference_night_exchange_tabs_out_of_scop
     )[0]
     assert "nex_tab_views" not in marketplace
     assert "nex_market_tab_index" not in marketplace
+
+
+APP_MARKETPLACE_CATEGORIES = (
+    "Productivité",
+    "Commerce",
+    "Finance",
+    "Éducation",
+    "Santé et bien-être",
+    "Voyage",
+    "Communication",
+    "Création",
+    "Services professionnels",
+    "Logistique",
+    "Culture et loisirs",
+    "Autre",
+)
+
+def test_app_marketplace_categories_are_translated_in_all_supported_languages():
+    for language in LANGUAGES:
+        if language == "Français":
+            continue
+        for source in APP_MARKETPLACE_CATEGORIES:
+            translated = translate(source, language)
+            assert translated != source, (language, source)
+            assert translated.strip(), (language, source)
+
