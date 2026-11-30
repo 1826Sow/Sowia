@@ -1020,6 +1020,79 @@ _LEGACY_PRE_AUTH_COPY = {
         "Découvrez l'Assistant IA, les outils PDF et le laboratoire PDF, SOW IA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange et Final Tech.": "اكتشف المساعد الذكي وأدوات PDF ومختبر PDF، بالإضافة إلى SOW IA GLOBAL INTELLIGENCE وGLOBAL PORTFOLIO CONTROL وNight Exchange وFinal Tech.",
     },
 }
+
+# Exact wording currently rendered on the public pre-authentication landing page.
+# Keep these variants in the same catalogue so older and current copy both localize.
+_CURRENT_PRE_AUTH_COPY = {
+    "English": {
+        "Votre espace de travail personnel sécurisé.": "Your secure personal workspace.",
+        "PLATEFORME INTELLIGENTE · VISION INTERNATIONALE": "SMART PLATFORM · INTERNATIONAL VISION",
+        "Explorez SOW IA : un espace numérique réunissant l’assistance par IA, l’aide à la décision, les outils documentaires et des espaces dédiés aux projets et à la collaboration.": "Explore SOW IA: a digital space bringing together AI assistance, decision support, document tools, and dedicated spaces for projects and collaboration.",
+        "Découvrez l'Assistant IA, les outils PDF et le laboratoire PDF, SOW IA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange et Final Tech.": "Discover the AI Assistant, PDF tools and PDF Lab, SOW IA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange and Final Tech.",
+        "Créez un compte ou connectez-vous pour accéder à votre espace de travail personnel sécurisé. Certaines fonctionnalités et certains services peuvent nécessiter un abonnement Premium.": "Create an account or sign in to access your secure personal workspace. Some features and services may require a Premium subscription.",
+        "ASSISTANT IA": "AI ASSISTANT",
+        "Un espace de conversation et de prise de décision réfléchie.": "A space for conversation and thoughtful decision-making.",
+        "OUTILS DE DOCUMENTATION": "DOCUMENT TOOLS",
+        "Importez, lisez et convertissez des documents et des images PDF.": "Import, read and convert PDF documents and images.",
+        "VISION INTERNATIONALE": "INTERNATIONAL VISION",
+        "Espaces dédiés au renseignement mondial, aux projets et à la collaboration.": "Spaces dedicated to global intelligence, projects and collaboration.",
+    },
+    "Español": {
+        "Votre espace de travail personnel sécurisé.": "Tu espacio de trabajo personal seguro.",
+        "PLATEFORME INTELLIGENTE · VISION INTERNATIONALE": "PLATAFORMA INTELIGENTE · VISIÓN INTERNACIONAL",
+        "Explorez SOW IA : un espace numérique réunissant l’assistance par IA, l’aide à la décision, les outils documentaires et des espaces dédiés aux projets et à la collaboration.": "Explora SOW IA: un espacio digital que reúne asistencia de IA, apoyo a la toma de decisiones, herramientas documentales y espacios dedicados a proyectos y colaboración.",
+        "Découvrez l'Assistant IA, les outils PDF et le laboratoire PDF, SOW IA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange et Final Tech.": "Descubre el Asistente IA, las herramientas PDF y el Laboratorio PDF, SOW IA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange y Final Tech.",
+        "Créez un compte ou connectez-vous pour accéder à votre espace de travail personnel sécurisé. Certaines fonctionnalités et certains services peuvent nécessiter un abonnement Premium.": "Crea una cuenta o inicia sesión para acceder a tu espacio de trabajo personal seguro. Algunas funciones y servicios pueden requerir una suscripción Premium.",
+        "ASSISTANT IA": "ASISTENTE IA",
+        "Un espace de conversation et de prise de décision réfléchie.": "Un espacio de conversación y apoyo para tomar decisiones meditadas.",
+        "OUTILS DE DOCUMENTATION": "HERRAMIENTAS DOCUMENTALES",
+        "Importez, lisez et convertissez des documents et des images PDF.": "Importa, lee y convierte documentos PDF e imágenes.",
+        "VISION INTERNATIONALE": "VISIÓN INTERNACIONAL",
+        "Espaces dédiés au renseignement mondial, aux projets et à la collaboration.": "Espacios dedicados a la inteligencia global, los proyectos y la colaboración.",
+    },
+    "中文": {
+        "Votre espace de travail personnel sécurisé.": "您的安全个人工作空间。",
+        "PLATEFORME INTELLIGENTE · VISION INTERNATIONALE": "智能平台 · 国际视野",
+        "Explorez SOW IA : un espace numérique réunissant l’assistance par IA, l’aide à la décision, les outils documentaires et des espaces dédiés aux projets et à la collaboration.": "探索 SOW IA：集成 AI 辅助、决策支持、文档工具以及项目与协作专属空间的数字平台。",
+        "Découvrez l'Assistant IA, les outils PDF et le laboratoire PDF, SOW IA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange et Final Tech.": "了解 AI 助手、PDF 工具和 PDF 实验室，以及 SOW IA GLOBAL INTELLIGENCE、GLOBAL PORTFOLIO CONTROL、Night Exchange 和 Final Tech。",
+        "Créez un compte ou connectez-vous pour accéder à votre espace de travail personnel sécurisé. Certaines fonctionnalités et certains services peuvent nécessiter un abonnement Premium.": "创建账户或登录以访问您的安全个人工作空间。部分功能和服务可能需要 Premium 订阅。",
+        "ASSISTANT IA": "人工智能助手",
+        "Un espace de conversation et de prise de décision réfléchie.": "用于交流和审慎决策的空间。",
+        "OUTILS DE DOCUMENTATION": "文档工具",
+        "Importez, lisez et convertissez des documents et des images PDF.": "导入、阅读和转换 PDF 文档及图片。",
+        "VISION INTERNATIONALE": "国际视野",
+        "Espaces dédiés au renseignement mondial, aux projets et à la collaboration.": "面向全球智能、项目和协作的专属空间。",
+    },
+    "Deutsch": {
+        "Votre espace de travail personnel sécurisé.": "Ihr sicherer persönlicher Arbeitsbereich.",
+        "PLATEFORME INTELLIGENTE · VISION INTERNATIONALE": "INTELLIGENTE PLATTFORM · INTERNATIONALE PERSPEKTIVE",
+        "Explorez SOW IA : un espace numérique réunissant l’assistance par IA, l’aide à la décision, les outils documentaires et des espaces dédiés aux projets et à la collaboration.": "Entdecken Sie SOW IA: einen digitalen Raum mit KI-Unterstützung, Entscheidungshilfen, Dokumentenwerkzeugen und Bereichen für Projekte und Zusammenarbeit.",
+        "Découvrez l'Assistant IA, les outils PDF et le laboratoire PDF, SOW IA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange et Final Tech.": "Entdecken Sie den KI-Assistenten, PDF-Werkzeuge und das PDF-Labor sowie SOW IA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange und Final Tech.",
+        "Créez un compte ou connectez-vous pour accéder à votre espace de travail personnel sécurisé. Certaines fonctionnalités et certains services peuvent nécessiter un abonnement Premium.": "Erstellen Sie ein Konto oder melden Sie sich an, um Ihren sicheren persönlichen Arbeitsbereich zu nutzen. Einige Funktionen und Dienste erfordern möglicherweise ein Premium-Abonnement.",
+        "ASSISTANT IA": "KI-ASSISTENT",
+        "Un espace de conversation et de prise de décision réfléchie.": "Ein Bereich für Dialog und fundierte Entscheidungen.",
+        "OUTILS DE DOCUMENTATION": "DOKUMENTENWERKZEUGE",
+        "Importez, lisez et convertissez des documents et des images PDF.": "Importieren, Lesen und Konvertieren von PDF-Dokumenten und Bildern.",
+        "VISION INTERNATIONALE": "INTERNATIONALE PERSPEKTIVE",
+        "Espaces dédiés au renseignement mondial, aux projets et à la collaboration.": "Bereiche für globale Intelligenz, Projekte und Zusammenarbeit.",
+    },
+    "العربية": {
+        "Votre espace de travail personnel sécurisé.": "مساحة العمل الشخصية الآمنة الخاصة بك.",
+        "PLATEFORME INTELLIGENTE · VISION INTERNATIONALE": "منصة ذكية · رؤية دولية",
+        "Explorez SOW IA : un espace numérique réunissant l’assistance par IA, l’aide à la décision, les outils documentaires et des espaces dédiés aux projets et à la collaboration.": "استكشف SOW IA: مساحة رقمية تجمع بين المساعدة بالذكاء الاصطناعي ودعم اتخاذ القرار وأدوات المستندات ومساحات مخصصة للمشاريع والتعاون.",
+        "Découvrez l'Assistant IA, les outils PDF et le laboratoire PDF, SOW IA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange et Final Tech.": "اكتشف المساعد الذكي وأدوات PDF ومختبر PDF، بالإضافة إلى SOW IA GLOBAL INTELLIGENCE وGLOBAL PORTFOLIO CONTROL وNight Exchange وFinal Tech.",
+        "Créez un compte ou connectez-vous pour accéder à votre espace de travail personnel sécurisé. Certaines fonctionnalités et certains services peuvent nécessiter un abonnement Premium.": "أنشئ حسابًا أو سجّل الدخول للوصول إلى مساحة العمل الشخصية الآمنة. قد تتطلب بعض الميزات والخدمات اشتراك Premium.",
+        "ASSISTANT IA": "مساعد الذكاء الاصطناعي",
+        "Un espace de conversation et de prise de décision réfléchie.": "مساحة للحوار واتخاذ قرارات مدروسة.",
+        "OUTILS DE DOCUMENTATION": "أدوات المستندات",
+        "Importez, lisez et convertissez des documents et des images PDF.": "استيراد مستندات PDF والصور وقراءتها وتحويلها.",
+        "VISION INTERNATIONALE": "رؤية دولية",
+        "Espaces dédiés au renseignement mondial, aux projets et à la collaboration.": "مساحات مخصصة للذكاء العالمي والمشاريع والتعاون.",
+    },
+}
+for _language, _entries in _CURRENT_PRE_AUTH_COPY.items():
+    _COMMON_AUTH_LANDING[_language].update(_entries)
+
 for _language, _entries in _LEGACY_PRE_AUTH_COPY.items():
     _COMMON_AUTH_LANDING[_language].update(_entries)
 
