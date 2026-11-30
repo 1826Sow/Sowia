@@ -1938,7 +1938,6 @@ _HUB_SIX_LANGUAGE_TRANSLATIONS = {
     "English": {
         "Vous pouvez accéder ici à toutes les catégories et rubriques.": "All categories and sections are available here.",
         "Section actuelle": "Current section",
-        "Hub SOWIA": "SOW IA Hub",
         "Bienvenue dans SOW IA Hub": "Welcome to SOW IA Hub",
         "Centre exécutif SOW IA": "SOW IA Executive Center",
         "Accès rapide": "Quick access",
