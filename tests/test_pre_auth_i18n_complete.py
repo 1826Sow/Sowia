@@ -22,7 +22,7 @@ LEGACY_CASES = [
             "English": "SMART PLATFORM · INTERNATIONAL VISION",
             "Español": "PLATAFORMA INTELIGENTE · VISIÓN INTERNACIONAL",
             "中文": "智能平台 · 国际视野",
-            "Deutsch": "INTELLIGENTE PLATTFORM · INTERNATIONALE VISION",
+            "Deutsch": "INTELLIGENTE PLATTFORM · INTERNATIONALE PERSPEKTIVE",
             "العربية": "منصة ذكية · رؤية دولية",
         },
     ),
