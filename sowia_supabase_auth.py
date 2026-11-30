@@ -1,9 +1,9 @@
-"""Supabase GitHub OAuth helpers for SOW IA (deployment refresh check).
+"""Supabase authentication helpers for SOW IA.
 
-PKCE verifiers are kept briefly in server-side storage, scoped to a random
-browser identifier persisted in localStorage by a Streamlit component. User
-access/refresh tokens remain in per-session client memory and are never
-written to this SQLite store.
+PKCE verifiers and browser-scoped email sessions are stored server-side in
+SQLite, scoped by a random browser identifier persisted in localStorage by a
+Streamlit component. Supabase access/refresh tokens are never written to
+browser localStorage.
 """
 from settings import get_setting
 import base64
@@ -202,9 +202,9 @@ def _component_state_value(state, name):
 def browser_storage_id():
     """Read a random, persistent browser scope through a Streamlit v2 component.
 
-    The identifier is not an authentication credential. It is generated with
-    the browser cryptographic RNG and used only to locate that browser's
-    short-lived server-side PKCE verifier after the OAuth redirect.
+    The identifier is generated with the browser cryptographic RNG and used
+    as an opaque scope for this browser's server-side authentication storage.
+    It is not a Supabase access token or refresh token.
     """
     import streamlit as st
 
