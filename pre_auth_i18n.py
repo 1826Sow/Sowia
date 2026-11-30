@@ -94,8 +94,12 @@ def translate_pre_auth(text: str, language: str = "Français") -> str:
         language = "Français"
     if language == "Français":
         return source
-    # Prefer the main curated catalogues, but never invoke network fallback here.
-    translated = _translate(source, language, allow_fallback=True)
+    # Curated translations must win and remain available without network access.
+    translated = _translate(source, language, allow_fallback=False)
     if translated != source:
         return translated
-    return _LEGACY.get(language, {}).get(source, source)
+    legacy = _LEGACY.get(language, {}).get(source)
+    if legacy is not None:
+        return legacy
+    # Only uncatalogued interface copy uses the existing bounded network fallback.
+    return _translate(source, language, allow_fallback=True)
