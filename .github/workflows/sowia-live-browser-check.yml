@@ -46,6 +46,31 @@ jobs:
             await page.getByText("Connexion à SOW IA", { exact: false }).first().waitFor({ state: "visible", timeout: 90000 });
             await page.waitForTimeout(3000);
           } catch (e) { navigationError = String(e); }
+          const languageChecks = [];
+          let languageCheckError = null;
+          if (!navigationError) {
+            const expectedHero = {
+              "English": "Your secure personal workspace.",
+              "Español": "Tu espacio personal seguro.",
+              "中文": "您的安全个人工作空间。",
+              "Deutsch": "Ihr sicherer persönlicher Arbeitsbereich.",
+              "العربية": "مساحتك الشخصية الآمنة."
+            };
+            try {
+              for (const [language, expectedText] of Object.entries(expectedHero)) {
+                await page.getByRole("combobox").first().click();
+                await page.getByRole("option", { name: language, exact: true }).click();
+                await page.getByText(expectedText, { exact: true }).waitFor({ state: "visible", timeout: 15000 });
+                languageChecks.push({ language, passed: true, expectedText });
+              }
+              await page.getByRole("combobox").first().click();
+              await page.getByRole("option", { name: "Français", exact: true }).click();
+              await page.getByText("Votre espace personnel sécurisé.", { exact: true }).waitFor({ state: "visible", timeout: 15000 });
+              languageChecks.push({ language: "Français", passed: true, expectedText: "Votre espace personnel sécurisé." });
+            } catch (e) {
+              languageCheckError = String(e);
+            }
+          }
           const body = await page.locator("body").innerText().catch(() => "");
           const state = await page.evaluate(() => {
             const measure = s => {
@@ -59,7 +84,7 @@ jobs:
           await page.screenshot({path:"artifacts/sowia-render-live.png",fullPage:true}).catch(()=>{});
           await fs.writeFile("artifacts/sowia-render-live.json",JSON.stringify(result,null,2));
           console.log("SOWIA_LIVE_RESULT="+JSON.stringify(result,null,2));
-          const ok=result.loginTextVisible && state.root?.height>0 && state.stApp?.height>0 && state.visibleInputs>=2 && errors.badResponses.every(x=>x.status<500);
+          const ok=result.loginTextVisible && !languageCheckError && languageChecks.length===6 && languageChecks.every(x=>x.passed) && state.root?.height>0 && state.stApp?.height>0 && state.visibleInputs>=2 && errors.badResponses.every(x=>x.status<500);
           if(!ok){console.error("ÉCHEC: le rendu réel de SOW IA reste incomplet.");process.exitCode=1;}
           else console.log("SUCCÈS: SOW IA affiche son écran de connexion et ses champs dans un navigateur réel, sans correctif injecté.");
           await browser.close();
