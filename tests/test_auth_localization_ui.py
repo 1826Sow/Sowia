@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 
 
 def test_signup_panel_is_open_by_default_for_new_visitors():
@@ -19,10 +20,10 @@ def test_signup_feedback_uses_the_pre_authentication_language():
         'st.error(translate_pre_auth("Saisissez une adresse e-mail valide.", language))' in source
         or 'st.error(translate_ui("Saisissez une adresse e-mail valide.", language))' in source
     )
-    assert (
-        'st.markdown("#### " + translate_pre_auth("Connexion par e-mail", language))' in source
-        or 'st.markdown("#### " + translate_ui("Connexion par e-mail", language))' in source
-    )
+    assert 'translate_pre_auth("Connexion avec mot de passe", language)' in source
+    assert 'translate_pre_auth("VALIDER", language)' in source
+    assert re.search(r"(?<!complete_)email_magic_link\s*\(", source) is None
+    assert "Connexion par e-mail" not in source
 
 
 def test_prelogin_instructions_and_errors_are_translated_in_all_supported_languages():
@@ -32,8 +33,6 @@ def test_prelogin_instructions_and_errors_are_translated_in_all_supported_langua
         "Après avoir confirmé votre adresse e-mail, vous pourrez vous connecter directement avec votre mot de passe, sans attendre un nouveau lien e-mail.",
         "Votre adresse e-mail n'est pas encore confirmée. Ouvrez le message de confirmation envoyé par SOW IA, puis réessayez.",
         "Adresse publique HTTPS invalide. Ouvrez SOW IA depuis son adresse Streamlit officielle.",
-        "Saisissez l'adresse e-mail déjà associée à votre compte SOW IA, puis validez. Un lien sécurisé à usage unique sera envoyé ; aucun nouveau compte ne sera créé.",
-        "Si cette adresse correspond à un compte SOW IA, un lien sécurisé vient d'être envoyé. Consultez aussi les courriers indésirables.",
         "Continuer avec GitHub",
         "La connexion GitHub n'a pas pu être préparée. Vérifiez la configuration de l'adresse HTTPS publique et du fournisseur GitHub dans Supabase.",
     )
@@ -51,8 +50,6 @@ def test_prelogin_static_auth_copy_uses_the_selected_language():
     phrases = (
         "Après avoir confirmé votre adresse e-mail",
         "Votre adresse e-mail n'est pas encore confirmée.",
-        "Saisissez l'adresse e-mail déjà associée",
-        "Si cette adresse correspond à un compte SOW IA",
         "Continuer avec GitHub",
         "Motif communiqué par le fournisseur : ",
         "Diagnostic de retour : ",
