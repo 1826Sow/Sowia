@@ -945,7 +945,7 @@ import agent_studio_ui
 import sowia_service_health
 from document_templates import PROFESSIONAL_TEMPLATE_NAMES, get_professional_template
 from memory_export import format_memory_export
-from memory_engine import select_relevant_memories
+from memory_engine import build_project_memory_context, select_relevant_memories
 from memory_commands import parse_memory_command, find_memory_matches, find_exact_memory_matches
 from document_storage import upload_document, list_documents, download_document, delete_document, filter_documents, display_document_name, document_upload_label
 
@@ -2779,13 +2779,9 @@ elif page == "Assistant IA":
         )
     ]
     if active_memory_project:
-        project_context = (
-            "Projet actif : " + str(active_memory_project.get("title", ""))
-            + ". Statut : " + str(active_memory_project.get("status", "En cours"))
-            + ". Description et point de reprise : "
-            + str(active_memory_project.get("description", ""))
-        ).strip()
-        memories = [project_context] + memories
+        project_context = build_project_memory_context(active_memory_project)
+        if project_context:
+            memories = [project_context] + memories
     # Keep authorized memory records intact until retrieval so titles, tags and
     # document metadata can improve ranking; the retrieval layer returns content only.
     if memories:
