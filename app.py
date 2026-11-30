@@ -16,7 +16,6 @@ from sowia_supabase_auth import (
     browser_storage_id,
     complete_github_login,
     complete_email_magic_link,
-    email_magic_link,
     signup_email_user,
     sign_in_email_password,
     email_is_allowed,
