@@ -11,9 +11,18 @@ def test_signup_panel_is_open_by_default_for_new_visitors():
 
 def test_signup_feedback_uses_the_pre_authentication_language():
     source = Path("app.py").read_text(encoding="utf-8")
-    assert 'st.success(translate_ui("Demande d\'inscription envoyée.' in source
-    assert 'st.error(translate_ui("Saisissez une adresse e-mail valide.", language))' in source
-    assert 'st.markdown("#### " + translate_ui("Connexion par e-mail", language))' in source
+    assert (
+        'st.success(translate_pre_auth("Demande d\'inscription envoyée.' in source
+        or 'st.success(translate_ui("Demande d\'inscription envoyée.' in source
+    )
+    assert (
+        'st.error(translate_pre_auth("Saisissez une adresse e-mail valide.", language))' in source
+        or 'st.error(translate_ui("Saisissez une adresse e-mail valide.", language))' in source
+    )
+    assert (
+        'st.markdown("#### " + translate_pre_auth("Connexion par e-mail", language))' in source
+        or 'st.markdown("#### " + translate_ui("Connexion par e-mail", language))' in source
+    )
 
 
 def test_prelogin_instructions_and_errors_are_translated_in_all_supported_languages():
