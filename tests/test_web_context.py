@@ -24,6 +24,13 @@ def test_prepare_web_sources_limits_results_and_excerpt_size():
     assert len(sources[0]["excerpt"]) == 1200
 
 
+def test_build_web_context_explains_when_no_usable_sources_were_found():
+    context = build_web_context([])
+
+    assert "AUCUNE SOURCE EXPLOITABLE" in context
+    assert "aucun résultat vérifiable" in context
+
+
 def test_build_web_context_includes_source_urls_and_bounds_context():
     sources = prepare_web_sources([
         {"title": "Documentation", "url": "https://docs.example.test", "content": "Useful detail"}

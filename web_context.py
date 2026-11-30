@@ -50,6 +50,12 @@ def format_web_source_link(source):
 
 def build_web_context(sources):
     """Create a bounded prompt context; source text remains explicitly untrusted."""
+    if not sources:
+        return (
+            "AUCUNE SOURCE EXPLOITABLE : la recherche Web a été effectuée, "
+            "mais aucun résultat vérifiable n’a été retourné. Ne présente pas "
+            "les informations récentes comme vérifiées et n’invente aucune source."
+        )
     blocks = []
     used = 0
     for index, source in enumerate(sources or [], start=1):
