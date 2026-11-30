@@ -55,8 +55,8 @@ jobs:
             const expectedHero = {
               "English": "Your secure personal space.",
               "Español": "Tu espacio personal seguro.",
-              "中文": "您的安全个人工作空间。",
-              "Deutsch": "Ihr sicherer persönlicher Arbeitsbereich.",
+              "中文": "您的安全个人空间。",
+              "Deutsch": "Ihr sicherer persönlicher Bereich.",
               "العربية": "مساحتك الشخصية الآمنة."
             };
             try {
