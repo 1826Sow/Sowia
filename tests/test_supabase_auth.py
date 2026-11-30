@@ -326,6 +326,25 @@ def test_password_recovery_requires_https_redirect():
         )
 
 
+def test_password_recovery_token_hash_is_verified_as_recovery():
+    calls = []
+
+    class Auth:
+        def verify_otp(self, payload):
+            calls.append(payload)
+            return "recovery-session"
+
+    client = type("Client", (), {"auth": Auth()})()
+
+    assert supabase_auth.complete_password_recovery(client, "one-time-token-hash") == "recovery-session"
+    assert calls == [{"token_hash": "one-time-token-hash", "type": "recovery"}]
+
+
+def test_password_recovery_token_hash_must_not_be_empty():
+    with pytest.raises(ValueError, match="Jeton"):
+        supabase_auth.complete_password_recovery(object(), "")
+
+
 def test_recovered_password_requires_eight_characters():
     with pytest.raises(ValueError, match="8 caractères"):
         supabase_auth.update_recovered_password(object(), "short")
