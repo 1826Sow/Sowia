@@ -25,6 +25,7 @@ from sowia_supabase_auth import (
     email_magic_link,
     request_password_recovery,
     update_recovered_password,
+    sign_in_email_password,
     sign_out,
 )
 import cloud_storage
@@ -199,7 +200,14 @@ if cloud_mode:
             key="sowia_email_login_address",
             max_chars=254,
         )
-        if st.button("Envoyer mon lien de connexion", type="primary", use_container_width=True):
+        password = st.text_input("Mot de passe", type="password", key="sowia_test_password_login")
+        if st.button("Se connecter avec mon mot de passe", type="primary", use_container_width=True):
+            try:
+                sign_in_email_password(supabase_client, email_address, password)
+                st.rerun()
+            except Exception:
+                st.error("Connexion impossible. Vérifiez votre adresse e-mail et votre mot de passe.")
+        if st.button("Envoyer mon lien de connexion", use_container_width=True):
             try:
                 email_magic_link(supabase_client, email_address, redirect_to)
                 st.success("Si cette adresse correspond à un compte existant, un lien de connexion vient d’être envoyé. Consultez votre boîte de réception et vos courriers indésirables.")
