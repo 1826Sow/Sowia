@@ -289,3 +289,81 @@ def test_email_callback_exchanges_authorization_code():
 
     assert supabase_auth.complete_email_login(client, "email-one-time-code") == "authenticated-session"
     assert calls == [{"auth_code": "email-one-time-code"}]
+
+
+
+def test_password_recovery_sends_supabase_reset_to_https_callback():
+    calls = []
+
+    class Auth:
+        def reset_password_for_email(self, email, options):
+            calls.append((email, options))
+            return "recovery-sent"
+
+    client = type("Client", (), {"auth": Auth()})()
+
+    assert supabase_auth.request_password_recovery(
+        client, " SOWKEYS7@GMAIL.COM ", "https://sowia-test.streamlit.app/?sowia_recovery=1"
+    ) == "recovery-sent"
+    assert calls == [(
+        "sowkeys7@gmail.com",
+        {"redirect_to": "https://sowia-test.streamlit.app/?sowia_recovery=1"},
+    )]
+
+
+@pytest.mark.parametrize("email", ["", "invalid", "two@@example.com"])
+def test_password_recovery_rejects_invalid_email(email):
+    with pytest.raises(ValueError, match="Adresse e-mail"):
+        supabase_auth.request_password_recovery(
+            object(), email, "https://sowia-test.streamlit.app/?sowia_recovery=1"
+        )
+
+
+def test_password_recovery_requires_https_redirect():
+    with pytest.raises(ValueError, match="HTTPS"):
+        supabase_auth.request_password_recovery(
+            object(), "user@example.com", "http://sowia-test.streamlit.app"
+        )
+
+
+def test_recovered_password_requires_eight_characters():
+    with pytest.raises(ValueError, match="8 caractères"):
+        supabase_auth.update_recovered_password(object(), "short")
+
+
+def test_recovered_password_updates_current_supabase_session():
+    calls = []
+
+    class Auth:
+        def update_user(self, payload):
+            calls.append(payload)
+            return "password-updated"
+
+    client = type("Client", (), {"auth": Auth()})()
+
+    assert supabase_auth.update_recovered_password(client, "new-secure-password") == "password-updated"
+    assert calls == [{"password": "new-secure-password"}]
+
+
+def test_password_sign_in_uses_email_and_password():
+    calls = []
+
+    class Auth:
+        def sign_in_with_password(self, payload):
+            calls.append(payload)
+            return "signed-in"
+
+    client = type("Client", (), {"auth": Auth()})()
+
+    assert supabase_auth.sign_in_email_password(
+        client, " SOWKEYS7@GMAIL.COM ", "correct-password"
+    ) == "signed-in"
+    assert calls == [{
+        "email": "sowkeys7@gmail.com",
+        "password": "correct-password",
+    }]
+
+
+def test_password_sign_in_rejects_missing_password():
+    with pytest.raises(ValueError, match="mot de passe"):
+        supabase_auth.sign_in_email_password(object(), "user@example.com", "")
