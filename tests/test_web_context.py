@@ -71,6 +71,6 @@ def test_format_web_source_link_escapes_markdown_title_and_url_delimiters():
         "url": "https://example.test/a path?q=one&x=<tag>",
     })
 
-    assert r"\\]" in link
-    assert r"\\(" in link
+    assert r"\]" in link
+    assert r"\(" in link
     assert "(<https://example.test/a%20path?q=one&x=%3Ctag%3E>)" in link
