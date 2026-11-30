@@ -605,7 +605,7 @@ if cloud_mode:
         if pre_auth_language not in SOWIA_LANGUAGES:
             pre_auth_language = "Français"
         language = st.selectbox(
-            "🌐 Langue / Language",
+            translate_pre_auth("🌐 Langue / Language", pre_auth_language),
             SOWIA_LANGUAGES,
             index=SOWIA_LANGUAGES.index(pre_auth_language),
             key="sowia_pre_auth_language",
@@ -700,7 +700,7 @@ if cloud_mode:
                     ):
                         st.error(translate_pre_auth("Saisissez une adresse e-mail valide.", language))
                     elif candidate_signup_email not in SOWIA_ALLOWED_EMAILS:
-                        st.error("Cette adresse n'est pas autorisée à créer un compte SOW IA.")
+                        st.error(translate_pre_auth("Cette adresse n'est pas autorisée à créer un compte SOW IA.", language))
                     elif len(signup_password or "") < 8:
                         st.error(translate_pre_auth("Le mot de passe doit contenir au moins 8 caractères.", language))
                     elif signup_password != signup_password_confirm:
@@ -820,7 +820,7 @@ if cloud_mode:
                         or candidate_login_email.endswith("@")
                         or "." not in candidate_login_email.rsplit("@", 1)[-1]
                     ):
-                        st.error("Saisissez une adresse e-mail valide.")
+                        st.error(translate_pre_auth("Saisissez une adresse e-mail valide.", language))
                     else:
                         if not redirect_to:
                             raise ValueError("URL HTTPS de retour invalide")
