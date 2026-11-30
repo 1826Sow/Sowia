@@ -34,5 +34,16 @@ def test_normalize_evidence_results_filters_unsafe_urls_and_deduplicates():
     assert results[1]["domain"] == "news.example.org"
 
 
+def test_normalize_evidence_results_rejects_credentials_local_hosts_and_private_ips():
+    results = normalize_evidence_results([
+        {"title": "Credentials", "url": "https://trusted.example@evil.example/path"},
+        {"title": "Localhost", "url": "http://localhost/admin"},
+        {"title": "Private IP", "url": "http://10.0.0.8/private"},
+        {"title": "Public", "url": "https://news.example.org/item"},
+    ])
+    assert len(results) == 1
+    assert results[0]["domain"] == "news.example.org"
+
+
 def test_normalize_evidence_results_handles_non_list():
     assert normalize_evidence_results(None) == []
