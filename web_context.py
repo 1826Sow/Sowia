@@ -41,8 +41,8 @@ def prepare_web_sources(results):
 def format_web_source_link(source):
     """Format a validated source as a Markdown link without title injection."""
     title = str(source.get("title") or "Source sans titre")
-    for char in ("\\\\", "[", "]", "(", ")"):
-        title = title.replace(char, "\\\\" + char)
+    for char in ("\\", "[", "]", "(", ")"):
+        title = title.replace(char, "\\" + char)
     url = quote(str(source.get("url") or ""), safe=":/?#[]@!$&()*+,;=%-._~")
     return f"- [{title}](<{url}>)"
 
@@ -59,8 +59,8 @@ def build_web_context(sources):
     used = 0
     for index, source in enumerate(sources or [], start=1):
         block = (
-            f"[{index}] {source['title']}\\n"
-            f"URL: {source['url']}\\n"
+            f"[{index}] {source['title']}\n"
+            f"URL: {source['url']}\n"
             f"Extrait: {source['excerpt'] or 'Aucun extrait disponible.'}"
         )
         remaining = MAX_CONTEXT_CHARS - used
@@ -68,4 +68,4 @@ def build_web_context(sources):
             break
         blocks.append(block[:remaining])
         used += min(len(block), remaining) + 2
-    return "\\n\\n".join(blocks)
+    return "\n\n".join(blocks)
