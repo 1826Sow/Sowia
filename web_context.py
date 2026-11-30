@@ -1,6 +1,7 @@
 """Safe, bounded formatting of external web search results for assistant context."""
-import re
-from urllib.parse import quote, urlparse
+from urllib.parse import quote
+
+from url_safety import normalize_public_http_url
 
 MAX_RESULTS = 5
 MAX_TITLE_CHARS = 200
@@ -9,7 +10,7 @@ MAX_CONTEXT_CHARS = 9000
 
 
 def prepare_web_sources(results):
-    """Keep only unique HTTP(S) sources and bound untrusted text before prompting."""
+    """Keep only unique public HTTP(S) sources and bound untrusted text."""
     if not isinstance(results, list):
         return []
     sources = []
@@ -17,11 +18,10 @@ def prepare_web_sources(results):
     for item in results:
         if not isinstance(item, dict):
             continue
-        url = str(item.get("url") or item.get("href") or "").strip()
-        parsed = urlparse(url)
-        if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+        validated = normalize_public_http_url(item.get("url") or item.get("href"))
+        if validated is None:
             continue
-        normalized_url = url.split("#", 1)[0]
+        normalized_url, hostname = validated
         if normalized_url in seen:
             continue
         seen.add(normalized_url)
@@ -31,12 +31,11 @@ def prepare_web_sources(results):
             "title": title or "Source sans titre",
             "url": normalized_url,
             "excerpt": excerpt[:MAX_EXCERPT_CHARS],
-            "domain": parsed.netloc.lower(),
+            "domain": hostname,
         })
         if len(sources) >= MAX_RESULTS:
             break
     return sources
-
 
 
 def format_web_source_link(source):
