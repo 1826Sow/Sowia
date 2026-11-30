@@ -1,4 +1,4 @@
-from i18n import LANGUAGES, translate
+from i18n import LANGUAGES, translate, _NIGHT_EXCHANGE_CATEGORY_TRANSLATIONS
 
 
 NIGHT_EXCHANGE_COPY = (
@@ -12,8 +12,9 @@ def test_night_exchange_html_copy_is_translated_in_all_supported_languages():
     translated_languages = [language for language in LANGUAGES if language != "Français"]
     for language in translated_languages:
         for source in NIGHT_EXCHANGE_COPY:
+            expected = _NIGHT_EXCHANGE_CATEGORY_TRANSLATIONS[language][source]
             translated = translate(source, language)
-            assert translated != source, (language, source)
+            assert translated == expected, (language, source, expected, translated)
             assert translated.strip(), (language, source)
 
 
