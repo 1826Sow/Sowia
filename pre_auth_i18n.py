@@ -70,7 +70,7 @@ _LEGACY = {
         "Créez votre compte avec votre adresse e-mail. Vous recevez un message pour confirmer cette adresse avant de vous connecter.": "Erstellen Sie Ihr Konto mit Ihrer E-Mail-Adresse. Sie erhalten eine Nachricht zur Bestätigung, bevor Sie sich anmelden.",
     },
     "العربية": {
-        "Votre espace personnel sécurisé.": "مساحة عملك الشخصية الآمنة.",
+        "Votre espace personnel sécurisé.": "مساحتك الشخصية الآمنة.",
         "PLATEFORME INTELLIGENTE · VISION INTERNATIONALE": "منصة ذكية · رؤية دولية",
         "Explorez SOW IA : un espace numérique réunissant l’assistance par IA, l’aide à la décision, les outils documentaires et des espaces dédiés aux projets et à la collaboration.": "استكشف SOW IA: مساحة رقمية تجمع بين المساعدة بالذكاء الاصطناعي ودعم اتخاذ القرار وأدوات المستندات ومساحات مخصصة للمشاريع والتعاون.",
         "Découvrez l'Assistant IA, les outils PDF et le laboratoire PDF, SOW IA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange et Final Tech.": "اكتشف المساعد الذكي وأدوات PDF ومختبر PDF، بالإضافة إلى SOW IA GLOBAL INTELLIGENCE وGLOBAL PORTFOLIO CONTROL وNight Exchange وFinal Tech.",
