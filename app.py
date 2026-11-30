@@ -20,6 +20,7 @@ from sowia_supabase_auth import (
     authenticated_user,
     browser_storage_id,
     complete_email_login,
+    complete_password_recovery,
     configuration_ready,
     create_user_client,
     request_password_recovery,
@@ -84,24 +85,30 @@ if cloud_mode:
             st.stop()
 
         auth_stage = "validation du lien e-mail avec Supabase"
+        recovery_callback = str(st.query_params.get("sowia_recovery") or "") == "1"
         authorization_code = st.query_params.get("code")
-        if authorization_code:
-            # Always exchange an email callback with a fresh client. A client
-            # retained by Streamlit may still contain a previous GitHub/email
-            # identity; reusing it can make the old account appear authenticated.
-            # The PKCE verifier is recovered from browser-scoped server storage.
+        recovery_token_hash = st.query_params.get("token_hash")
+        recovery_type = str(st.query_params.get("type") or "").lower()
+        if recovery_callback:
+            st.session_state["sowia_password_recovery_pending"] = True
+
+        if authorization_code or (recovery_callback and recovery_token_hash and recovery_type == "recovery"):
+            # A recovery email can return either a PKCE authorization code or
+            # a one-time recovery token_hash, depending on the Supabase email
+            # template/flow. Always use a fresh client for either callback.
             supabase_client = create_user_client(browser_id)
             st.session_state.sowia_supabase_client = supabase_client
-            complete_email_login(supabase_client, authorization_code)
-            if str(st.query_params.get("sowia_recovery") or "") == "1":
-                st.session_state["sowia_password_recovery_pending"] = True
+            if authorization_code:
+                complete_email_login(supabase_client, authorization_code)
+            else:
+                complete_password_recovery(supabase_client, recovery_token_hash)
         else:
             if "sowia_supabase_client" not in st.session_state:
                 # Keep the client scoped to this Streamlit browser session.
                 st.session_state.sowia_supabase_client = create_user_client(browser_id)
             supabase_client = st.session_state.sowia_supabase_client
 
-        if authorization_code:
+        if authorization_code or (recovery_callback and recovery_token_hash and recovery_type == "recovery"):
             st.session_state.pop("sowia_github_login_url", None)
             st.query_params.clear()
             st.rerun()
