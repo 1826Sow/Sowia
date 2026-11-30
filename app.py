@@ -4,6 +4,7 @@ import html
 import streamlit as st
 from settings import get_setting
 from i18n import LANGUAGES as SOWIA_LANGUAGES, translate as translate_ui
+from pre_auth_i18n import translate_pre_auth
 from i18n_streamlit import get_streamlit_language, install_streamlit_localization
 
 install_streamlit_localization(st, translate_ui, lambda: get_streamlit_language(st.session_state))
@@ -608,23 +609,23 @@ if cloud_mode:
             SOWIA_LANGUAGES,
             index=SOWIA_LANGUAGES.index(pre_auth_language),
             key="sowia_pre_auth_language",
-            help=translate_ui("Choisissez votre langue avant de vous inscrire ou de vous connecter", pre_auth_language),
+            help=translate_pre_auth("Choisissez votre langue avant de vous inscrire ou de vous connecter", pre_auth_language),
         )
         st.markdown(
-            '<div class="hero"><h1>SOW IA</h1><p>' + html.escape(translate_ui("Votre espace personnel sécurisé.", language)) + '</p></div>',
+            '<div class="hero"><h1>SOW IA</h1><p>' + html.escape(translate_pre_auth("Votre espace personnel sécurisé.", language)) + '</p></div>',
             unsafe_allow_html=True,
         )
         landing_copy = {
-            "platform": translate_ui("PLATEFORME INTELLIGENTE · VISION INTERNATIONALE", language),
-            "intro": translate_ui("Explorez SOW IA : un espace numérique qui réunit assistance par intelligence artificielle, aide à la décision, outils documentaires et espaces dédiés aux projets et aux échanges.", language),
-            "modules": translate_ui("Découvrez notamment l’Assistant IA, les outils PDF et le Laboratoire PDF, SOWIA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange et Final Tech.", language),
-            "account": translate_ui("Créez votre compte ou connectez-vous pour accéder à votre espace personnel sécurisé. Certaines fonctionnalités et certains services peuvent nécessiter un abonnement Premium.", language),
-            "assistant_title": translate_ui("ASSISTANT IA", language),
-            "assistant_text": translate_ui("Un espace de dialogue et d’aide à la réflexion.", language),
-            "documents_title": translate_ui("OUTILS DOCUMENTAIRES", language),
-            "documents_text": translate_ui("Import, lecture et conversion de documents PDF et d’images.", language),
-            "vision_title": translate_ui("VISION INTERNATIONALE", language),
-            "vision_text": translate_ui("Des espaces dédiés à l’intelligence globale, aux projets et aux échanges.", language),
+            "platform": translate_pre_auth("PLATEFORME INTELLIGENTE · VISION INTERNATIONALE", language),
+            "intro": translate_pre_auth("Explorez SOW IA : un espace numérique qui réunit assistance par intelligence artificielle, aide à la décision, outils documentaires et espaces dédiés aux projets et aux échanges.", language),
+            "modules": translate_pre_auth("Découvrez notamment l’Assistant IA, les outils PDF et le Laboratoire PDF, SOWIA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange et Final Tech.", language),
+            "account": translate_pre_auth("Créez votre compte ou connectez-vous pour accéder à votre espace personnel sécurisé. Certaines fonctionnalités et certains services peuvent nécessiter un abonnement Premium.", language),
+            "assistant_title": translate_pre_auth("ASSISTANT IA", language),
+            "assistant_text": translate_pre_auth("Un espace de dialogue et d’aide à la réflexion.", language),
+            "documents_title": translate_pre_auth("OUTILS DOCUMENTAIRES", language),
+            "documents_text": translate_pre_auth("Import, lecture et conversion de documents PDF et d’images.", language),
+            "vision_title": translate_pre_auth("VISION INTERNATIONALE", language),
+            "vision_text": translate_pre_auth("Des espaces dédiés à l’intelligence globale, aux projets et aux échanges.", language),
         }
         st.markdown(
             '<section class="partner-intro"><h3>' + html.escape(landing_copy["platform"]) + '</h3>'
@@ -638,18 +639,18 @@ if cloud_mode:
             + '</div>',
             unsafe_allow_html=True,
         )
-        st.subheader(translate_ui("Connexion à SOW IA", language))
-        st.write(translate_ui("Connectez-vous avec l’adresse e-mail déjà associée à votre compte SOW IA : utilisez votre mot de passe ou demandez un lien sécurisé à usage unique. Aucun compte GitHub n’est nécessaire.", language))
+        st.subheader(translate_pre_auth("Connexion à SOW IA", language))
+        st.write(translate_pre_auth("Connectez-vous avec l’adresse e-mail déjà associée à votre compte SOW IA : utilisez votre mot de passe ou demandez un lien sécurisé à usage unique. Aucun compte GitHub n’est nécessaire.", language))
         callback_code_present = bool(st.query_params.get("code") or st.query_params.get("token_hash"))
         callback_error = str(st.query_params.get("error", "")).strip()
         callback_error_description = str(st.query_params.get("error_description", "")).strip()
         st.caption(
-            translate_ui("Diagnostic de retour : ", language)
-            + (translate_ui("retour de connexion reçu", language) if callback_code_present else translate_ui("aucun retour de connexion reçu", language))
-            + (f" · {translate_ui('erreur de connexion : ', language)}{callback_error}" if callback_error else "")
+            translate_pre_auth("Diagnostic de retour : ", language)
+            + (translate_pre_auth("retour de connexion reçu", language) if callback_code_present else translate_pre_auth("aucun retour de connexion reçu", language))
+            + (f" · {translate_pre_auth('erreur de connexion : ', language)}{callback_error}" if callback_error else "")
         )
         if callback_error_description:
-            st.warning(translate_ui("Motif communiqué par le fournisseur : ", language) + callback_error_description[:300])
+            st.warning(translate_pre_auth("Motif communiqué par le fournisseur : ", language) + callback_error_description[:300])
         # Resolve the exact HTTPS callback independently of either login provider.
         from urllib.parse import urlsplit, urlunsplit
         current_app_url = str(getattr(st.context, "url", "") or "").strip()
@@ -668,9 +669,9 @@ if cloud_mode:
             redirect_to = urlunsplit(
                 (parts.scheme, parts.netloc, parts.path.rstrip("/"), "", "")
             )
-            st.caption(translate_ui("Adresse de retour sécurisée : ", language) + redirect_to)
+            st.caption(translate_pre_auth("Adresse de retour sécurisée : ", language) + redirect_to)
         else:
-            st.error(translate_ui("Adresse publique HTTPS invalide. Ouvrez SOW IA depuis son adresse Streamlit officielle.", language))
+            st.error(translate_pre_auth("Adresse publique HTTPS invalide. Ouvrez SOW IA depuis son adresse Streamlit officielle.", language))
 
         # Email login is the standard production path. Set SOWIA_EMAIL_LOGIN_ONLY=false
         # only when an operator intentionally wants to restore GitHub OAuth instead.
@@ -679,15 +680,15 @@ if cloud_mode:
         ).strip().lower() in {"1", "true", "yes"}
 
         if email_login_only:
-            st.markdown("#### " + translate_ui("Connexion à mon compte SOW IA", language))
-            with st.expander(translate_ui("Créer un compte SOW IA — nouveau compte uniquement", language), expanded=True):
-                st.markdown("#### " + translate_ui("Créer un compte SOW IA", language))
-                st.caption(translate_ui("Créez votre compte avec votre adresse e-mail. Vous recevrez un message pour confirmer cette adresse avant de vous connecter.", language))
+            st.markdown("#### " + translate_pre_auth("Connexion à mon compte SOW IA", language))
+            with st.expander(translate_pre_auth("Créer un compte SOW IA — nouveau compte uniquement", language), expanded=True):
+                st.markdown("#### " + translate_pre_auth("Créer un compte SOW IA", language))
+                st.caption(translate_pre_auth("Créez votre compte avec votre adresse e-mail. Vous recevrez un message pour confirmer cette adresse avant de vous connecter.", language))
                 with st.form("sowia_email_signup_form", clear_on_submit=False):
-                    signup_email = st.text_input(translate_ui("Votre adresse e-mail", language), max_chars=254, key="sowia_signup_email")
-                    signup_password = st.text_input(translate_ui("Mot de passe (8 caractères minimum)", language), type="password", key="sowia_signup_password")
-                    signup_password_confirm = st.text_input(translate_ui("Confirmer le mot de passe", language), type="password", key="sowia_signup_password_confirm")
-                    signup_submitted = st.form_submit_button(translate_ui("Créer mon compte", language), type="primary", use_container_width=True)
+                    signup_email = st.text_input(translate_pre_auth("Votre adresse e-mail", language), max_chars=254, key="sowia_signup_email")
+                    signup_password = st.text_input(translate_pre_auth("Mot de passe (8 caractères minimum)", language), type="password", key="sowia_signup_password")
+                    signup_password_confirm = st.text_input(translate_pre_auth("Confirmer le mot de passe", language), type="password", key="sowia_signup_password_confirm")
+                    signup_submitted = st.form_submit_button(translate_pre_auth("Créer mon compte", language), type="primary", use_container_width=True)
                 if signup_submitted:
                     candidate_signup_email = str(signup_email or "").strip().lower()
                     if (
@@ -697,33 +698,33 @@ if cloud_mode:
                         or candidate_signup_email.endswith("@")
                         or "." not in candidate_signup_email.rsplit("@", 1)[-1]
                     ):
-                        st.error(translate_ui("Saisissez une adresse e-mail valide.", language))
+                        st.error(translate_pre_auth("Saisissez une adresse e-mail valide.", language))
                     elif candidate_signup_email not in SOWIA_ALLOWED_EMAILS:
                         st.error("Cette adresse n'est pas autorisée à créer un compte SOW IA.")
                     elif len(signup_password or "") < 8:
-                        st.error(translate_ui("Le mot de passe doit contenir au moins 8 caractères.", language))
+                        st.error(translate_pre_auth("Le mot de passe doit contenir au moins 8 caractères.", language))
                     elif signup_password != signup_password_confirm:
-                        st.error(translate_ui("Les deux mots de passe ne correspondent pas.", language))
+                        st.error(translate_pre_auth("Les deux mots de passe ne correspondent pas.", language))
                     elif not redirect_to:
-                        st.error(translate_ui("L'adresse de retour sécurisée de SOW IA n'est pas valide.", language))
+                        st.error(translate_pre_auth("L'adresse de retour sécurisée de SOW IA n'est pas valide.", language))
                     else:
                         try:
                             signup_client = create_email_user_client()
                             signup_email_user(signup_client, candidate_signup_email, signup_password, redirect_to)
                             st.session_state["sowia_signup_pending"] = candidate_signup_email
-                            st.success(translate_ui("Demande d'inscription envoyée. Ouvrez l'e-mail de confirmation de Supabase pour activer votre compte, puis revenez sur SOW IA pour vous connecter.", language))
+                            st.success(translate_pre_auth("Demande d'inscription envoyée. Ouvrez l'e-mail de confirmation de Supabase pour activer votre compte, puis revenez sur SOW IA pour vous connecter.", language))
                         except Exception as signup_exc:
                             signup_message = str(getattr(signup_exc, "message", "") or "").strip()
                             signup_code = str(getattr(signup_exc, "code", "") or "").strip()
                             if "already registered" in signup_message.lower() or "already been registered" in signup_message.lower():
-                                st.error(translate_ui("Cette adresse possède déjà un compte. Utilisez la rubrique Connexion par e-mail.", language))
+                                st.error(translate_pre_auth("Cette adresse possède déjà un compte. Utilisez la rubrique Connexion par e-mail.", language))
                             else:
-                                st.error(translate_ui("La création du compte n'a pas abouti. Vérifiez l'adresse e-mail et réessayez.", language))
-                                st.caption(translate_ui("Diagnostic : ", language) + type(signup_exc).__name__ + ((" · " + signup_code[:80]) if signup_code else ""))
+                                st.error(translate_pre_auth("La création du compte n'a pas abouti. Vérifiez l'adresse e-mail et réessayez.", language))
+                                st.caption(translate_pre_auth("Diagnostic : ", language) + type(signup_exc).__name__ + ((" · " + signup_code[:80]) if signup_code else ""))
 
 
-            st.markdown("#### " + translate_ui("Connexion avec mot de passe", language))
-            st.caption(translate_ui(
+            st.markdown("#### " + translate_pre_auth("Connexion avec mot de passe", language))
+            st.caption(translate_pre_auth(
                 "Après avoir confirmé votre adresse e-mail, vous pourrez vous connecter directement avec votre mot de passe, sans attendre un nouveau lien e-mail.",
                 language,
             ))
@@ -731,18 +732,18 @@ if cloud_mode:
             # This is more reliable in Android WebView, where embedded form
             # submission can fail to dispatch the Streamlit event after typing.
             password_login_email = st.text_input(
-                translate_ui("Adresse e-mail", language),
+                translate_pre_auth("Adresse e-mail", language),
                 value=str(st.session_state.get("sowia_email_login_pending", "") or ""),
                 max_chars=254,
                 key="sowia_password_login_email",
             )
             password_login_secret = st.text_input(
-                translate_ui("Mot de passe", language),
+                translate_pre_auth("Mot de passe", language),
                 type="password",
                 key="sowia_password_login_secret",
             )
             password_login_submitted = st.button(
-                translate_ui("VALIDER", language),
+                translate_pre_auth("VALIDER", language),
                 key="sowia_password_login_submit",
                 type="primary",
                 use_container_width=True,
@@ -757,9 +758,9 @@ if cloud_mode:
                         or candidate_password_email.endswith("@")
                         or "." not in candidate_password_email.rsplit("@", 1)[-1]
                     ):
-                        st.error(translate_ui("Saisissez une adresse e-mail valide.", language))
+                        st.error(translate_pre_auth("Saisissez une adresse e-mail valide.", language))
                     elif not password_login_secret:
-                        st.error(translate_ui("Saisissez votre mot de passe.", language))
+                        st.error(translate_pre_auth("Saisissez votre mot de passe.", language))
                     else:
                         password_client = create_email_user_client()
                         sign_in_email_password(
@@ -778,34 +779,34 @@ if cloud_mode:
                     safe_message = " ".join(safe_message.split())[:180].lower()
                     if "email not confirmed" in safe_message or "email_not_confirmed" in safe_code.lower():
                         st.error(
-                            translate_ui(
+                            translate_pre_auth(
                                 "Votre adresse e-mail n'est pas encore confirmée. Ouvrez le message de confirmation envoyé par SOW IA, puis réessayez.",
                                 language,
                             )
                         )
                     else:
                         st.error(
-                            translate_ui("Connexion impossible. Vérifiez l'adresse e-mail et le mot de passe.", language)
+                            translate_pre_auth("Connexion impossible. Vérifiez l'adresse e-mail et le mot de passe.", language)
                         )
                         if safe_code:
-                            st.caption(translate_ui("Diagnostic : ", language) + type(password_exc).__name__ + " · " + safe_code)
+                            st.caption(translate_pre_auth("Diagnostic : ", language) + type(password_exc).__name__ + " · " + safe_code)
 
             st.divider()
-            st.markdown("#### " + translate_ui("Connexion par e-mail", language))
+            st.markdown("#### " + translate_pre_auth("Connexion par e-mail", language))
             st.caption(
-                translate_ui(
+                translate_pre_auth(
                 "Saisissez l'adresse e-mail déjà associée à votre compte SOW IA, puis validez. Un lien sécurisé à usage unique sera envoyé ; aucun nouveau compte ne sera créé.",
                 language,
             )
             )
             email_address = st.text_input(
-                translate_ui("Adresse e-mail du compte SOW IA", language),
+                translate_pre_auth("Adresse e-mail du compte SOW IA", language),
                 value=str(st.session_state.get("sowia_email_login_pending", "") or ""),
                 max_chars=254,
                 key="sowia_email_login_address",
             )
             if st.button(
-                translate_ui("Valider", language),
+                translate_pre_auth("Valider", language),
                 key="sowia_send_email_link",
                 type="primary",
                 use_container_width=True,
@@ -828,13 +829,13 @@ if cloud_mode:
                             email_magic_link(email_client, candidate_login_email, redirect_to)
                             st.session_state["sowia_email_login_pending"] = candidate_login_email
                             st.success(
-                                translate_ui(
+                                translate_pre_auth(
                                 "Si cette adresse correspond à un compte SOW IA, un lien sécurisé vient d'être envoyé. Consultez aussi les courriers indésirables.",
                                 language,
                             )
                             )
                 except Exception as email_exc:
-                    st.error(translate_ui("Impossible de valider cette adresse ou d'envoyer le lien de connexion. Vérifiez l'adresse et la configuration e-mail de Supabase.", language))
+                    st.error(translate_pre_auth("Impossible de valider cette adresse ou d'envoyer le lien de connexion. Vérifiez l'adresse et la configuration e-mail de Supabase.", language))
                     safe_message = str(getattr(email_exc, "message", "") or str(email_exc)).strip()
                     safe_message = " ".join(safe_message.split())[:240]
                     safe_code = str(getattr(email_exc, "code", "") or "").strip()[:80]
@@ -846,7 +847,7 @@ if cloud_mode:
                         diagnostic_parts.append("status=" + str(safe_status)[:12])
                     if safe_message:
                         diagnostic_parts.append("message=" + safe_message)
-                    st.caption(translate_ui("Diagnostic e-mail : ", language) + " · ".join(diagnostic_parts))
+                    st.caption(translate_pre_auth("Diagnostic e-mail : ", language) + " · ".join(diagnostic_parts))
 
         else:
             # Preserve the established production sign-in method by default.
@@ -858,18 +859,18 @@ if cloud_mode:
                     login_url = github_authorization_url(supabase_client, redirect_to)
                     st.session_state.sowia_github_login_url = login_url
                 st.link_button(
-                    translate_ui("Continuer avec GitHub", language),
+                    translate_pre_auth("Continuer avec GitHub", language),
                     login_url,
                     type="primary",
                     use_container_width=True,
                 )
-                if st.button(translate_ui("Recommencer la connexion", language), use_container_width=True):
+                if st.button(translate_pre_auth("Recommencer la connexion", language), use_container_width=True):
                     st.session_state.pop("sowia_github_login_url", None)
                     st.rerun()
             except Exception:
                 st.session_state.pop("sowia_github_login_url", None)
                 st.warning(
-                    translate_ui(
+                    translate_pre_auth(
                     "La connexion GitHub n'a pas pu être préparée. Vérifiez la configuration de l'adresse HTTPS publique et du fournisseur GitHub dans Supabase.",
                     language,
                 )
