@@ -448,18 +448,17 @@ supabase_client = None
 if cloud_mode:
     auth_stage = "initialisation du client Supabase"
     try:
+        browser_id = browser_storage_id()
+        if not browser_id:
+            st.info("Initialisation sécurisée du navigateur…")
+            st.stop()
         if "sowia_supabase_client" not in st.session_state:
             if email_login_only:
-                # The production login is email/password + Supabase email links.
-                # It uses per-session token storage and does not need the browser-
-                # scoped PKCE component used exclusively by the optional GitHub OAuth.
-                st.session_state.sowia_supabase_client = create_email_user_client()
+                # Email sessions are stored server-side under this browser's
+                # persistent random scope, so another tab can restore the session.
+                st.session_state.sowia_supabase_client = create_email_user_client(browser_id)
             else:
-                # GitHub OAuth uses PKCE and needs a persistent browser scope.
-                browser_id = browser_storage_id()
-                if not browser_id:
-                    st.info("Initialisation sécurisée du navigateur…")
-                    st.stop()
+                # GitHub OAuth keeps its existing PKCE flow and verifier storage.
                 st.session_state.sowia_supabase_client = create_user_client(browser_id)
         supabase_client = st.session_state.sowia_supabase_client
 
@@ -769,7 +768,7 @@ if cloud_mode:
                         st.error(translate_pre_auth("L'adresse de retour sécurisée de SOW IA n'est pas valide.", language))
                     else:
                         try:
-                            signup_client = create_email_user_client()
+                            signup_client = create_email_user_client(browser_id)
                             signup_email_user(signup_client, candidate_signup_email, signup_password, redirect_to)
                             st.session_state["sowia_signup_pending"] = candidate_signup_email
                             st.success(translate_pre_auth("Demande d'inscription envoyée. Ouvrez l'e-mail de confirmation de Supabase pour activer votre compte, puis revenez sur SOW IA pour vous connecter.", language))
@@ -822,7 +821,7 @@ if cloud_mode:
                     elif not password_login_secret:
                         st.error(translate_pre_auth("Saisissez votre mot de passe.", language))
                     else:
-                        password_client = create_email_user_client()
+                        password_client = create_email_user_client(browser_id)
                         sign_in_email_password(
                             password_client,
                             candidate_password_email,
