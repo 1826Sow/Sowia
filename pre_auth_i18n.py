@@ -142,7 +142,8 @@ _CURRENT = {
         "Si cette adresse correspond à un compte SOW IA, un lien sécurisé vient d'être envoyé. Consultez aussi les courriers indésirables.": "If this address matches a SOW IA account, a secure link has been sent. Please also check your spam folder.",
         "Impossible de valider cette adresse ou d'envoyer le lien de connexion. Vérifiez l'adresse et la configuration e-mail de Supabase.": "Unable to validate this address or send the sign-in link. Check the address and the Supabase email configuration.",
         "Diagnostic e-mail : ": "Email diagnostic: ",
-        "Continuer avec GitHub": "Continue with GitHub"
+        "Continuer avec GitHub": "Continue with GitHub",
+        "🌐 Langue / Language": "🌐 Language"
     },
     "Español": {
         "Votre espace personnel sécurisé.": "Tu espacio personal seguro.",
@@ -198,7 +199,8 @@ _CURRENT = {
         "Si cette adresse correspond à un compte SOW IA, un lien sécurisé vient d'être envoyé. Consultez aussi les courriers indésirables.": "Si esta dirección corresponde a una cuenta de SOW IA, se ha enviado un enlace seguro. Revisa también la carpeta de correo no deseado.",
         "Impossible de valider cette adresse ou d'envoyer le lien de connexion. Vérifiez l'adresse et la configuration e-mail de Supabase.": "No se pudo validar la dirección ni enviar el enlace de acceso. Comprueba la dirección y la configuración de correo de Supabase.",
         "Diagnostic e-mail : ": "Diagnóstico de correo: ",
-        "Continuer avec GitHub": "Continuar con GitHub"
+        "Continuer avec GitHub": "Continuar con GitHub",
+        "🌐 Langue / Language": "🌐 Idioma"
     },
     "中文": {
         "Votre espace personnel sécurisé.": "您的安全个人空间。",
@@ -254,7 +256,8 @@ _CURRENT = {
         "Si cette adresse correspond à un compte SOW IA, un lien sécurisé vient d'être envoyé. Consultez aussi les courriers indésirables.": "如果该邮箱对应 SOW IA 账户，系统已发送安全链接。请同时检查垃圾邮件文件夹。",
         "Impossible de valider cette adresse ou d'envoyer le lien de connexion. Vérifiez l'adresse et la configuration e-mail de Supabase.": "无法验证该邮箱或发送登录链接。请检查邮箱地址和 Supabase 邮件配置。",
         "Diagnostic e-mail : ": "邮件诊断：",
-        "Continuer avec GitHub": "继续使用 GitHub"
+        "Continuer avec GitHub": "继续使用 GitHub",
+        "🌐 Langue / Language": "🌐 语言"
     },
     "Deutsch": {
         "Votre espace personnel sécurisé.": "Ihr sicherer persönlicher Bereich.",
@@ -310,7 +313,8 @@ _CURRENT = {
         "Si cette adresse correspond à un compte SOW IA, un lien sécurisé vient d'être envoyé. Consultez aussi les courriers indésirables.": "Wenn diese Adresse zu einem SOW-IA-Konto gehört, wurde ein sicherer Link gesendet. Prüfen Sie auch Ihren Spam-Ordner.",
         "Impossible de valider cette adresse ou d'envoyer le lien de connexion. Vérifiez l'adresse et la configuration e-mail de Supabase.": "Die Adresse konnte nicht bestätigt oder der Anmeldelink nicht gesendet werden. Überprüfen Sie die Adresse und die E-Mail-Konfiguration von Supabase.",
         "Diagnostic e-mail : ": "E-Mail-Diagnose: ",
-        "Continuer avec GitHub": "Mit GitHub fortfahren"
+        "Continuer avec GitHub": "Mit GitHub fortfahren",
+        "🌐 Langue / Language": "🌐 Sprache"
     },
     "العربية": {
         "Votre espace personnel sécurisé.": "مساحتك الشخصية الآمنة.",
@@ -366,7 +370,8 @@ _CURRENT = {
         "Si cette adresse correspond à un compte SOW IA, un lien sécurisé vient d'être envoyé. Consultez aussi les courriers indésirables.": "إذا كان هذا العنوان مرتبطًا بحساب SOW IA، فقد تم إرسال رابط آمن. تحقق أيضًا من مجلد الرسائل غير المرغوب فيها.",
         "Impossible de valider cette adresse ou d'envoyer le lien de connexion. Vérifiez l'adresse et la configuration e-mail de Supabase.": "تعذر التحقق من هذا العنوان أو إرسال رابط تسجيل الدخول. تحقق من العنوان وإعدادات البريد الإلكتروني في Supabase.",
         "Diagnostic e-mail : ": "تشخيص البريد الإلكتروني: ",
-        "Continuer avec GitHub": "المتابعة باستخدام GitHub"
+        "Continuer avec GitHub": "المتابعة باستخدام GitHub",
+        "🌐 Langue / Language": "🌐 اللغة"
     }
 }
 
