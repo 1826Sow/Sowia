@@ -85,7 +85,7 @@ def build_system_prompt(memories=None, document_context=None, language="Françai
         + "Apply this rule to every supported language of the configured AI model; do not limit "
         + "responses to a fixed language list. Keep proper names, code, identifiers, and quotations "
         + "in their original form unless translation is requested. "
-        + "\\nINTERFACE LANGUAGE FALLBACK: "
+        + "\nINTERFACE LANGUAGE FALLBACK: "
         + language_instructions[selected_language]
         + " When fallback is needed, use this language for all explanatory text, headings, lists, and messages."
     )
