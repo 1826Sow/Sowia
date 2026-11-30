@@ -17,7 +17,7 @@ def _free_search(cleaned_query, max_results):
     try:
         raw_results = DDGS(timeout=12).text(
             cleaned_query,
-            region="fr-fr",
+            region="wt-wt",
             safesearch="moderate",
             max_results=max_results,
             backend="auto",
@@ -29,6 +29,11 @@ def _free_search(cleaned_query, max_results):
             "Réessayez dans quelques instants."
         ) from exc
 
+    return _normalize_results(raw_results, max_results)
+
+
+def _normalize_results(raw_results, max_results):
+    """Return bounded, URL-validated results in one provider-independent shape."""
     normalized = []
     for item in raw_results or []:
         if not isinstance(item, dict):
@@ -38,9 +43,11 @@ def _free_search(cleaned_query, max_results):
             continue
         normalized.append({
             "title": str(item.get("title") or "Résultat")[:240],
-            "url": url,
+            "url": url[:2000],
             "content": str(item.get("body") or item.get("content") or "")[:1600],
         })
+        if len(normalized) >= max_results:
+            break
     return normalized
 
 
@@ -109,4 +116,4 @@ def search_web(query, max_results=5):
         raise RuntimeError("Le service de recherche Web a renvoyé une réponse illisible.") from exc
 
     results = payload.get("results", []) if isinstance(payload, dict) else []
-    return results if isinstance(results, list) else []
+    return _normalize_results(results, max_results)
