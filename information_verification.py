@@ -1,5 +1,5 @@
 """Recherche préparatoire pour vérifier une affirmation sans inventer de verdict."""
-from urllib.parse import urlparse
+from url_safety import normalize_public_http_url
 
 
 def build_verification_queries(claim: str) -> list[str]:
@@ -16,7 +16,7 @@ def build_verification_queries(claim: str) -> list[str]:
 
 
 def normalize_evidence_results(results: list[dict]) -> list[dict]:
-    """Deduplicate candidate sources by URL; do not infer credibility or truth."""
+    """Deduplicate candidate public sources; do not infer credibility or truth."""
     if not isinstance(results, list):
         return []
     normalized = []
@@ -24,18 +24,17 @@ def normalize_evidence_results(results: list[dict]) -> list[dict]:
     for item in results:
         if not isinstance(item, dict):
             continue
-        url = str(item.get("url") or "").strip()
-        parsed = urlparse(url)
-        if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+        validated = normalize_public_http_url(item.get("url"))
+        if validated is None:
             continue
-        normalized_url = url.split("#", 1)[0]
+        normalized_url, hostname = validated
         if normalized_url in seen_urls:
             continue
         seen_urls.add(normalized_url)
         normalized.append({
             "title": str(item.get("title") or "Source à examiner").strip()[:240],
             "url": normalized_url,
-            "domain": parsed.netloc.lower(),
+            "domain": hostname,
             "content": str(item.get("content") or item.get("snippet") or "").strip()[:1600],
             "status": "À examiner",
         })
