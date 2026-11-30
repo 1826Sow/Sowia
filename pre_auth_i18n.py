@@ -95,7 +95,7 @@ def translate_pre_auth(text: str, language: str = "Français") -> str:
     if language == "Français":
         return source
     # Prefer the main curated catalogues, but never invoke network fallback here.
-    translated = _translate(source, language, allow_fallback=False)
+    translated = _translate(source, language, allow_fallback=True)
     if translated != source:
         return translated
     return _LEGACY.get(language, {}).get(source, source)
