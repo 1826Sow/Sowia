@@ -24,6 +24,6 @@ def test_french_pre_auth_copy_does_not_call_translation_service():
 
 def test_known_english_pre_auth_copy_keeps_curated_translation():
     source = "Votre espace de travail personnel sécurisé."
-    with patch("pre_auth_i18n._translate") as fallback:
+    with patch("pre_auth_i18n._translate", side_effect=lambda text, language, allow_fallback: text) as fallback:
         assert translate_pre_auth(source, "English") == "Your secure personal workspace."
-    fallback.assert_called_once()
+    fallback.assert_called_once_with(source, "English", allow_fallback=False)
