@@ -640,7 +640,6 @@ if cloud_mode:
             unsafe_allow_html=True,
         )
         st.subheader(translate_pre_auth("Connexion à SOW IA", language))
-        st.write(translate_pre_auth("Connectez-vous avec l’adresse e-mail déjà associée à votre compte SOW IA : utilisez votre mot de passe ou demandez un lien sécurisé à usage unique. Aucun compte GitHub n’est nécessaire.", language))
         callback_code_present = bool(st.query_params.get("code") or st.query_params.get("token_hash"))
         callback_error = str(st.query_params.get("error", "")).strip()
         callback_error_description = str(st.query_params.get("error_description", "")).strip()
@@ -717,7 +716,7 @@ if cloud_mode:
                             signup_message = str(getattr(signup_exc, "message", "") or "").strip()
                             signup_code = str(getattr(signup_exc, "code", "") or "").strip()
                             if "already registered" in signup_message.lower() or "already been registered" in signup_message.lower():
-                                st.error(translate_pre_auth("Cette adresse possède déjà un compte. Utilisez la rubrique Connexion par e-mail.", language))
+                                st.error(translate_pre_auth("Cette adresse possède déjà un compte. Connectez-vous avec votre mot de passe.", language))
                             else:
                                 st.error(translate_pre_auth("La création du compte n'a pas abouti. Vérifiez l'adresse e-mail et réessayez.", language))
                                 st.caption(translate_pre_auth("Diagnostic : ", language) + type(signup_exc).__name__ + ((" · " + signup_code[:80]) if signup_code else ""))
