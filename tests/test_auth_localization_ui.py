@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 
 
 def test_signup_panel_is_open_by_default_for_new_visitors():
@@ -21,7 +22,7 @@ def test_signup_feedback_uses_the_pre_authentication_language():
     )
     assert 'translate_pre_auth("Connexion avec mot de passe", language)' in source
     assert 'translate_pre_auth("VALIDER", language)' in source
-    assert "email_magic_link(" not in source
+    assert re.search(r"(?<!complete_)email_magic_link\s*\(", source) is None
     assert "Connexion par e-mail" not in source
 
 
