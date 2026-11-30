@@ -1,17 +1,19 @@
-"""Supabase GitHub OAuth helpers for SOW IA (deployment refresh check).
+"""Supabase authentication helpers for SOW IA.
 
-PKCE verifiers are kept briefly in server-side storage, scoped to a random
-browser identifier persisted in localStorage by a Streamlit component. User
-access/refresh tokens remain in per-session client memory and are never
-written to this SQLite store.
+PKCE verifiers and browser-scoped email sessions are stored server-side in
+SQLite, scoped by a random browser identifier persisted in localStorage by a
+Streamlit component. Supabase access/refresh tokens are never written to
+browser localStorage.
 """
 from settings import get_setting
 import base64
 import hashlib
 import json
+import os
 import re
 import secrets
 import sqlite3
+import threading
 import time
 from pathlib import Path
 from supabase_auth import SyncSupportedStorage
@@ -20,6 +22,10 @@ from supabase_auth import SyncSupportedStorage
 _OAUTH_DB = Path("data/sowia_oauth.db")
 _VERIFIER_SUFFIX = "-code-verifier"
 _VERIFIER_TTL_SECONDS = 600
+
+
+_BROWSER_EMAIL_CLIENTS = {}
+_BROWSER_EMAIL_CLIENTS_LOCK = threading.RLock()
 
 
 class _StreamlitSessionAuthStorage(SyncSupportedStorage):
@@ -49,6 +55,64 @@ class _StreamlitSessionAuthStorage(SyncSupportedStorage):
         if isinstance(values, dict):
             values.pop(str(key), None)
             self._state[self._STATE_KEY] = values
+
+
+class _BrowserScopedEmailAuthStorage(SyncSupportedStorage):
+    """Persist Supabase email sessions server-side for every tab in one browser."""
+
+    def __init__(self, browser_id):
+        if not browser_id:
+            raise RuntimeError("Identifiant de navigateur invalide pour la session SOW IA.")
+        self.browser_id = browser_id
+
+    def _connect(self):
+        _OAUTH_DB.parent.mkdir(parents=True, exist_ok=True)
+        conn = sqlite3.connect(_OAUTH_DB, timeout=10)
+        conn.execute("PRAGMA busy_timeout = 10000")
+        conn.execute(
+            """CREATE TABLE IF NOT EXISTS browser_email_auth_storage (
+                browser_id TEXT NOT NULL,
+                storage_key TEXT NOT NULL,
+                storage_value TEXT NOT NULL,
+                updated_at INTEGER NOT NULL,
+                PRIMARY KEY (browser_id, storage_key)
+            )"""
+        )
+        try:
+            os.chmod(_OAUTH_DB, 0o600)
+        except OSError:
+            pass
+        return conn
+
+    def get_item(self, key):
+        with self._connect() as conn:
+            row = conn.execute(
+                """SELECT storage_value FROM browser_email_auth_storage
+                   WHERE browser_id=? AND storage_key=?""",
+                (self.browser_id, str(key)),
+            ).fetchone()
+        return row[0] if row else None
+
+    def set_item(self, key, value):
+        if not isinstance(value, str):
+            value = json.dumps(value, separators=(",", ":"))
+        with self._connect() as conn:
+            conn.execute(
+                """INSERT INTO browser_email_auth_storage
+                   (browser_id, storage_key, storage_value, updated_at)
+                   VALUES (?, ?, ?, ?)
+                   ON CONFLICT(browser_id, storage_key) DO UPDATE SET
+                   storage_value=excluded.storage_value,
+                   updated_at=excluded.updated_at""",
+                (self.browser_id, str(key), value, int(time.time())),
+            )
+
+    def remove_item(self, key):
+        with self._connect() as conn:
+            conn.execute(
+                "DELETE FROM browser_email_auth_storage WHERE browser_id=? AND storage_key=?",
+                (self.browser_id, str(key)),
+            )
 
 
 class _BrowserScopedOAuthStorage(SyncSupportedStorage):
@@ -138,9 +202,9 @@ def _component_state_value(state, name):
 def browser_storage_id():
     """Read a random, persistent browser scope through a Streamlit v2 component.
 
-    The identifier is not an authentication credential. It is generated with
-    the browser cryptographic RNG and used only to locate that browser's
-    short-lived server-side PKCE verifier after the OAuth redirect.
+    The identifier is generated with the browser cryptographic RNG and used
+    as an opaque scope for this browser's server-side authentication storage.
+    It is not a Supabase access token or refresh token.
     """
     import streamlit as st
 
@@ -323,29 +387,42 @@ def create_user_client(browser_id):
     return create_client(url, key, options=options)
 
 
-def create_email_user_client():
-    """Create a separate implicit-flow client for standard Supabase email links.
+def create_email_user_client(browser_id=None):
+    """Create an email-auth client shared by tabs in the same browser profile.
 
-    Supabase's default ConfirmationURL template returns access/refresh tokens
-    in the browser URL fragment. The Streamlit component below transfers them
-    over the authenticated HTTPS app connection; the main GitHub client keeps
-    its PKCE flow unchanged.
+    The browser scope is a random identifier stored in localStorage. Supabase
+    access/refresh tokens remain server-side in SQLite. Reusing one client per
+    browser also prevents separate tabs from racing to rotate the same refresh
+    token independently.
     """
     url = _supabase_project_url()
     key = _supabase_public_key()
 
     from supabase import ClientOptions, create_client
 
-    # Unlike a transient in-memory client, this adapter survives Streamlit
-    # reruns within the same authenticated browser session. Tokens stay server-side
-    # in that user's session state and are removed on logout.
-    options = ClientOptions(
-        storage=_StreamlitSessionAuthStorage(),
-        flow_type="implicit",
-        persist_session=True,
-        auto_refresh_token=True,
-    )
-    return create_client(url, key, options=options)
+    storage_scope = _browser_storage_id(browser_id)
+    if not storage_scope:
+        options = ClientOptions(
+            storage=_StreamlitSessionAuthStorage(),
+            flow_type="implicit",
+            persist_session=True,
+            auto_refresh_token=True,
+        )
+        return create_client(url, key, options=options)
+
+    with _BROWSER_EMAIL_CLIENTS_LOCK:
+        existing_client = _BROWSER_EMAIL_CLIENTS.get(storage_scope)
+        if existing_client is not None:
+            return existing_client
+        options = ClientOptions(
+            storage=_BrowserScopedEmailAuthStorage(storage_scope),
+            flow_type="implicit",
+            persist_session=True,
+            auto_refresh_token=True,
+        )
+        client = create_client(url, key, options=options)
+        _BROWSER_EMAIL_CLIENTS[storage_scope] = client
+        return client
 
 
 def read_email_auth_fragment():
