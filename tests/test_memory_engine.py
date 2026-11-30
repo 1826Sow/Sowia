@@ -130,3 +130,39 @@ def test_cross_language_retrieval_keeps_unrelated_notes_out():
 def test_cross_language_retrieval_does_not_inject_search_metadata():
     note = {"content": "La procédure explique les étapes de sécurité.", "title": "Account login"}
     assert select_relevant_memories([note], "connexion") == [note["content"]]
+
+
+def test_project_context_includes_deliverable_titles_without_exposing_urls():
+    from memory_engine import build_project_memory_context
+
+    project = {
+        "title": "SOW IA",
+        "status": "En cours",
+        "description": "Reprendre la mémoire contextuelle.",
+        "deliverables": [
+            {"title": "Guide mémoire", "url": "https://example.com/private-guide"},
+            "Version de test",
+            {"title": "Guide mémoire", "url": "https://example.com/duplicate"},
+        ],
+        "metadata": {"private_note": "Ne pas injecter"},
+    }
+    context = build_project_memory_context(project)
+    assert context.startswith("Projet actif : SOW IA. Statut : En cours.")
+    assert "Reprendre la mémoire contextuelle." in context
+    assert "Guide mémoire" in context
+    assert "Version de test" in context
+    assert context.count("Guide mémoire") == 1
+    assert "https://" not in context
+    assert "private_note" not in context
+    assert "Ne pas injecter" not in context
+
+
+def test_project_context_is_bounded_and_rejects_missing_title():
+    from memory_engine import build_project_memory_context
+
+    assert build_project_memory_context({"description": "Sans titre"}) == ""
+    context = build_project_memory_context(
+        {"title": "Projet", "description": "x" * 5000},
+        max_chars=300,
+    )
+    assert len(context) == 300
