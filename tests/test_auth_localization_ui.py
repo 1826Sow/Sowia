@@ -61,4 +61,5 @@ def test_prelogin_static_auth_copy_uses_the_selected_language():
     for phrase in phrases:
         position = source.find(phrase)
         assert position >= 0, phrase
-        assert "translate_ui(" in source[max(0, position - 300):position], phrase
+        context = source[max(0, position - 300):position]
+        assert ("translate_ui(" in context or "translate_pre_auth(" in context), phrase
