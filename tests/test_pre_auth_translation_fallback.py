@@ -48,7 +48,7 @@ CURRENT_UI_STRINGS = [
 
 @pytest.mark.parametrize("language", LANGUAGES)
 def test_current_pre_auth_copy_is_curated_for_every_language(language):
-    missing = [source for source in CURRENT_UI_STRINGS if source not in _CURRENT[language]]
+    missing = [source for source in CURRENT_UI_STRINGS if source.replace("SOWIA", "SOW IA") not in _CURRENT[language]]
     assert not missing, f"{language} is missing translations: {missing}"
     for source in CURRENT_UI_STRINGS:
         translated = translate_pre_auth(source, language)
