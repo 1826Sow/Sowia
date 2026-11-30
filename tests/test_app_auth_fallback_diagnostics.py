@@ -8,7 +8,8 @@ def test_auth_fallback_errors_do_not_render_raw_exception_details():
     assert "st.caption(str(exc))" not in source
     assert "Les détails techniques sont masqués pour protéger les informations de connexion." in source
     assert "Connexion à SOW IA" in source
-    assert "Envoyer mon lien de connexion" in source
+    assert "Se connecter avec mon mot de passe" in source
+    assert "Mot de passe oublié ?" in source
 
 
 def test_email_login_does_not_create_new_accounts():
