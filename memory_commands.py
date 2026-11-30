@@ -63,7 +63,7 @@ def parse_memory_command(message):
     if last >= len(positions):
         return None
     original_end = positions[last] + 1
-    query = text[original_end:].strip(" \\t\\r\\n:;,.—?¿-")
+    query = text[original_end:].strip(" \t\r\n:;,.—?¿-")
     if not query or len(query) > 300:
         return None
     return {"action": action, "query": query}
