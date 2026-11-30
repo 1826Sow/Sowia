@@ -75,11 +75,19 @@ def build_system_prompt(memories=None, document_context=None, language="Françai
     selected_language = language if language in language_instructions else "Français"
     system_prompt = (
         SYSTEM_PROMPT
-        + "\n\nRESPONSE LANGUAGE — MANDATORY: "
+        + "\n\nRESPONSE LANGUAGE — MANDATORY: Determine the language of the user's latest "
+        + "natural-language message and reply in that same language, even when it is not one "
+        + "of the interface languages listed below. The interface language is only a fallback "
+        + "when the latest message has no clear natural language (for example, a short greeting, "
+        + "a number, or code). If the user explicitly requests an answer or translation in a "
+        + "different language, follow that request for the requested content. For mixed-language "
+        + "messages, use the dominant language or the language explicitly requested. "
+        + "Apply this rule to every supported language of the configured AI model; do not limit "
+        + "responses to a fixed language list. Keep proper names, code, identifiers, and quotations "
+        + "in their original form unless translation is requested. "
+        + "\\nINTERFACE LANGUAGE FALLBACK: "
         + language_instructions[selected_language]
-        + " All explanatory text, headings, lists, and messages must use the selected language. "
-        + "Keep proper names, code, identifiers, and quotations in their original form. "
-        + "If the user explicitly requests a translation into another language, follow that request for the requested content."
+        + " When fallback is needed, use this language for all explanatory text, headings, lists, and messages."
     )
     saved_memories = [item.strip() for item in (memories or []) if item and item.strip()]
     if saved_memories:
