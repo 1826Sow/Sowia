@@ -13,6 +13,27 @@ def test_prepare_web_sources_rejects_unsafe_urls_and_deduplicates():
     assert sources[0]["url"] == "https://example.test/page"
 
 
+def test_prepare_web_sources_rejects_credentials_local_hosts_and_private_ips():
+    sources = prepare_web_sources([
+        {"title": "Credentials", "url": "https://trusted.example@evil.example/path"},
+        {"title": "Localhost", "url": "http://localhost/admin"},
+        {"title": "Private IP", "url": "http://192.168.1.10/private"},
+        {"title": "Local suffix", "url": "http://printer.local/status"},
+        {"title": "Public", "url": "https://news.example.org/article"},
+    ])
+
+    assert [item["title"] for item in sources] == ["Public"]
+    assert sources[0]["domain"] == "news.example.org"
+
+
+def test_prepare_web_sources_rejects_invalid_ports_and_whitespace():
+    sources = prepare_web_sources([
+        {"title": "Bad port", "url": "https://example.org:99999/path"},
+        {"title": "Whitespace", "url": "https://example.org/a b"},
+    ])
+    assert sources == []
+
+
 def test_prepare_web_sources_limits_results_and_excerpt_size():
     raw = [
         {"title": str(index), "url": f"https://example.test/{index}", "content": "x" * 2000}
@@ -50,6 +71,6 @@ def test_format_web_source_link_escapes_markdown_title_and_url_delimiters():
         "url": "https://example.test/a path?q=one&x=<tag>",
     })
 
-    assert r"\]" in link
-    assert r"\(" in link
+    assert r"\\]" in link
+    assert r"\\(" in link
     assert "(<https://example.test/a%20path?q=one&x=%3Ctag%3E>)" in link
