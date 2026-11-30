@@ -56,7 +56,7 @@ _LEGACY = {
     },
     "Deutsch": {
         "Votre espace de travail personnel sécurisé.": "Ihr sicherer persönlicher Arbeitsbereich.",
-        "PLATEFORME INTELLIGENTE · VISION INTERNATIONALE": "INTELLIGENTE PLATTFORM · INTERNATIONALE VISION",
+        "PLATEFORME INTELLIGENTE · VISION INTERNATIONALE": "INTELLIGENTE PLATTFORM · INTERNATIONALE PERSPEKTIVE",
         "Explorez SOW IA : un espace numérique réunissant l’assistance par IA, l’aide à la décision, les outils documentaires et des espaces dédiés aux projets et à la collaboration.": "Entdecken Sie SOW IA: einen digitalen Raum mit KI-Unterstützung, Entscheidungshilfen, Dokumentenwerkzeugen und Bereichen für Projekte und Zusammenarbeit.",
         "Découvrez l'Assistant IA, les outils PDF et le laboratoire PDF, SOW IA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange et Final Tech.": "Entdecken Sie den KI-Assistenten, PDF-Werkzeuge und das PDF-Labor sowie SOW IA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange und Final Tech.",
         "Créez un compte ou connectez-vous pour accéder à votre espace de travail personnel sécurisé. Certaines fonctionnalités et certains services peuvent nécessiter un abonnement Premium.": "Erstellen Sie ein Konto oder melden Sie sich an, um Ihren sicheren persönlichen Arbeitsbereich zu nutzen. Einige Funktionen und Dienste erfordern möglicherweise ein Premium-Abonnement.",
