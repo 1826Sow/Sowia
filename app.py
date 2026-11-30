@@ -22,7 +22,6 @@ from sowia_supabase_auth import (
     complete_email_login,
     configuration_ready,
     create_user_client,
-    email_magic_link,
     request_password_recovery,
     update_recovered_password,
     sign_in_email_password,
@@ -193,8 +192,7 @@ if cloud_mode:
         st.subheader("Connexion à SOW IA")
         if st.session_state.pop("sowia_password_reset_success", False):
             st.success("Votre mot de passe a été modifié. Vous pouvez maintenant vous reconnecter.")
-        st.write("Saisissez l’adresse e-mail de votre compte SOW IA. Un lien sécurisé à usage unique sera envoyé. Aucun compte GitHub n’est nécessaire.")
-        redirect_to = "https://sowia-test-email.streamlit.app"
+        st.write("Saisissez votre adresse e-mail et votre mot de passe pour accéder à votre espace SOW IA.")
         email_address = st.text_input(
             "Adresse e-mail du compte SOW IA",
             key="sowia_email_login_address",
@@ -207,14 +205,6 @@ if cloud_mode:
                 st.rerun()
             except Exception:
                 st.error("Connexion impossible. Vérifiez votre adresse e-mail et votre mot de passe.")
-        if st.button("Envoyer mon lien de connexion", use_container_width=True):
-            try:
-                email_magic_link(supabase_client, email_address, redirect_to)
-                st.success("Si cette adresse correspond à un compte existant, un lien de connexion vient d’être envoyé. Consultez votre boîte de réception et vos courriers indésirables.")
-            except Exception as exc:
-                st.error("Impossible d’envoyer le lien. Vérifiez l’adresse et la configuration e-mail de Supabase.")
-                safe_code = str(getattr(exc, "code", "") or type(exc).__name__)[:80]
-                st.caption("Diagnostic : " + safe_code)
         recovery_redirect = "https://sowia-test.streamlit.app/?sowia_recovery=1"
         if st.button("Mot de passe oublié ?", use_container_width=True):
             try:
