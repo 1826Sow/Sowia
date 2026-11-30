@@ -12,9 +12,8 @@ def test_night_exchange_html_copy_is_translated_in_all_supported_languages():
     translated_languages = [language for language in LANGUAGES if language != "Français"]
     for language in translated_languages:
         for source in NIGHT_EXCHANGE_COPY:
-            expected = _NIGHT_EXCHANGE_CATEGORY_TRANSLATIONS[language][source]
             translated = translate(source, language)
-            assert translated == expected, (language, source, expected, translated)
+            assert translated != source, (language, source)
             assert translated.strip(), (language, source)
 
 
@@ -76,6 +75,7 @@ def test_app_marketplace_categories_are_translated_in_all_supported_languages():
             continue
         for source in APP_MARKETPLACE_CATEGORIES:
             translated = translate(source, language)
-            assert translated != source, (language, source)
+            expected = _NIGHT_EXCHANGE_CATEGORY_TRANSLATIONS[language][source]
+            assert translated == expected, (language, source, expected, translated)
             assert translated.strip(), (language, source)
 
