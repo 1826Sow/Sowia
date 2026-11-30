@@ -856,7 +856,7 @@ _COMMON_AUTH_LANDING = {
     "English": {
         "Votre espace personnel sécurisé.": "Your secure personal workspace.",
         "Explorez SOW IA : un espace numérique qui réunit assistance par intelligence artificielle, aide à la décision, outils documentaires et espaces dédiés aux projets et aux échanges.": "Explore SOW IA: a digital space bringing together AI assistance, decision support, document tools, and dedicated spaces for projects and collaboration.",
-        "Découvrez notamment l’Assistant IA, les outils PDF et le Laboratoire PDF, SOWIA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange et Final Tech.": "Discover the AI Assistant, PDF tools and PDF Lab, SOWIA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange and Final Tech.",
+        "Découvrez notamment l’Assistant IA, les outils PDF et le Laboratoire PDF, SOW IA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange et Final Tech.": "Discover the AI Assistant, PDF tools and PDF Lab, SOWIA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange and Final Tech.",
         "Créez votre compte ou connectez-vous pour accéder à votre espace personnel sécurisé. Certaines fonctionnalités et certains services peuvent nécessiter un abonnement Premium.": "Create an account or sign in to access your secure personal workspace. Some features and services may require a Premium subscription.",
         "ASSISTANT IA": "AI ASSISTANT",
         "Un espace de dialogue et d’aide à la réflexion.": "A space for conversation and thoughtful decision-making.",
@@ -1448,6 +1448,35 @@ _POST_LOGIN_TRANSLATIONS["العربية"].update({
 })
 
 
+
+# Exact strings rendered by the unauthenticated landing page in app.py.
+# Keep these entries aligned with the source copy; translation lookup is exact.
+_POST_LOGIN_TRANSLATIONS.setdefault("English", {}).update({
+    "Explorez SOW IA : un espace numérique qui réunit assistance par intelligence artificielle, aide à la décision, outils documentaires et espaces dédiés aux projets et aux échanges.": "Explore SOW IA: a digital space bringing together AI assistance, decision support, document tools, and dedicated spaces for projects and collaboration.",
+    "Découvrez notamment l’Assistant IA, les outils PDF et le Laboratoire PDF, SOW IA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange et Final Tech.": "Discover the AI Assistant, PDF tools and PDF Lab, SOW IA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange and Final Tech.",
+    "Créez votre compte ou connectez-vous pour accéder à votre espace personnel sécurisé. Certaines fonctionnalités et certains services peuvent nécessiter un abonnement Premium.": "Create an account or sign in to access your secure personal workspace. Some features and services may require a Premium subscription.",
+    "Un espace de dialogue et d’aide à la réflexion.": "A space for conversation and thoughtful decision-making.",
+    "OUTILS DE DOCUMENTATION": "DOCUMENTATION TOOLS",
+    "Importez, lisez et convertissez des documents et des images PDF.": "Import, read, and convert PDF documents and images.",
+    "Espaces dédiés au renseignement mondial, aux projets et à la collaboration.": "Spaces dedicated to global intelligence, projects, and collaboration.",
+    "Connexion à SOW IA": "Sign in to SOW IA",
+    "Connectez-vous avec l’adresse e-mail déjà associée à votre compte SOW IA : utilisez votre mot de passe ou demandez un lien sécurisé à usage unique. Aucun compte GitHub n’est requis.": "Sign in with the email address already linked to your SOW IA account: use your password or request a secure one-time link. No GitHub account is required.",
+    "Diagnostic de retour : ": "Sign-in callback status: ",
+    "aucun retour de connexion reçu": "no sign-in response received",
+    "retour de connexion reçu": "sign-in response received",
+    "Adresse de retour sécurisée : ": "Secure redirect address: ",
+    "Connexion à mon compte SOW IA": "Sign in to my SOW IA account",
+    "Créer un compte SOW IA — nouveau compte uniquement": "Create a SOW IA account — new accounts only",
+    "Mot de passe (8 caractères minimum)": "Password (at least 8 characters)",
+    "Confirmer le mot de passe": "Confirm password",
+    "Créer mon compte": "Create my account",
+    "Connexion avec mot de passe": "Sign in with password",
+    "Après avoir confirmé votre adresse e-mail, vous pourrez vous connecter directement avec votre mot de passe, sans attendre un nouveau lien e-mail.": "After confirming your email address, you can sign in directly with your password without waiting for another email link.",
+    "Connexion par e-mail": "Sign in by email",
+    "Saisissez l'adresse e-mail déjà associée à votre compte SOW IA, puis validez. Un lien sécurisé à usage unique sera envoyé ; aucun nouveau compte ne sera créé.": "Enter the email address already linked to your SOW IA account and continue. A secure one-time link will be sent; no new account will be created.",
+    "Adresse e-mail de votre compte SOW IA": "Email address for your SOW IA account",
+});
+ 
 def translate(text: str, language: str = "Français", *, allow_fallback: bool = True) -> str:
     """Translate a supported interface label; French is the canonical fallback."""
     # Keep the product name visually consistent in every translated UI label.
