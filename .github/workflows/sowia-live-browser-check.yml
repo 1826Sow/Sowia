@@ -1,12 +1,11 @@
 name: SOW IA live browser verification
 
 on:
+  # Run after every main deployment so changes outside app.py (translations,
+  # authentication helpers, PDF modules, CSS/assets, etc.) are also checked.
   push:
     branches:
       - main
-    paths:
-      - ".github/workflows/sowia-live-browser-check.yml"
-      - "app.py"
   workflow_dispatch:
 
 permissions:
