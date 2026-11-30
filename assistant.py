@@ -64,22 +64,27 @@ MAX_WEB_CONTEXT_CHARS = 9000
 
 def build_system_prompt(memories=None, document_context=None, language="Français", web_context=None):
     """Build a bounded prompt; user memories and uploaded documents are untrusted data."""
-    language_instructions = {
-        "Français": "Réponds toujours en français.",
-        "English": "Always respond in English.",
-        "Español": "Responde siempre en español.",
-        "中文": "始终使用简体中文回答。",
-        "Deutsch": "Antworte immer auf Deutsch.",
-        "العربية": "أجب دائمًا باللغة العربية الفصحى.",
+    language_defaults = {
+        "Français": "Use French as the default response language when the user's message language is unclear.",
+        "English": "Use English as the default response language when the user's message language is unclear.",
+        "Español": "Use Spanish as the default response language when the user's message language is unclear.",
+        "中文": "When unclear, use Simplified Chinese as the default response language.",
+        "Deutsch": "Use German as the default response language when the user's message language is unclear.",
+        "العربية": "When unclear, use Modern Standard Arabic as the default response language.",
     }
-    selected_language = language if language in language_instructions else "Français"
+    selected_language = language if language in language_defaults else "Français"
     system_prompt = (
         SYSTEM_PROMPT
-        + "\n\nRESPONSE LANGUAGE — MANDATORY: "
-        + language_instructions[selected_language]
-        + " All explanatory text, headings, lists, and messages must use the selected language. "
-        + "Keep proper names, code, identifiers, and quotations in their original form. "
-        + "If the user explicitly requests a translation into another language, follow that request for the requested content."
+        + "\n\nMULTILINGUAL RESPONSE POLICY — MANDATORY: "
+        + language_defaults[selected_language]
+        + " Detect the language of the user's latest message and normally answer in that same language, "
+        + "even when it is not one of the interface languages listed above. Support any language you can understand; "
+        + "do not restrict responses to the six interface languages. "
+        + "The interface language is only a fallback preference, not a restriction on conversation language. "
+        + "If the user explicitly asks for a different response language or a translation, follow that request. "
+        + "For mixed-language messages, use the language of the main request. "
+        + "Keep proper names, code, identifiers, and quotations in their original form unless translation is requested. "
+        + "Preserve the user's writing system and use natural spelling, grammar, and locale conventions."
     )
     saved_memories = [item.strip() for item in (memories or []) if item and item.strip()]
     if saved_memories:
