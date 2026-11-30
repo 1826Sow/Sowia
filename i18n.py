@@ -2118,3 +2118,36 @@ _HUB_SIX_LANGUAGE_TRANSLATIONS = {
 }
 for _language, _entries in _HUB_SIX_LANGUAGE_TRANSLATIONS.items():
     _POST_LOGIN_TRANSLATIONS.setdefault(_language, {}).update(_entries)
+
+
+# NIGHT EXCHANGE copy is authored as HTML, so localize it explicitly rather than
+# relying on Streamlit's widget/text interception.
+_NIGHT_EXCHANGE_COPY_TRANSLATIONS = {
+    "English": {
+        "Le marché mondial qui travaille pendant la nuit": "The global marketplace that works overnight",
+        "Inscrivez votre application, indiquez vos besoins et préparez des collaborations internationales.": "Register your application, describe your needs and prepare for international collaborations.",
+        "Chaque nouvelle fiche est privée et soumise à validation avant toute apparition dans l’annuaire public.": "Every new listing remains private and is reviewed before it appears in the public directory.",
+    },
+    "Español": {
+        "Le marché mondial qui travaille pendant la nuit": "El mercado mundial que trabaja durante la noche",
+        "Inscrivez votre application, indiquez vos besoins et préparez des collaborations internationales.": "Registra tu aplicación, indica tus necesidades y prepárate para colaborar a nivel internacional.",
+        "Chaque nouvelle fiche est privée et soumise à validation avant toute apparition dans l’annuaire public.": "Cada nueva ficha es privada y se revisa antes de aparecer en el directorio público.",
+    },
+    "中文": {
+        "Le marché mondial qui travaille pendant la nuit": "夜间运作的全球市场",
+        "Inscrivez votre application, indiquez vos besoins et préparez des collaborations internationales.": "登记您的应用，说明您的需求，并为国际合作做好准备。",
+        "Chaque nouvelle fiche est privée et soumise à validation avant toute apparition dans l’annuaire public.": "每条新资料都会保持私密，并经过审核后才会显示在公共目录中。",
+    },
+    "Deutsch": {
+        "Le marché mondial qui travaille pendant la nuit": "Der globale Marktplatz, der über Nacht aktiv ist",
+        "Inscrivez votre application, indiquez vos besoins et préparez des collaborations internationales.": "Registrieren Sie Ihre Anwendung, beschreiben Sie Ihren Bedarf und bereiten Sie internationale Kooperationen vor.",
+        "Chaque nouvelle fiche est privée et soumise à validation avant toute apparition dans l’annuaire public.": "Jeder neue Eintrag bleibt privat und wird geprüft, bevor er im öffentlichen Verzeichnis erscheint.",
+    },
+    "العربية": {
+        "Le marché mondial qui travaille pendant la nuit": "السوق العالمي الذي يعمل طوال الليل",
+        "Inscrivez votre application, indiquez vos besoins et préparez des collaborations internationales.": "سجّل تطبيقك، وحدد احتياجاتك، واستعد للتعاون على المستوى الدولي.",
+        "Chaque nouvelle fiche est privée et soumise à validation avant toute apparition dans l’annuaire public.": "يظل كل إدراج جديد خاصًا ويخضع للمراجعة قبل ظهوره في الدليل العام.",
+    },
+}
+for _language, _entries in _NIGHT_EXCHANGE_COPY_TRANSLATIONS.items():
+    _POST_LOGIN_TRANSLATIONS.setdefault(_language, {}).update(_entries)
