@@ -132,11 +132,12 @@ def build_project_memory_context(project, max_chars=4000):
     if not title:
         return ""
     status = str(project.get("status") or "En cours").strip() or "En cours"
-    description = str(project.get("description") or "").strip()
-    parts = [f"Projet actif : {title}.", f"Statut : {status}."]
+    description = str(project.get("description") or "").strip()[:2400]
+    parts = [f"Projet actif : {title[:160]}.", f"Statut : {status[:80]}."]
     if description:
         parts.append(f"Description et point de reprise : {description}.")
     deliverables = []
+    deliverable_chars = 0
     for item in project.get("deliverables") or []:
         if isinstance(item, dict):
             label = str(item.get("title") or "").strip()
@@ -144,9 +145,11 @@ def build_project_memory_context(project, max_chars=4000):
             label = item.strip()
         else:
             label = ""
-        if label and label not in deliverables:
-            deliverables.append(label[:160])
-        if len(deliverables) >= 12:
+        label = label[:160]
+        if label and label not in deliverables and deliverable_chars + len(label) <= 1200:
+            deliverables.append(label)
+            deliverable_chars += len(label)
+        if len(deliverables) >= 12 or deliverable_chars >= 1200:
             break
     if deliverables:
         parts.append("Livrables associés : " + "; ".join(deliverables) + ".")
