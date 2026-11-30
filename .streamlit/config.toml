@@ -1,2 +1,6 @@
 [client]
 toolbarMode = "viewer"
+
+[server]
+# Keep a temporarily disconnected browser tab's Streamlit session alive for one hour.
+disconnectedSessionTTL = 3600
