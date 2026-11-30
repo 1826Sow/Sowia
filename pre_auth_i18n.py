@@ -376,6 +376,84 @@ _CURRENT = {
 }
 
 
+_PASSWORD_RECOVERY_TRANSLATIONS = {
+    "English": {
+        "Mot de passe oublié ?": "Forgot your password?",
+        "Réinitialiser mon mot de passe": "Reset my password",
+        "Choisissez un nouveau mot de passe pour votre compte SOW IA.": "Choose a new password for your SOW IA account.",
+        "Nouveau mot de passe": "New password",
+        "Confirmer le nouveau mot de passe": "Confirm new password",
+        "Enregistrer le nouveau mot de passe": "Save new password",
+        "Le mot de passe doit contenir au moins 8 caractères.": "The password must contain at least 8 characters.",
+        "Les deux mots de passe ne correspondent pas.": "The passwords do not match.",
+        "Votre mot de passe a été modifié. Vous pouvez maintenant vous connecter.": "Your password has been changed. You can now sign in.",
+        "La session de récupération est invalide ou expirée. Demandez un nouveau lien.": "The recovery session is invalid or has expired. Request a new link.",
+        "Le changement de mot de passe a échoué. Le lien peut être expiré ; demandez-en un nouveau.": "The password could not be changed. The link may have expired; request a new one.",
+        "Si cette adresse correspond à un compte SOW IA autorisé, un e-mail de réinitialisation a été envoyé. Vérifiez aussi les courriers indésirables.": "If this address matches an authorized SOW IA account, a password reset email has been sent. Also check your spam folder.",
+        "La demande n'a pas pu être traitée. Vérifiez l'adresse et réessayez plus tard.": "The request could not be processed. Check the address and try again later."
+    },
+    "Español": {
+        "Mot de passe oublié ?": "¿Olvidaste tu contraseña?",
+        "Réinitialiser mon mot de passe": "Restablecer mi contraseña",
+        "Choisissez un nouveau mot de passe pour votre compte SOW IA.": "Elige una nueva contraseña para tu cuenta de SOW IA.",
+        "Nouveau mot de passe": "Nueva contraseña",
+        "Confirmer le nouveau mot de passe": "Confirmar la nueva contraseña",
+        "Enregistrer le nouveau mot de passe": "Guardar la nueva contraseña",
+        "Le mot de passe doit contenir au moins 8 caractères.": "La contraseña debe tener al menos 8 caracteres.",
+        "Les deux mots de passe ne correspondent pas.": "Las contraseñas no coinciden.",
+        "Votre mot de passe a été modifié. Vous pouvez maintenant vous connecter.": "Tu contraseña se ha cambiado. Ahora puedes iniciar sesión.",
+        "La session de récupération est invalide ou expirée. Demandez un nouveau lien.": "La sesión de recuperación no es válida o ha caducado. Solicita un nuevo enlace.",
+        "Le changement de mot de passe a échoué. Le lien peut être expiré ; demandez-en un nouveau.": "No se pudo cambiar la contraseña. Es posible que el enlace haya caducado; solicita uno nuevo.",
+        "Si cette adresse correspond à un compte SOW IA autorisé, un e-mail de réinitialisation a été envoyé. Vérifiez aussi les courriers indésirables.": "Si esta dirección corresponde a una cuenta autorizada de SOW IA, se ha enviado un correo para restablecer la contraseña. Revisa también el correo no deseado.",
+        "La demande n'a pas pu être traitée. Vérifiez l'adresse et réessayez plus tard.": "No se pudo procesar la solicitud. Comprueba la dirección e inténtalo más tarde."
+    },
+    "中文": {
+        "Mot de passe oublié ?": "忘记密码？",
+        "Réinitialiser mon mot de passe": "重置我的密码",
+        "Choisissez un nouveau mot de passe pour votre compte SOW IA.": "请为您的 SOW IA 账户设置新密码。",
+        "Nouveau mot de passe": "新密码",
+        "Confirmer le nouveau mot de passe": "确认新密码",
+        "Enregistrer le nouveau mot de passe": "保存新密码",
+        "Le mot de passe doit contenir au moins 8 caractères.": "密码至少需要 8 个字符。",
+        "Les deux mots de passe ne correspondent pas.": "两次输入的密码不一致。",
+        "Votre mot de passe a été modifié. Vous pouvez maintenant vous connecter.": "密码已修改。现在可以登录。",
+        "La session de récupération est invalide ou expirée. Demandez un nouveau lien.": "密码恢复会话无效或已过期。请重新申请链接。",
+        "Le changement de mot de passe a échoué. Le lien peut être expiré ; demandez-en un nouveau.": "密码修改失败。链接可能已过期，请重新申请。",
+        "Si cette adresse correspond à un compte SOW IA autorisé, un e-mail de réinitialisation a été envoyé. Vérifiez aussi les courriers indésirables.": "如果此邮箱对应获准使用的 SOW IA 账户，密码重置邮件已发送。请同时检查垃圾邮件。",
+        "La demande n'a pas pu être traitée. Vérifiez l'adresse et réessayez plus tard.": "无法处理该请求。请检查邮箱地址并稍后重试。"
+    },
+    "Deutsch": {
+        "Mot de passe oublié ?": "Passwort vergessen?",
+        "Réinitialiser mon mot de passe": "Mein Passwort zurücksetzen",
+        "Choisissez un nouveau mot de passe pour votre compte SOW IA.": "Wählen Sie ein neues Passwort für Ihr SOW-IA-Konto.",
+        "Nouveau mot de passe": "Neues Passwort",
+        "Confirmer le nouveau mot de passe": "Neues Passwort bestätigen",
+        "Enregistrer le nouveau mot de passe": "Neues Passwort speichern",
+        "Le mot de passe doit contenir au moins 8 caractères.": "Das Passwort muss mindestens 8 Zeichen lang sein.",
+        "Les deux mots de passe ne correspondent pas.": "Die Passwörter stimmen nicht überein.",
+        "Votre mot de passe a été modifié. Vous pouvez maintenant vous connecter.": "Ihr Passwort wurde geändert. Sie können sich jetzt anmelden.",
+        "La session de récupération est invalide ou expirée. Demandez un nouveau lien.": "Die Wiederherstellungssitzung ist ungültig oder abgelaufen. Fordern Sie einen neuen Link an.",
+        "Le changement de mot de passe a échoué. Le lien peut être expiré ; demandez-en un nouveau.": "Das Passwort konnte nicht geändert werden. Der Link ist möglicherweise abgelaufen; fordern Sie einen neuen an.",
+        "Si cette adresse correspond à un compte SOW IA autorisé, un e-mail de réinitialisation a été envoyé. Vérifiez aussi les courriers indésirables.": "Wenn diese Adresse zu einem autorisierten SOW-IA-Konto gehört, wurde eine E-Mail zum Zurücksetzen des Passworts gesendet. Prüfen Sie auch den Spam-Ordner.",
+        "La demande n'a pas pu être traitée. Vérifiez l'adresse et réessayez plus tard.": "Die Anfrage konnte nicht verarbeitet werden. Prüfen Sie die Adresse und versuchen Sie es später erneut."
+    },
+    "العربية": {
+        "Mot de passe oublié ?": "هل نسيت كلمة المرور؟",
+        "Réinitialiser mon mot de passe": "إعادة تعيين كلمة المرور",
+        "Choisissez un nouveau mot de passe pour votre compte SOW IA.": "اختر كلمة مرور جديدة لحساب SOW IA.",
+        "Nouveau mot de passe": "كلمة المرور الجديدة",
+        "Confirmer le nouveau mot de passe": "تأكيد كلمة المرور الجديدة",
+        "Enregistrer le nouveau mot de passe": "حفظ كلمة المرور الجديدة",
+        "Le mot de passe doit contenir au moins 8 caractères.": "يجب ألا تقل كلمة المرور عن 8 أحرف.",
+        "Les deux mots de passe ne correspondent pas.": "كلمتا المرور غير متطابقتين.",
+        "Votre mot de passe a été modifié. Vous pouvez maintenant vous connecter.": "تم تغيير كلمة المرور. يمكنك تسجيل الدخول الآن.",
+        "La session de récupération est invalide ou expirée. Demandez un nouveau lien.": "جلسة استعادة كلمة المرور غير صالحة أو انتهت صلاحيتها. اطلب رابطًا جديدًا.",
+        "Le changement de mot de passe a échoué. Le lien peut être expiré ; demandez-en un nouveau.": "تعذر تغيير كلمة المرور. ربما انتهت صلاحية الرابط؛ اطلب رابطًا جديدًا.",
+        "Si cette adresse correspond à un compte SOW IA autorisé, un e-mail de réinitialisation a été envoyé. Vérifiez aussi les courriers indésirables.": "إذا كان هذا العنوان مرتبطًا بحساب SOW IA مصرح به، فقد تم إرسال رسالة لإعادة تعيين كلمة المرور. تحقق أيضًا من البريد غير المرغوب فيه.",
+        "La demande n'a pas pu être traitée. Vérifiez l'adresse et réessayez plus tard.": "تعذرت معالجة الطلب. تحقق من العنوان وحاول مرة أخرى لاحقًا."
+    }
+}
+
 def translate_pre_auth(text: str, language: str = "Français") -> str:
     """Translate a pre-auth UI string locally, consistently, in all six languages."""
     source = str(text).replace("SOWIA", "SOW IA").replace("Sowia", "SOW IA")
@@ -383,6 +461,9 @@ def translate_pre_auth(text: str, language: str = "Français") -> str:
         language = "Français"
     if language == "Français":
         return source
+    recovery_translation = _PASSWORD_RECOVERY_TRANSLATIONS.get(language, {}).get(source)
+    if recovery_translation is not None:
+        return recovery_translation
     # Reviewed local translations only; no machine translation on the login page.
     current = _CURRENT.get(language, {}).get(source)
     if current is not None:
