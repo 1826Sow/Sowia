@@ -110,3 +110,23 @@ def test_memory_search_matches_cjk_phrases_without_spaces(memory, query):
 def test_cjk_tokenization_keeps_existing_latin_technical_search():
     memory = "SOW IA stores API and PDF project notes."
     assert select_relevant_memories([memory], "API PDF") == [memory]
+
+
+def test_french_query_finds_english_memory_and_reverse():
+    english_note = {"content": "The account email and login details are configured."}
+    french_note = {"content": "Le projet conserve les préférences et la mémoire."}
+    assert select_relevant_memories([english_note], "courriel connexion") == [english_note["content"]]
+    assert select_relevant_memories([french_note], "project memory preference") == [french_note["content"]]
+
+
+def test_cross_language_retrieval_keeps_unrelated_notes_out():
+    memories = [
+        {"content": "The account email is configured."},
+        {"content": "La recette de cuisine est enregistrée."},
+    ]
+    assert select_relevant_memories(memories, "courriel") == [memories[0]["content"]]
+
+
+def test_cross_language_retrieval_does_not_inject_search_metadata():
+    note = {"content": "La procédure explique les étapes de sécurité.", "title": "Account login"}
+    assert select_relevant_memories([note], "connexion") == [note["content"]]
