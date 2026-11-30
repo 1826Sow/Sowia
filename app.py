@@ -611,6 +611,11 @@ if cloud_mode:
             key="sowia_pre_auth_language",
             help=translate_pre_auth("Choisissez votre langue avant de vous inscrire ou de vous connecter", pre_auth_language),
         )
+        # Use the session-state value as the single source of truth for both
+        # direct translate_ui() calls below and the Streamlit localization wrapper.
+        # This prevents HTML landing copy from falling back to French while
+        # ordinary Streamlit widgets already follow the selected language.
+        language = get_streamlit_language(st.session_state)
         st.markdown(
             '<div class="hero"><h1>SOW IA</h1><p>' + html.escape(translate_pre_auth("Votre espace personnel sécurisé.", language)) + '</p></div>',
             unsafe_allow_html=True,
