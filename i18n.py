@@ -2293,3 +2293,80 @@ _APP_MARKETPLACE_TRANSLATIONS = {
 }
 for _language, _entries in _APP_MARKETPLACE_TRANSLATIONS.items():
     _POST_LOGIN_TRANSLATIONS.setdefault(_language, {}).update(_entries)
+
+
+# NIGHT EXCHANGE / APP MARKETPLACE category labels.
+_NIGHT_EXCHANGE_CATEGORY_TRANSLATIONS = {
+    "English": {
+        "Productivité": "Productivity",
+        "Commerce": "Commerce",
+        "Finance": "Finance",
+        "Éducation": "Education",
+        "Santé et bien-être": "Health and wellness",
+        "Voyage": "Travel",
+        "Communication": "Communication",
+        "Création": "Creation",
+        "Services professionnels": "Professional services",
+        "Logistique": "Logistics",
+        "Culture et loisirs": "Culture and leisure",
+        "Autre": "Other"
+    },
+    "Español": {
+        "Productivité": "Productividad",
+        "Commerce": "Comercio",
+        "Finance": "Finanzas",
+        "Éducation": "Educación",
+        "Santé et bien-être": "Salud y bienestar",
+        "Voyage": "Viajes",
+        "Communication": "Comunicación",
+        "Création": "Creación",
+        "Services professionnels": "Servicios profesionales",
+        "Logistique": "Logística",
+        "Culture et loisirs": "Cultura y ocio",
+        "Autre": "Otro"
+    },
+    "中文": {
+        "Productivité": "生产力",
+        "Commerce": "商业",
+        "Finance": "金融",
+        "Éducation": "教育",
+        "Santé et bien-être": "健康与福祉",
+        "Voyage": "旅行",
+        "Communication": "沟通",
+        "Création": "创作",
+        "Services professionnels": "专业服务",
+        "Logistique": "物流",
+        "Culture et loisirs": "文化与休闲",
+        "Autre": "其他"
+    },
+    "Deutsch": {
+        "Productivité": "Produktivität",
+        "Commerce": "Handel",
+        "Finance": "Finanzen",
+        "Éducation": "Bildung",
+        "Santé et bien-être": "Gesundheit und Wohlbefinden",
+        "Voyage": "Reisen",
+        "Communication": "Kommunikation",
+        "Création": "Kreation",
+        "Services professionnels": "Professionelle Dienstleistungen",
+        "Logistique": "Logistik",
+        "Culture et loisirs": "Kultur und Freizeit",
+        "Autre": "Sonstiges"
+    },
+    "العربية": {
+        "Productivité": "الإنتاجية",
+        "Commerce": "التجارة",
+        "Finance": "التمويل",
+        "Éducation": "التعليم",
+        "Santé et bien-être": "الصحة والرفاه",
+        "Voyage": "السفر",
+        "Communication": "التواصل",
+        "Création": "الإبداع",
+        "Services professionnels": "الخدمات المهنية",
+        "Logistique": "الخدمات اللوجستية",
+        "Culture et loisirs": "الثقافة والترفيه",
+        "Autre": "أخرى"
+    }
+}
+for _language, _entries in _NIGHT_EXCHANGE_CATEGORY_TRANSLATIONS.items():
+    _POST_LOGIN_TRANSLATIONS.setdefault(_language, {}).update(_entries)
