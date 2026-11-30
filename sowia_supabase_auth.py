@@ -9,6 +9,7 @@ from settings import get_setting
 import base64
 import hashlib
 import json
+import os
 import re
 import secrets
 import sqlite3
@@ -49,6 +50,64 @@ class _StreamlitSessionAuthStorage(SyncSupportedStorage):
         if isinstance(values, dict):
             values.pop(str(key), None)
             self._state[self._STATE_KEY] = values
+
+
+class _BrowserScopedEmailAuthStorage(SyncSupportedStorage):
+    """Persist Supabase email sessions server-side for every tab in one browser."""
+
+    def __init__(self, browser_id):
+        if not browser_id:
+            raise RuntimeError("Identifiant de navigateur invalide pour la session SOW IA.")
+        self.browser_id = browser_id
+
+    def _connect(self):
+        _OAUTH_DB.parent.mkdir(parents=True, exist_ok=True)
+        conn = sqlite3.connect(_OAUTH_DB, timeout=10)
+        conn.execute("PRAGMA busy_timeout = 10000")
+        conn.execute(
+            """CREATE TABLE IF NOT EXISTS browser_email_auth_storage (
+                browser_id TEXT NOT NULL,
+                storage_key TEXT NOT NULL,
+                storage_value TEXT NOT NULL,
+                updated_at INTEGER NOT NULL,
+                PRIMARY KEY (browser_id, storage_key)
+            )"""
+        )
+        try:
+            os.chmod(_OAUTH_DB, 0o600)
+        except OSError:
+            pass
+        return conn
+
+    def get_item(self, key):
+        with self._connect() as conn:
+            row = conn.execute(
+                """SELECT storage_value FROM browser_email_auth_storage
+                   WHERE browser_id=? AND storage_key=?""",
+                (self.browser_id, str(key)),
+            ).fetchone()
+        return row[0] if row else None
+
+    def set_item(self, key, value):
+        if not isinstance(value, str):
+            value = json.dumps(value, separators=(",", ":"))
+        with self._connect() as conn:
+            conn.execute(
+                """INSERT INTO browser_email_auth_storage
+                   (browser_id, storage_key, storage_value, updated_at)
+                   VALUES (?, ?, ?, ?)
+                   ON CONFLICT(browser_id, storage_key) DO UPDATE SET
+                   storage_value=excluded.storage_value,
+                   updated_at=excluded.updated_at""",
+                (self.browser_id, str(key), value, int(time.time())),
+            )
+
+    def remove_item(self, key):
+        with self._connect() as conn:
+            conn.execute(
+                "DELETE FROM browser_email_auth_storage WHERE browser_id=? AND storage_key=?",
+                (self.browser_id, str(key)),
+            )
 
 
 class _BrowserScopedOAuthStorage(SyncSupportedStorage):
@@ -323,24 +382,26 @@ def create_user_client(browser_id):
     return create_client(url, key, options=options)
 
 
-def create_email_user_client():
-    """Create a separate implicit-flow client for standard Supabase email links.
+def create_email_user_client(browser_id=None):
+    """Create an email-auth client with browser-scoped server-side session storage.
 
-    Supabase's default ConfirmationURL template returns access/refresh tokens
-    in the browser URL fragment. The Streamlit component below transfers them
-    over the authenticated HTTPS app connection; the main GitHub client keeps
-    its PKCE flow unchanged.
+    Tabs in the same browser profile share the random browser scope from
+    localStorage. Supabase access/refresh tokens remain on the application
+    server in a browser-scoped SQLite row, never in browser localStorage.
     """
     url = _supabase_project_url()
     key = _supabase_public_key()
 
     from supabase import ClientOptions, create_client
 
-    # Unlike a transient in-memory client, this adapter survives Streamlit
-    # reruns within the same authenticated browser session. Tokens stay server-side
-    # in that user's session state and are removed on logout.
+    storage_scope = _browser_storage_id(browser_id)
+    storage = (
+        _BrowserScopedEmailAuthStorage(storage_scope)
+        if storage_scope
+        else _StreamlitSessionAuthStorage()
+    )
     options = ClientOptions(
-        storage=_StreamlitSessionAuthStorage(),
+        storage=storage,
         flow_type="implicit",
         persist_session=True,
         auto_refresh_token=True,
