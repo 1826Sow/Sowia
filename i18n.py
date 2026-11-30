@@ -56,7 +56,6 @@ _BASE_TRANSLATIONS = {
         "🧭 Navigation SOW IA": "🧭 SOW IA Navigation",
         "💳 Abonnements & compte": "💳 Subscriptions & Account",
         "🛡️ Administration & assistance": "🛡️ Administration & Support",
-        "Hub SOWIA": "SOW IA Hub",
         "Mes échanges & projets": "Conversations & Projects",
         "Opportunités et revenus": "Opportunities & Revenue",
         "Technologies & fournisseurs": "Technology & Vendors",
@@ -1967,7 +1966,7 @@ _HUB_SIX_LANGUAGE_TRANSLATIONS = {
         "Construisons des partenariats utiles et durables": "Let's build useful and lasting partnerships",
         "Une approche transparente": "A transparent approach",
         "Les informations, sources, limites et validations humaines doivent rester visibles.": "Information, sources, limitations and human approvals must remain visible.",
-        "Vos espaces SOW IA": "Your SOW IA workspaces",
+        "Vos espaces SOW IA": "Your SOW IA spaces",
         "Écosystème & développement": "Ecosystem & development",
         "Stratégie & intelligence": "Strategy & intelligence",
         "Finances & investissements": "Finance & investments",
@@ -1976,7 +1975,6 @@ _HUB_SIX_LANGUAGE_TRANSLATIONS = {
     "Español": {
         "Vous pouvez accéder ici à toutes les catégories et rubriques.": "Aquí puedes acceder a todas las categorías y secciones.",
         "Section actuelle": "Sección actual",
-        "Hub SOWIA": "Centro SOW IA",
         "Bienvenue dans SOW IA Hub": "Te damos la bienvenida al centro SOW IA",
         "Centre exécutif SOW IA": "Centro ejecutivo de SOW IA",
         "Accès rapide": "Acceso rápido",
@@ -2013,7 +2011,6 @@ _HUB_SIX_LANGUAGE_TRANSLATIONS = {
     "中文": {
         "Vous pouvez accéder ici à toutes les catégories et rubriques.": "您可以在此访问所有类别和栏目。",
         "Section actuelle": "当前栏目",
-        "Hub SOWIA": "SOW IA 中心",
         "Bienvenue dans SOW IA Hub": "欢迎来到 SOW IA 中心",
         "Centre exécutif SOW IA": "SOW IA 执行中心",
         "Accès rapide": "快速访问",
@@ -2050,7 +2047,6 @@ _HUB_SIX_LANGUAGE_TRANSLATIONS = {
     "Deutsch": {
         "Vous pouvez accéder ici à toutes les catégories et rubriques.": "Hier finden Sie alle Kategorien und Bereiche.",
         "Section actuelle": "Aktueller Bereich",
-        "Hub SOWIA": "SOW-IA-Zentrale",
         "Bienvenue dans SOW IA Hub": "Willkommen im SOW-IA-Hub",
         "Centre exécutif SOW IA": "SOW-IA-Leitstelle",
         "Accès rapide": "Schnellzugriff",
@@ -2087,7 +2083,6 @@ _HUB_SIX_LANGUAGE_TRANSLATIONS = {
     "العربية": {
         "Vous pouvez accéder ici à toutes les catégories et rubriques.": "يمكنك الوصول هنا إلى جميع الفئات والأقسام.",
         "Section actuelle": "القسم الحالي",
-        "Hub SOWIA": "مركز SOW IA",
         "Bienvenue dans SOW IA Hub": "مرحبًا بك في مركز SOW IA",
         "Centre exécutif SOW IA": "مركز SOW IA التنفيذي",
         "Accès rapide": "الوصول السريع",
