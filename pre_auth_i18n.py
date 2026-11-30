@@ -40,7 +40,7 @@ _LEGACY = {
         "Créez votre compte avec votre adresse e-mail. Vous recevez un message pour confirmer cette adresse avant de vous connecter.": "Crea tu cuenta con tu dirección de correo electrónico. Recibirás un mensaje para confirmar la dirección antes de iniciar sesión.",
     },
     "中文": {
-        "Votre espace de travail personnel sécurisé.": "您的安全个人工作空间。",
+        "Votre espace personnel sécurisé.": "您的安全个人工作空间。",
         "PLATEFORME INTELLIGENTE · VISION INTERNATIONALE": "智能平台 · 国际视野",
         "Explorez SOW IA : un espace numérique réunissant l’assistance par IA, l’aide à la décision, les outils documentaires et des espaces dédiés aux projets et à la collaboration.": "探索 SOW IA：集人工智能辅助、决策支持、文档工具以及项目与协作专属空间于一体的数字平台。",
         "Découvrez l'Assistant IA, les outils PDF et le laboratoire PDF, SOW IA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange et Final Tech.": "了解人工智能助手、PDF 工具和 PDF 实验室，以及 SOW IA GLOBAL INTELLIGENCE、GLOBAL PORTFOLIO CONTROL、Night Exchange 和 Final Tech。",
@@ -55,7 +55,7 @@ _LEGACY = {
         "Créez votre compte avec votre adresse e-mail. Vous recevez un message pour confirmer cette adresse avant de vous connecter.": "使用您的电子邮箱创建账户。您将收到一封确认邮件，确认后即可登录。",
     },
     "Deutsch": {
-        "Votre espace de travail personnel sécurisé.": "Ihr sicherer persönlicher Arbeitsbereich.",
+        "Votre espace personnel sécurisé.": "Ihr sicherer persönlicher Arbeitsbereich.",
         "PLATEFORME INTELLIGENTE · VISION INTERNATIONALE": "INTELLIGENTE PLATTFORM · INTERNATIONALE PERSPEKTIVE",
         "Explorez SOW IA : un espace numérique réunissant l’assistance par IA, l’aide à la décision, les outils documentaires et des espaces dédiés aux projets et à la collaboration.": "Entdecken Sie SOW IA: einen digitalen Raum mit KI-Unterstützung, Entscheidungshilfen, Dokumentenwerkzeugen und Bereichen für Projekte und Zusammenarbeit.",
         "Découvrez l'Assistant IA, les outils PDF et le laboratoire PDF, SOW IA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange et Final Tech.": "Entdecken Sie den KI-Assistenten, PDF-Werkzeuge und das PDF-Labor sowie SOW IA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange und Final Tech.",
@@ -70,7 +70,7 @@ _LEGACY = {
         "Créez votre compte avec votre adresse e-mail. Vous recevez un message pour confirmer cette adresse avant de vous connecter.": "Erstellen Sie Ihr Konto mit Ihrer E-Mail-Adresse. Sie erhalten eine Nachricht zur Bestätigung, bevor Sie sich anmelden.",
     },
     "العربية": {
-        "Votre espace de travail personnel sécurisé.": "مساحة عملك الشخصية الآمنة.",
+        "Votre espace personnel sécurisé.": "مساحة عملك الشخصية الآمنة.",
         "PLATEFORME INTELLIGENTE · VISION INTERNATIONALE": "منصة ذكية · رؤية دولية",
         "Explorez SOW IA : un espace numérique réunissant l’assistance par IA, l’aide à la décision, les outils documentaires et des espaces dédiés aux projets et à la collaboration.": "استكشف SOW IA: مساحة رقمية تجمع بين المساعدة بالذكاء الاصطناعي ودعم اتخاذ القرار وأدوات المستندات ومساحات مخصصة للمشاريع والتعاون.",
         "Découvrez l'Assistant IA, les outils PDF et le laboratoire PDF, SOW IA GLOBAL INTELLIGENCE, GLOBAL PORTFOLIO CONTROL, Night Exchange et Final Tech.": "اكتشف المساعد الذكي وأدوات PDF ومختبر PDF، بالإضافة إلى SOW IA GLOBAL INTELLIGENCE وGLOBAL PORTFOLIO CONTROL وNight Exchange وFinal Tech.",
