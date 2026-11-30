@@ -158,3 +158,16 @@ def test_normalize_results_bounds_untrusted_result_fields():
     assert len(result["title"]) == 240
     assert len(result["url"]) == 2000
     assert len(result["content"]) == 1600
+
+
+@pytest.mark.parametrize("query", [
+    "Busca en internet las últimas noticias sobre inteligencia artificial",
+    "Qual é a cotação atual da moeda hoje?",
+    "Cerca sul web le ultime notizie",
+    "Suche im Internet nach den neuesten Nachrichten",
+    "最新のニュースをインターネットで検索して",
+    "今天的最新消息是什么？",
+    "ابحث عن آخر الأخبار على الإنترنت",
+])
+def test_should_search_web_for_multilingual_browsing_requests(query):
+    assert websearch.should_search_web(query) is True

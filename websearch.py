@@ -74,6 +74,16 @@ def should_search_web(query):
         r"\b(?:source(?:s)? fiable(?:s)?|liens? officiels?|site officiel|page officielle)\b",
         r"\b(?:president|premier ministre|ministre|pdg|ceo|directeur general|maire)\b.{0,50}\b(?:actuel|actuelle|en poste|2026|2025)\b",
         r"\b(?:toujours disponible|encore disponible|est sorti|est sortie|a ete annonce|a ete lance)\b",
+        # Spanish, Portuguese, Italian and German freshness / browsing cues.
+        r"\b(?:hoy|actualmente|en directo|tiempo real|ultimas noticias|noticias recientes|busca en internet|buscar en la web|busca en la web)\b",
+        r"\b(?:hoje|atualmente|ao vivo|tempo real|ultimas noticias|noticias recentes|pesquise na internet|pesquisar na web)\b",
+        r"\b(?:oggi|attualmente|in diretta|tempo reale|ultime notizie|cerca su internet|cerca sul web)\b",
+        r"\b(?:heute|derzeit|aktuell|live|neueste nachrichten|suche im internet|suche im web|im internet suchen)\b",
+        # CJK scripts do not use whitespace-delimited word boundaries.
+        r"(?:今日|現在|最新|リアルタイム|インターネットで検索|ウェブで検索|ネットで調べて)",
+        r"(?:今天|目前|最新|实时|網上搜索|网上搜索|搜索互联网|搜索網頁)",
+        # Arabic explicit browsing and freshness cues.
+        r"(?:ابحث.{0,20}(?:الانترنت|الويب)|اخر الاخبار|اليوم|حاليا|مباشر|في الوقت الفعلي)",
     )
     return any(re.search(pattern, text) for pattern in patterns)
 
