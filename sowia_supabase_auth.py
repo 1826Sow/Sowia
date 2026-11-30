@@ -302,6 +302,14 @@ def request_password_recovery(client, email, redirect_to):
     )
 
 
+def complete_password_recovery(client, token_hash):
+    """Verify a Supabase recovery OTP when the email returns token_hash instead of PKCE code."""
+    token = str(token_hash or "").strip()
+    if not token:
+        raise ValueError("Jeton de réinitialisation manquant.")
+    return client.auth.verify_otp({"token_hash": token, "type": "recovery"})
+
+
 def update_recovered_password(client, password):
     """Change the password only with the Supabase session from the recovery link."""
     secret = str(password or "")
