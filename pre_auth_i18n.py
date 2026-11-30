@@ -86,6 +86,50 @@ _LEGACY = {
     },
 }
 
+# Reviewed translations for the pre-authentication interface.
+_CURRENT = {
+    "English": {
+        "Votre espace personnel sécurisé.": "Your secure personal space.",
+        "PLATEFORME INTELLIGENTE · VISION INTERNATIONALE": "SMART PLATFORM · INTERNATIONAL VISION",
+        "Connexion à SOW IA": "Sign in to SOW IA",
+        "Adresse e-mail": "Email address",
+        "Mot de passe": "Password",
+        "VALIDER": "SIGN IN"
+    },
+    "Español": {
+        "Votre espace personnel sécurisé.": "Tu espacio personal seguro.",
+        "PLATEFORME INTELLIGENTE · VISION INTERNATIONALE": "PLATAFORMA INTELIGENTE · VISIÓN INTERNACIONAL",
+        "Connexion à SOW IA": "Iniciar sesión en SOW IA",
+        "Adresse e-mail": "Correo electrónico",
+        "Mot de passe": "Contraseña",
+        "VALIDER": "INICIAR SESIÓN"
+    },
+    "中文": {
+        "Votre espace personnel sécurisé.": "您的安全个人空间。",
+        "PLATEFORME INTELLIGENTE · VISION INTERNATIONALE": "智能平台 · 国际视野",
+        "Connexion à SOW IA": "登录 SOW IA",
+        "Adresse e-mail": "电子邮箱",
+        "Mot de passe": "密码",
+        "VALIDER": "登录"
+    },
+    "Deutsch": {
+        "Votre espace personnel sécurisé.": "Ihr sicherer persönlicher Bereich.",
+        "PLATEFORME INTELLIGENTE · VISION INTERNATIONALE": "INTELLIGENTE PLATTFORM · INTERNATIONALE VISION",
+        "Connexion à SOW IA": "Bei SOW IA anmelden",
+        "Adresse e-mail": "E-Mail-Adresse",
+        "Mot de passe": "Passwort",
+        "VALIDER": "ANMELDEN"
+    },
+    "العربية": {
+        "Votre espace personnel sécurisé.": "مساحتك الشخصية الآمنة.",
+        "PLATEFORME INTELLIGENTE · VISION INTERNATIONALE": "منصة ذكية · رؤية دولية",
+        "Connexion à SOW IA": "تسجيل الدخول إلى SOW IA",
+        "Adresse e-mail": "البريد الإلكتروني",
+        "Mot de passe": "كلمة المرور",
+        "VALIDER": "تسجيل الدخول"
+    }
+}
+
 
 def translate_pre_auth(text: str, language: str = "Français") -> str:
     """Translate a pre-auth UI string locally, consistently, in all six languages."""
@@ -94,12 +138,14 @@ def translate_pre_auth(text: str, language: str = "Français") -> str:
         language = "Français"
     if language == "Français":
         return source
-    # Curated translations must win and remain available without network access.
+    # Reviewed local translations only; no machine translation on the login page.
+    current = _CURRENT.get(language, {}).get(source)
+    if current is not None:
+        return current
     translated = _translate(source, language, allow_fallback=False)
     if translated != source:
         return translated
     legacy = _LEGACY.get(language, {}).get(source)
     if legacy is not None:
         return legacy
-    # Only uncatalogued interface copy uses the existing bounded network fallback.
-    return _translate(source, language, allow_fallback=True)
+    return source
