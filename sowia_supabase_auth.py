@@ -308,3 +308,24 @@ def update_recovered_password(client, password):
     if len(secret) < 8:
         raise ValueError("Le mot de passe doit contenir au moins 8 caractères.")
     return client.auth.update_user({"password": secret})
+
+
+
+def sign_in_email_password(client, email, password):
+    """Authenticate an existing TEST account with its email and password."""
+    address = str(email or "").strip().lower()
+    secret = str(password or "")
+    if not address or len(address) > 254 or address.count("@") != 1:
+        raise ValueError("Adresse e-mail invalide.")
+    if not secret:
+        raise ValueError("Saisissez votre mot de passe.")
+    response = client.auth.sign_in_with_password({"email": address, "password": secret})
+    session = getattr(response, "session", None)
+    if session is None:
+        data = getattr(response, "data", None)
+        session = getattr(data, "session", None) if data is not None else None
+    access_token = getattr(session, "access_token", None) if session is not None else None
+    refresh_token = getattr(session, "refresh_token", None) if session is not None else None
+    if access_token and refresh_token:
+        client.auth.set_session(access_token, refresh_token)
+    return response
