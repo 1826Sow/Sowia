@@ -43,3 +43,42 @@ def test_unknown_language_uses_french_as_safe_default():
     reply = _offline_reply([], language="unsupported")
 
     assert reply.startswith("Le mode de secours de SOW IA")
+
+
+
+@pytest.mark.parametrize(
+    "message_language",
+    [
+        "日本語",
+        "Português",
+        "हिन्दी",
+        "Русский",
+        "Türkçe",
+        "Kiswahili",
+        "한국어",
+        "Italiano",
+        "فارسی",
+        "বাংলা",
+    ],
+)
+def test_system_prompt_supports_languages_beyond_interface_choices(message_language):
+    prompt = build_system_prompt(language="Français")
+
+    assert "reply in that same language" in prompt
+    assert "even when it is not one of the interface languages" in prompt
+    assert "do not limit responses to a fixed language list" in prompt
+    assert "INTERFACE LANGUAGE FALLBACK" in prompt
+
+
+def test_explicit_requested_output_language_overrides_message_language():
+    prompt = build_system_prompt(language="Deutsch")
+
+    assert "If the user explicitly requests an answer or translation in a different language" in prompt
+    assert "follow that request for the requested content" in prompt
+
+
+def test_interface_language_is_a_fallback_not_a_forced_reply_language():
+    prompt = build_system_prompt(language="English")
+
+    assert "The interface language is only a fallback" in prompt
+    assert "Determine the language of the user's latest" in prompt
