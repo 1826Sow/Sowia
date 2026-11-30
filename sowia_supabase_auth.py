@@ -13,6 +13,7 @@ import os
 import re
 import secrets
 import sqlite3
+import threading
 import time
 from pathlib import Path
 from supabase_auth import SyncSupportedStorage
@@ -21,6 +22,10 @@ from supabase_auth import SyncSupportedStorage
 _OAUTH_DB = Path("data/sowia_oauth.db")
 _VERIFIER_SUFFIX = "-code-verifier"
 _VERIFIER_TTL_SECONDS = 600
+
+
+_BROWSER_EMAIL_CLIENTS = {}
+_BROWSER_EMAIL_CLIENTS_LOCK = threading.RLock()
 
 
 class _StreamlitSessionAuthStorage(SyncSupportedStorage):
@@ -383,11 +388,12 @@ def create_user_client(browser_id):
 
 
 def create_email_user_client(browser_id=None):
-    """Create an email-auth client with browser-scoped server-side session storage.
+    """Create an email-auth client shared by tabs in the same browser profile.
 
-    Tabs in the same browser profile share the random browser scope from
-    localStorage. Supabase access/refresh tokens remain on the application
-    server in a browser-scoped SQLite row, never in browser localStorage.
+    The browser scope is a random identifier stored in localStorage. Supabase
+    access/refresh tokens remain server-side in SQLite. Reusing one client per
+    browser also prevents separate tabs from racing to rotate the same refresh
+    token independently.
     """
     url = _supabase_project_url()
     key = _supabase_public_key()
@@ -395,18 +401,28 @@ def create_email_user_client(browser_id=None):
     from supabase import ClientOptions, create_client
 
     storage_scope = _browser_storage_id(browser_id)
-    storage = (
-        _BrowserScopedEmailAuthStorage(storage_scope)
-        if storage_scope
-        else _StreamlitSessionAuthStorage()
-    )
-    options = ClientOptions(
-        storage=storage,
-        flow_type="implicit",
-        persist_session=True,
-        auto_refresh_token=True,
-    )
-    return create_client(url, key, options=options)
+    if not storage_scope:
+        options = ClientOptions(
+            storage=_StreamlitSessionAuthStorage(),
+            flow_type="implicit",
+            persist_session=True,
+            auto_refresh_token=True,
+        )
+        return create_client(url, key, options=options)
+
+    with _BROWSER_EMAIL_CLIENTS_LOCK:
+        existing_client = _BROWSER_EMAIL_CLIENTS.get(storage_scope)
+        if existing_client is not None:
+            return existing_client
+        options = ClientOptions(
+            storage=_BrowserScopedEmailAuthStorage(storage_scope),
+            flow_type="implicit",
+            persist_session=True,
+            auto_refresh_token=True,
+        )
+        client = create_client(url, key, options=options)
+        _BROWSER_EMAIL_CLIENTS[storage_scope] = client
+        return client
 
 
 def read_email_auth_fragment():
