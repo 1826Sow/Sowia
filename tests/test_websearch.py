@@ -44,7 +44,10 @@ def test_search_web_sends_trimmed_query_and_returns_results(monkeypatch):
             pass
 
         def json(self):
-            return {"results": [{"title": "Exemple"}]}
+            return {"results": [
+                {"title": "Exemple", "url": "https://example.test", "content": "Résumé", "score": 0.9},
+                {"title": "URL non sécurisée", "url": "javascript:alert(1)", "content": "Ignorer"},
+            ]}
 
     captured = {}
 
@@ -54,7 +57,9 @@ def test_search_web_sends_trimmed_query_and_returns_results(monkeypatch):
 
     monkeypatch.setattr(websearch.requests, "post", fake_post)
 
-    assert websearch.search_web("  actualité  ") == [{"title": "Exemple"}]
+    assert websearch.search_web("  actualité  ") == [
+        {"title": "Exemple", "url": "https://example.test", "content": "Résumé"}
+    ]
     assert captured["json"]["query"] == "actualité"
     assert captured["json"]["max_results"] == 5
     assert captured["timeout"] == 25
@@ -113,3 +118,43 @@ def test_should_search_web_for_explicit_browsing_and_current_facts(query):
 ])
 def test_should_keep_simple_requests_on_the_fast_ai_path(query):
     assert websearch.should_search_web(query) is False
+
+def test_free_search_uses_worldwide_region_without_forcing_french_results(monkeypatch):
+    captured = {}
+
+    class FakeDDGS:
+        def __init__(self, timeout):
+            captured["timeout"] = timeout
+
+        def text(self, query, **kwargs):
+            captured.update(query=query, **kwargs)
+            return [{"title": "Result", "href": "https://example.test", "body": "Summary"}]
+
+    monkeypatch.setitem(__import__("sys").modules, "ddgs", type("Module", (), {"DDGS": FakeDDGS}))
+    assert websearch._free_search("最新のニュース", 3)[0]["url"] == "https://example.test"
+    assert captured["region"] == "wt-wt"
+    assert captured["query"] == "最新のニュース"
+
+
+def test_normalize_results_rejects_non_http_urls_and_caps_result_count():
+    raw = [
+        {"title": "Valid 1", "url": "https://one.example", "content": "A"},
+        {"title": "Invalid", "url": "javascript:alert(1)", "content": "B"},
+        {"title": "Valid 2", "url": "http://two.example", "content": "C"},
+        {"title": "Valid 3", "url": "https://three.example", "content": "D"},
+    ]
+    assert websearch._normalize_results(raw, 2) == [
+        {"title": "Valid 1", "url": "https://one.example", "content": "A"},
+        {"title": "Valid 2", "url": "http://two.example", "content": "C"},
+    ]
+
+
+def test_normalize_results_bounds_untrusted_result_fields():
+    result = websearch._normalize_results([{
+        "title": "T" * 300,
+        "url": "https://" + "a" * 2100,
+        "content": "C" * 2000,
+    }], 1)[0]
+    assert len(result["title"]) == 240
+    assert len(result["url"]) == 2000
+    assert len(result["content"]) == 1600
