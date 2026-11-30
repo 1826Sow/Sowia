@@ -13,6 +13,21 @@ _METADATA_FIELDS = (
     "document_title", "file_name", "project_title", "agent", "agent_name",
     "source",
 )
+_SYNONYM_GROUPS = (
+    {"email", "courriel", "mail"},
+    {"login", "connexion", "authentification"},
+    {"project", "projet"},
+    {"memory", "memoire"},
+    {"preference", "preferences"},
+    {"setting", "settings", "parametre", "parametres"},
+    {"document", "fichier"},
+)
+_SYNONYM_LOOKUP = {
+    token: group
+    for group in _SYNONYM_GROUPS
+    for token in group
+}
+
 _STOP_WORDS = {
     "a", "à", "au", "aux", "avec", "ce", "ces", "dans", "de", "des", "du",
     "elle", "en", "et", "eux", "il", "je", "la", "le", "les", "leur", "lui",
@@ -39,6 +54,9 @@ def _tokens(value):
         if token in _STOP_WORDS or token.isdigit():
             continue
         tokens.add(token)
+        # Expand a small, deliberately conservative French/English vocabulary
+        # so a note saved in one language can be found from the other.
+        tokens.update(_SYNONYM_LOOKUP.get(token, ()))
         if any(
             "\u3400" <= char <= "\u4dbf"
             or "\u4e00" <= char <= "\u9fff"
