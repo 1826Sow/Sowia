@@ -23,6 +23,8 @@ from sowia_supabase_auth import (
     configuration_ready,
     create_user_client,
     email_magic_link,
+    request_password_recovery,
+    update_recovered_password,
     sign_out,
 )
 import cloud_storage
@@ -91,6 +93,8 @@ if cloud_mode:
             supabase_client = create_user_client(browser_id)
             st.session_state.sowia_supabase_client = supabase_client
             complete_email_login(supabase_client, authorization_code)
+            if str(st.query_params.get("sowia_recovery") or "") == "1":
+                st.session_state["sowia_password_recovery_pending"] = True
         else:
             if "sowia_supabase_client" not in st.session_state:
                 # Keep the client scoped to this Streamlit browser session.
@@ -146,12 +150,48 @@ if cloud_mode:
         current_user = None
         supabase_client = None
 
+    if st.session_state.get("sowia_password_recovery_pending"):
+        if current_user is None:
+            st.error("Le lien de réinitialisation est invalide ou expiré. Demandez un nouveau lien.")
+            st.stop()
+        st.markdown(
+            '<div class="hero"><h1>SOW IA</h1><p>Réinitialisation sécurisée du mot de passe.</p></div>',
+            unsafe_allow_html=True,
+        )
+        st.subheader("Choisir un nouveau mot de passe")
+        with st.form("sowia_test_password_recovery_form"):
+            new_password = st.text_input("Nouveau mot de passe", type="password", max_chars=256)
+            confirm_password = st.text_input("Confirmer le nouveau mot de passe", type="password", max_chars=256)
+            submitted = st.form_submit_button("Valider le nouveau mot de passe", type="primary", use_container_width=True)
+        if submitted:
+            if len(new_password) < 8:
+                st.error("Le mot de passe doit contenir au moins 8 caractères.")
+            elif new_password != confirm_password:
+                st.error("Les deux mots de passe ne correspondent pas.")
+            else:
+                try:
+                    update_recovered_password(supabase_client, new_password)
+                    try:
+                        sign_out(supabase_client)
+                    except Exception:
+                        pass
+                    st.session_state.pop("sowia_password_recovery_pending", None)
+                    clear_authenticated_session_state(st.session_state)
+                    st.session_state["sowia_password_reset_success"] = True
+                    st.rerun()
+                except Exception as recovery_exc:
+                    st.error("Le mot de passe n'a pas pu être modifié. Le lien peut avoir expiré.")
+                    st.caption("Diagnostic : " + type(recovery_exc).__name__)
+        st.stop()
+
     if current_user is None:
         st.markdown(
             '<div class="hero"><h1>SOW IA</h1><p>Votre espace personnel sécurisé.</p></div>',
             unsafe_allow_html=True,
         )
         st.subheader("Connexion à SOW IA")
+        if st.session_state.pop("sowia_password_reset_success", False):
+            st.success("Votre mot de passe a été modifié. Vous pouvez maintenant vous reconnecter.")
         st.write("Saisissez l’adresse e-mail de votre compte SOW IA. Un lien sécurisé à usage unique sera envoyé. Aucun compte GitHub n’est nécessaire.")
         redirect_to = "https://sowia-test-email.streamlit.app"
         email_address = st.text_input(
@@ -167,6 +207,14 @@ if cloud_mode:
                 st.error("Impossible d’envoyer le lien. Vérifiez l’adresse et la configuration e-mail de Supabase.")
                 safe_code = str(getattr(exc, "code", "") or type(exc).__name__)[:80]
                 st.caption("Diagnostic : " + safe_code)
+        recovery_redirect = "https://sowia-test.streamlit.app/?sowia_recovery=1"
+        if st.button("Mot de passe oublié ?", use_container_width=True):
+            try:
+                request_password_recovery(supabase_client, email_address, recovery_redirect)
+                st.success("Si cette adresse correspond à un compte existant, un e-mail de réinitialisation a été envoyé. Vérifiez votre boîte de réception et les courriers indésirables.")
+            except Exception as recovery_request_exc:
+                st.error("La demande de réinitialisation n'a pas pu être envoyée. Vérifiez l'adresse et réessayez.")
+                st.caption("Diagnostic : " + type(recovery_request_exc).__name__)
         st.stop()
 
 
