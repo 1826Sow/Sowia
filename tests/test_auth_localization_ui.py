@@ -60,3 +60,27 @@ def test_prelogin_static_auth_copy_uses_the_selected_language():
         assert position >= 0, phrase
         context = source[max(0, position - 300):position]
         assert ("translate_ui(" in context or "translate_pre_auth(" in context), phrase
+
+from pathlib import Path
+
+
+def test_password_recovery_ui_does_not_restore_public_email_magic_link_login():
+    source = Path("app.py").read_text(encoding="utf-8")
+    assert 'translate_pre_auth("Mot de passe oublié ?", language)' in source
+    assert "request_password_recovery(supabase_client" in source
+    assert "update_recovered_password(supabase_client" in source
+    assert 'st.session_state["sowia_password_recovery_pending"] = True' in source
+    assert re.search(r"(?<!complete_)email_magic_link\s*\(", source) is None
+
+
+def test_password_recovery_translations_exist_for_all_non_french_languages():
+    from i18n import LANGUAGES
+    from pre_auth_i18n import translate_pre_auth
+
+    phrase = "Mot de passe oublié ?"
+    for language in LANGUAGES:
+        translated = translate_pre_auth(phrase, language)
+        if language == "Français":
+            assert translated == phrase
+        else:
+            assert translated != phrase, language

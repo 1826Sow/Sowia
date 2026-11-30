@@ -16,6 +16,8 @@ from sowia_supabase_auth import (
     browser_storage_id,
     complete_github_login,
     complete_email_magic_link,
+    request_password_recovery,
+    update_recovered_password,
     signup_email_user,
     sign_in_email_password,
     email_is_allowed,
@@ -466,11 +468,14 @@ if cloud_mode:
         if email_tokens and email_tokens.get("token_hash"):
             # Handle Supabase ConfirmationURL callbacks that deliver token_hash
             # in either the query string or the URL fragment.
+            email_token_kind = str(email_tokens.get("type") or "").strip().lower()
             complete_email_magic_link(
                 supabase_client,
                 email_tokens["token_hash"],
-                email_tokens.get("type"),
+                email_token_kind,
             )
+            if email_token_kind == "recovery":
+                st.session_state["sowia_password_recovery_pending"] = True
             st.session_state.pop("sowia_email_auth_fragment", None)
             st.rerun()
 
@@ -479,6 +484,8 @@ if cloud_mode:
                 email_tokens["access_token"],
                 email_tokens["refresh_token"],
             )
+            if str(email_tokens.get("type") or "").strip().lower() == "recovery":
+                st.session_state["sowia_password_recovery_pending"] = True
             # Keep the requested address until the authenticated identity is
             # checked below. Never silently accept a previously active account.
             st.session_state.pop("sowia_email_auth_fragment", None)
@@ -488,7 +495,10 @@ if cloud_mode:
         email_token_hash = st.query_params.get("token_hash")
         email_token_type = st.query_params.get("type")
         if email_token_hash:
-            complete_email_magic_link(supabase_client, email_token_hash, email_token_type)
+            normalized_email_token_type = str(email_token_type or "").strip().lower()
+            complete_email_magic_link(supabase_client, email_token_hash, normalized_email_token_type)
+            if normalized_email_token_type == "recovery":
+                st.session_state["sowia_password_recovery_pending"] = True
             st.query_params.clear()
             st.rerun()
 
@@ -584,6 +594,56 @@ if cloud_mode:
         current_user = None
         supabase_client = None
 
+    if st.session_state.get("sowia_password_recovery_pending"):
+        recovery_language = st.session_state.get("sowia_pre_auth_language", "Français")
+        if recovery_language not in SOWIA_LANGUAGES:
+            recovery_language = "Français"
+        recovery_email = str(getattr(current_user, "email", "") or "").strip().lower() if current_user is not None else ""
+        if current_user is None or recovery_email not in SOWIA_ALLOWED_EMAILS or supabase_client is None:
+            st.session_state.pop("sowia_password_recovery_pending", None)
+            st.error(translate_pre_auth("La session de récupération est invalide ou expirée. Demandez un nouveau lien.", recovery_language))
+            st.stop()
+        st.markdown("### " + translate_pre_auth("Réinitialiser mon mot de passe", recovery_language))
+        st.caption(translate_pre_auth("Choisissez un nouveau mot de passe pour votre compte SOW IA.", recovery_language))
+        with st.form("sowia_password_recovery_form", clear_on_submit=True):
+            recovered_password = st.text_input(
+                translate_pre_auth("Nouveau mot de passe", recovery_language),
+                type="password",
+                key="sowia_recovered_password",
+            )
+            recovered_password_confirm = st.text_input(
+                translate_pre_auth("Confirmer le nouveau mot de passe", recovery_language),
+                type="password",
+                key="sowia_recovered_password_confirm",
+            )
+            recovery_submitted = st.form_submit_button(
+                translate_pre_auth("Enregistrer le nouveau mot de passe", recovery_language),
+                type="primary",
+                use_container_width=True,
+            )
+        if recovery_submitted:
+            if len(recovered_password or "") < 8:
+                st.error(translate_pre_auth("Le mot de passe doit contenir au moins 8 caractères.", recovery_language))
+            elif recovered_password != recovered_password_confirm:
+                st.error(translate_pre_auth("Les deux mots de passe ne correspondent pas.", recovery_language))
+            else:
+                try:
+                    update_recovered_password(supabase_client, recovered_password)
+                    try:
+                        sign_out(supabase_client)
+                    except Exception:
+                        # The password update is already confirmed; local session
+                        # credentials are cleared even if remote sign-out is unavailable.
+                        pass
+                    clear_authenticated_session_state(st.session_state)
+                    st.session_state.pop("sowia_password_recovery_pending", None)
+                    st.session_state["sowia_password_recovery_complete"] = True
+                    st.rerun()
+                except Exception as recovery_exc:
+                    st.error(translate_pre_auth("Le changement de mot de passe a échoué. Le lien peut être expiré ; demandez-en un nouveau.", recovery_language))
+                    st.caption(translate_pre_auth("Diagnostic : ", recovery_language) + type(recovery_exc).__name__)
+        st.stop()
+
     if current_user is not None:
         authenticated_email = str(getattr(current_user, "email", "") or "").strip().lower()
         if authenticated_email not in SOWIA_ALLOWED_EMAILS:
@@ -639,6 +699,8 @@ if cloud_mode:
             unsafe_allow_html=True,
         )
         st.subheader(translate_pre_auth("Connexion à SOW IA", language))
+        if st.session_state.pop("sowia_password_recovery_complete", False):
+            st.success(translate_pre_auth("Votre mot de passe a été modifié. Vous pouvez maintenant vous connecter.", language))
         callback_code_present = bool(st.query_params.get("code") or st.query_params.get("token_hash"))
         callback_error = str(st.query_params.get("error", "")).strip()
         callback_error_description = str(st.query_params.get("error_description", "")).strip()
@@ -788,6 +850,31 @@ if cloud_mode:
                         )
                         if safe_code:
                             st.caption(translate_pre_auth("Diagnostic : ", language) + type(password_exc).__name__ + " · " + safe_code)
+
+            if st.button(
+                translate_pre_auth("Mot de passe oublié ?", language),
+                key="sowia_password_recovery_request",
+                use_container_width=True,
+            ):
+                recovery_request_email = str(password_login_email or "").strip().lower()
+                if (
+                    len(recovery_request_email) > 254
+                    or recovery_request_email.count("@") != 1
+                    or recovery_request_email.startswith("@")
+                    or recovery_request_email.endswith("@")
+                    or "." not in recovery_request_email.rsplit("@", 1)[-1]
+                ):
+                    st.error(translate_pre_auth("Saisissez une adresse e-mail valide.", language))
+                elif not redirect_to:
+                    st.error(translate_pre_auth("L'adresse de retour sécurisée de SOW IA n'est pas valide.", language))
+                else:
+                    try:
+                        if recovery_request_email in SOWIA_ALLOWED_EMAILS:
+                            request_password_recovery(supabase_client, recovery_request_email, redirect_to)
+                        st.success(translate_pre_auth("Si cette adresse correspond à un compte SOW IA autorisé, un e-mail de réinitialisation a été envoyé. Vérifiez aussi les courriers indésirables.", language))
+                    except Exception as recovery_request_exc:
+                        st.error(translate_pre_auth("La demande n'a pas pu être traitée. Vérifiez l'adresse et réessayez plus tard.", language))
+                        st.caption(translate_pre_auth("Diagnostic : ", language) + type(recovery_request_exc).__name__)
 
         else:
             # Preserve the established production sign-in method by default.

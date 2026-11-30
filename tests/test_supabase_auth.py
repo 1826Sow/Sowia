@@ -310,7 +310,76 @@ def test_complete_email_magic_link_verifies_only_allowed_email_types():
     }]
 
 
-@pytest.mark.parametrize("token,kind", [("", "magiclink"), ("x", "recovery"), ("x" * 4097, "magiclink")])
+@pytest.mark.parametrize("token,kind", [("", "magiclink"), ("x", "unknown"), ("x" * 4097, "magiclink")])
 def test_complete_email_magic_link_rejects_invalid_or_unsupported_tokens(token, kind):
     with pytest.raises(ValueError, match="Lien de connexion invalide"):
         supabase_auth.complete_email_magic_link(object(), token, kind)
+
+
+
+def test_password_recovery_request_uses_supabase_reset_endpoint_and_https_redirect():
+    calls = []
+
+    class Auth:
+        def reset_password_for_email(self, email, options):
+            calls.append((email, options))
+            return "requested"
+
+    client = type("Client", (), {"auth": Auth()})()
+    result = supabase_auth.request_password_recovery(
+        client, "  USER@EXAMPLE.COM ", "https://sowia.example/"
+    )
+    assert result == "requested"
+    assert calls == [("user@example.com", {"redirect_to": "https://sowia.example/"})]
+
+
+@pytest.mark.parametrize("email", ["", "invalid", "x" * 255])
+def test_password_recovery_rejects_invalid_email(email):
+    with pytest.raises(ValueError, match="Adresse e-mail invalide"):
+        supabase_auth.request_password_recovery(object(), email, "https://sowia.example")
+
+
+def test_password_recovery_rejects_non_https_redirect():
+    with pytest.raises(ValueError, match="HTTPS"):
+        supabase_auth.request_password_recovery(
+            object(), "user@example.com", "http://sowia.example"
+        )
+
+
+def test_recovered_password_updates_only_through_authenticated_supabase_client():
+    calls = []
+
+    class Auth:
+        def update_user(self, attributes):
+            calls.append(attributes)
+            return "updated"
+
+    client = type("Client", (), {"auth": Auth()})()
+    assert supabase_auth.update_recovered_password(client, "new-password-123") == "updated"
+    assert calls == [{"password": "new-password-123"}]
+
+
+@pytest.mark.parametrize("password", ["", "short", "1234567"])
+def test_recovered_password_requires_eight_characters(password):
+    with pytest.raises(ValueError, match="8 caractères"):
+        supabase_auth.update_recovered_password(object(), password)
+
+
+def test_complete_email_magic_link_accepts_recovery_token_type():
+    calls = []
+
+    class Auth:
+        def verify_otp(self, payload):
+            calls.append(payload)
+            return "recovery-session"
+
+    client = type("Client", (), {"auth": Auth()})()
+    assert supabase_auth.complete_email_magic_link(
+        client, "recovery-token-hash", "recovery"
+    ) == "recovery-session"
+    assert calls == [{"token_hash": "recovery-token-hash", "type": "recovery"}]
+
+
+def test_complete_email_magic_link_still_rejects_unknown_token_types():
+    with pytest.raises(ValueError, match="invalide"):
+        supabase_auth.complete_email_magic_link(object(), "token-hash", "unknown")
