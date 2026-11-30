@@ -48,6 +48,7 @@ def test_app_marketplace_page_does_not_reference_night_exchange_tabs_out_of_scop
     from pathlib import Path
     source = (Path(__file__).resolve().parents[1] / "app.py").read_text(encoding="utf-8")
     marketplace = source.split('elif page == "Bourse aux applications":', 1)[1].split(
-elif page == "SOW IA Business Club":', 1)[0]
+        '\nelif page == "SOW IA Business Club":', 1
+    )[0]
     assert "nex_tab_views" not in marketplace
     assert "nex_market_tab_index" not in marketplace
