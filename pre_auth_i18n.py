@@ -261,7 +261,7 @@ _CURRENT = {
     },
     "Deutsch": {
         "Votre espace personnel sécurisé.": "Ihr sicherer persönlicher Bereich.",
-        "PLATEFORME INTELLIGENTE · VISION INTERNATIONALE": "INTELLIGENTE PLATTFORM · INTERNATIONALE VISION",
+        "PLATEFORME INTELLIGENTE · VISION INTERNATIONALE": "INTELLIGENTE PLATTFORM · INTERNATIONALE PERSPEKTIVE",
         "Connexion à SOW IA": "Bei SOW IA anmelden",
         "Adresse e-mail": "E-Mail-Adresse",
         "Mot de passe": "Passwort",
