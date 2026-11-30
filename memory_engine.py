@@ -123,6 +123,38 @@ def _score(content, searchable_text, query_tokens, query_text):
     return (coverage * 5.0) + (precision * 1.5) + phrase_bonus
 
 
+
+def build_project_memory_context(project, max_chars=4000):
+    """Build a bounded project summary without exposing deliverable URLs or metadata."""
+    if not isinstance(project, dict):
+        return ""
+    title = str(project.get("title") or "").strip()
+    if not title:
+        return ""
+    status = str(project.get("status") or "En cours").strip() or "En cours"
+    description = str(project.get("description") or "").strip()
+    parts = [f"Projet actif : {title}.", f"Statut : {status}."]
+    if description:
+        parts.append(f"Description et point de reprise : {description}.")
+    deliverables = []
+    for item in project.get("deliverables") or []:
+        if isinstance(item, dict):
+            label = str(item.get("title") or "").strip()
+        elif isinstance(item, str):
+            label = item.strip()
+        else:
+            label = ""
+        if label and label not in deliverables:
+            deliverables.append(label[:160])
+        if len(deliverables) >= 12:
+            break
+    if deliverables:
+        parts.append("Livrables associés : " + "; ".join(deliverables) + ".")
+    summary = " ".join(parts)
+    safe_limit = max(0, min(int(max_chars), 4000))
+    return summary[:safe_limit]
+
+
 def select_relevant_memories(
     memories, query="", max_items=DEFAULT_MAX_ITEMS, max_chars=MAX_CONTEXT_CHARS
 ):
