@@ -367,7 +367,7 @@ def read_email_auth_fragment():
                 const refreshToken = read("refresh_token");
                 const tokenHash = read("token_hash");
                 const type = read("type");
-                if (tokenHash && ["signup", "email", "magiclink"].includes(type)) {
+                if (tokenHash && ["signup", "email", "magiclink", "recovery"].includes(type)) {
                     // Supabase email templates may return token_hash in either
                     // the query string or the fragment. Transfer it to Python
                     // once, then remove it from the visible browser URL.
@@ -381,7 +381,7 @@ def read_email_auth_fragment():
                     page.history.replaceState(page.history.state, "", cleanUrl);
                     setStateValue("token_hash", tokenHash);
                     setStateValue("type", type);
-                } else if (accessToken && refreshToken && ["magiclink", "signup"].includes(type)) {
+                } else if (accessToken && refreshToken && ["magiclink", "signup", "recovery"].includes(type)) {
                     // Implicit-flow confirmation links may return tokens in the query or fragment.
                     // Remove credentials from both URL locations before handing them to Python.
                     for (const name of ["access_token", "refresh_token", "type"]) {
@@ -417,7 +417,7 @@ def read_email_auth_fragment():
     )
     token_hash = _component_state_value(result, "token_hash")
     token_type = _component_state_value(result, "type")
-    if isinstance(token_hash, str) and 20 <= len(token_hash) <= 8192 and token_type in {"signup", "email", "magiclink"}:
+    if isinstance(token_hash, str) and 20 <= len(token_hash) <= 8192 and token_type in {"signup", "email", "magiclink", "recovery"}:
         return {"token_hash": token_hash, "type": token_type}
     access_token = _component_state_value(result, "access_token")
     refresh_token = _component_state_value(result, "refresh_token")
@@ -426,7 +426,7 @@ def read_email_auth_fragment():
         and 20 <= len(access_token) <= 8192
         and isinstance(refresh_token, str)
         and 10 <= len(refresh_token) <= 2048
-        and token_type in {"magiclink", "signup"}
+        and token_type in {"magiclink", "signup", "recovery"}
     ):
         return {"access_token": access_token, "refresh_token": refresh_token}
     return None
@@ -476,6 +476,27 @@ def sign_in_email_password(client, email, password):
     return response
 
 
+def request_password_recovery(client, email, redirect_to):
+    """Send a password-reset email for an existing, authorized SOW IA account."""
+    address = str(email or "").strip().lower()
+    if not address or len(address) > 254 or address.count("@") != 1:
+        raise ValueError("Adresse e-mail invalide.")
+    if not redirect_to or not str(redirect_to).startswith("https://"):
+        raise ValueError("L'adresse de retour HTTPS n'est pas configurée.")
+    return client.auth.reset_password_for_email(
+        address,
+        options={"redirect_to": str(redirect_to)},
+    )
+
+
+def update_recovered_password(client, password):
+    """Change the password only through the session established by a recovery token."""
+    secret = str(password or "")
+    if len(secret) < 8:
+        raise ValueError("Le mot de passe doit contenir au moins 8 caractères.")
+    return client.auth.update_user({"password": secret})
+
+
 def email_magic_link(client, email, redirect_to):
     """Send a passwordless sign-in link to an existing Supabase user only."""
     address = str(email or "").strip().lower()
@@ -494,10 +515,10 @@ def email_magic_link(client, email, redirect_to):
 
 
 def complete_email_magic_link(client, token_hash, otp_type):
-    """Verify a one-time Supabase email link; accept only email magic-link types."""
+    """Verify a Supabase email confirmation or password-recovery token."""
     token = str(token_hash or "").strip()
     kind = str(otp_type or "").strip().lower()
-    if not token or len(token) > 4096 or kind not in {"magiclink", "email", "signup"}:
+    if not token or len(token) > 4096 or kind not in {"magiclink", "email", "signup", "recovery"}:
         raise ValueError("Lien de connexion invalide ou expiré.")
     return client.auth.verify_otp({"token_hash": token, "type": kind})
 
