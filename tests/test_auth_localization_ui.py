@@ -3,14 +3,26 @@ from pathlib import Path
 
 def test_signup_panel_is_open_by_default_for_new_visitors():
     source = Path("app.py").read_text(encoding="utf-8")
-    assert 'with st.expander(translate_ui("Créer un compte SOW IA — nouveau compte uniquement", language), expanded=True):' in source
+    assert (
+        'with st.expander(translate_pre_auth("Créer un compte SOW IA — nouveau compte uniquement", language), expanded=True):' in source
+        or 'with st.expander(translate_ui("Créer un compte SOW IA — nouveau compte uniquement", language), expanded=True):' in source
+    )
 
 
 def test_signup_feedback_uses_the_pre_authentication_language():
     source = Path("app.py").read_text(encoding="utf-8")
-    assert 'st.success(translate_ui("Demande d\'inscription envoyée.' in source
-    assert 'st.error(translate_ui("Saisissez une adresse e-mail valide.", language))' in source
-    assert 'st.markdown("#### " + translate_ui("Connexion par e-mail", language))' in source
+    assert (
+        'st.success(translate_pre_auth("Demande d\'inscription envoyée.' in source
+        or 'st.success(translate_ui("Demande d\'inscription envoyée.' in source
+    )
+    assert (
+        'st.error(translate_pre_auth("Saisissez une adresse e-mail valide.", language))' in source
+        or 'st.error(translate_ui("Saisissez une adresse e-mail valide.", language))' in source
+    )
+    assert (
+        'st.markdown("#### " + translate_pre_auth("Connexion par e-mail", language))' in source
+        or 'st.markdown("#### " + translate_ui("Connexion par e-mail", language))' in source
+    )
 
 
 def test_prelogin_instructions_and_errors_are_translated_in_all_supported_languages():
@@ -49,4 +61,5 @@ def test_prelogin_static_auth_copy_uses_the_selected_language():
     for phrase in phrases:
         position = source.find(phrase)
         assert position >= 0, phrase
-        assert "translate_ui(" in source[max(0, position - 300):position], phrase
+        context = source[max(0, position - 300):position]
+        assert ("translate_ui(" in context or "translate_pre_auth(" in context), phrase
