@@ -383,3 +383,39 @@ def test_complete_email_magic_link_accepts_recovery_token_type():
 def test_complete_email_magic_link_still_rejects_unknown_token_types():
     with pytest.raises(ValueError, match="invalide"):
         supabase_auth.complete_email_magic_link(object(), "token-hash", "unknown")
+
+
+def test_email_auth_storage_is_shared_by_new_clients_for_same_browser(monkeypatch, tmp_path):
+    monkeypatch.setattr(supabase_auth, "_OAUTH_DB", tmp_path / "auth-storage.db")
+    browser_scope = supabase_auth._browser_storage_id("a" * 64)
+    first_tab = supabase_auth._BrowserScopedEmailAuthStorage(browser_scope)
+    second_tab = supabase_auth._BrowserScopedEmailAuthStorage(browser_scope)
+
+    first_tab.set_item("supabase.auth.token", '{"access_token":"access","refresh_token":"refresh"}')
+
+    assert second_tab.get_item("supabase.auth.token") == '{"access_token":"access","refresh_token":"refresh"}'
+
+
+def test_email_auth_storage_is_isolated_between_browser_profiles(monkeypatch, tmp_path):
+    monkeypatch.setattr(supabase_auth, "_OAUTH_DB", tmp_path / "auth-storage.db")
+    first_tab = supabase_auth._BrowserScopedEmailAuthStorage(
+        supabase_auth._browser_storage_id("a" * 64)
+    )
+    second_tab = supabase_auth._BrowserScopedEmailAuthStorage(
+        supabase_auth._browser_storage_id("b" * 64)
+    )
+    first_tab.set_item("supabase.auth.token", "private-session")
+
+    assert second_tab.get_item("supabase.auth.token") is None
+
+
+def test_email_auth_storage_removes_shared_session_on_signout(monkeypatch, tmp_path):
+    monkeypatch.setattr(supabase_auth, "_OAUTH_DB", tmp_path / "auth-storage.db")
+    browser_scope = supabase_auth._browser_storage_id("a" * 64)
+    first_tab = supabase_auth._BrowserScopedEmailAuthStorage(browser_scope)
+    second_tab = supabase_auth._BrowserScopedEmailAuthStorage(browser_scope)
+    first_tab.set_item("supabase.auth.token", "private-session")
+
+    second_tab.remove_item("supabase.auth.token")
+
+    assert first_tab.get_item("supabase.auth.token") is None
