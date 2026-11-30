@@ -7292,33 +7292,34 @@ elif page == "SOWIA NIGHT EXCHANGE":
                     st.caption(f"Diagnostic : {type(exc).__name__}")
 
 elif page == "Bourse aux applications":
-    st.subheader("🧩 BOURSE AUX APPLICATIONS")
-    st.caption("Découvrez les applications numériques partenaires validées dans l’écosystème SOW IA.")
+    st.subheader(translate_ui("🧩 BOURSE AUX APPLICATIONS", language))
+    st.caption(translate_ui("Découvrez les applications numériques partenaires validées dans l’écosystème SOW IA.", language))
     if not premium_active:
-        st.warning("La Bourse aux applications est accessible aux comptes Premium.")
+        st.warning(translate_ui("La Bourse aux applications est accessible aux comptes Premium.", language))
     elif not cloud_mode or current_user is None:
-        st.warning("Connectez-vous à votre compte SOW IA pour consulter la bourse sécurisée.")
+        st.warning(translate_ui("Connectez-vous à votre compte SOW IA pour consulter la bourse sécurisée.", language))
     else:
-        st.markdown(
-            '<div class="partner-intro"><h3>Un catalogue international d’applications</h3>'
-            '<p>Explorez les solutions approuvées, comparez leurs domaines et repérez les services '
-            'qui peuvent compléter vos projets. Seules les applications validées par SOWIA sont affichées.</p></div>',
-            unsafe_allow_html=True,
-        )
+        st.markdown("### " + translate_ui("Un catalogue international d’applications", language))
+        st.write(translate_ui(
+            "Explorez les solutions approuvées, comparez leurs domaines et repérez les services qui peuvent compléter vos projets. Seules les applications validées par SOW IA sont affichées.",
+            language,
+        ))
         market_country = st.text_input(
-            "Filtrer par pays", key="app_market_country",
-            placeholder="Ex. : France, Sénégal, Canada…",
+            translate_ui("Filtrer par pays", language), key="app_market_country",
+            placeholder=translate_ui("Ex. : France, Sénégal, Canada…", language),
         )
         market_category_options = ["Tous les domaines"] + sorted(cloud_storage.NIGHT_EXCHANGE_CATEGORIES)
         market_category = st.selectbox(
-            "Domaine d’activité", market_category_options, key="app_market_category"
+            translate_ui("Domaine d’activité", language), market_category_options,
+            key="app_market_category",
+            format_func=lambda value: translate_ui(value, language),
         )
         market_search = st.text_input(
-            "Rechercher une application ou un service",
+            translate_ui("Rechercher une application ou un service", language),
             key="app_market_search",
-            placeholder="Nom, service proposé ou besoin recherché…",
+            placeholder=translate_ui("Nom, service proposé ou besoin recherché…", language),
         )
-        if st.button("Actualiser la bourse", key="app_market_refresh", use_container_width=True):
+        if st.button(translate_ui("Actualiser la bourse", language), key="app_market_refresh", use_container_width=True):
             st.session_state["app_market_refresh_nonce"] = str(uuid.uuid4())
         try:
             market_apps = cloud_storage.list_approved_night_exchange_apps(
@@ -7343,42 +7344,39 @@ elif page == "Bourse aux applications":
                         " ".join(item.get("categories") or []),
                     ]).casefold()
                 ]
-            st.metric("Applications approuvées affichées", len(market_apps))
+            st.metric(translate_ui("Applications approuvées affichées", language), len(market_apps))
             if not market_apps:
-                st.info("Aucune application approuvée ne correspond à ces filtres pour le moment.")
+                st.info(translate_ui("Aucune application approuvée ne correspond à ces filtres pour le moment.", language))
             else:
-                for start in range(0, len(market_apps), 2):
+                for start_index in range(0, len(market_apps), 2):
                     market_cols = st.columns(2)
-                    for col, app in zip(market_cols, market_apps[start:start + 2]):
+                    for col, app in zip(market_cols, market_apps[start_index:start_index + 2]):
                         with col:
                             with st.container(border=True):
-                                st.markdown("**" + str(app.get("app_name") or "Application") + "**")
-                                st.caption(str(app.get("country") or "Pays non renseigné"))
+                                st.markdown("**" + str(app.get("app_name") or translate_ui("Application", language)) + "**")
+                                st.caption(str(app.get("country") or translate_ui("Pays non renseigné", language)))
                                 categories = app.get("categories") or []
                                 if categories:
                                     st.caption(" · ".join(str(value) for value in categories))
-                                st.markdown("**Services proposés**")
-                                st.write(app.get("services_offered") or "Non renseigné")
-                                st.markdown("**Services recherchés**")
-                                st.write(app.get("services_wanted") or "Non renseigné")
+                                st.markdown("**" + translate_ui("Services proposés", language) + "**")
+                                st.write(app.get("services_offered") or translate_ui("Non renseigné", language))
+                                st.markdown("**" + translate_ui("Services recherchés", language) + "**")
+                                st.write(app.get("services_wanted") or translate_ui("Non renseigné", language))
                                 st.caption(
-                                    "Fuseau : " + str(app.get("timezone") or "Non renseigné")
-                                    + " · Session : " + str(app.get("night_start") or "—")[:5]
+                                    translate_ui("Fuseau", language) + " : " + str(app.get("timezone") or translate_ui("Non renseigné", language))
+                                    + " · " + translate_ui("Session", language) + " : " + str(app.get("night_start") or "—")[:5]
                                     + "–" + str(app.get("night_end") or "—")[:5]
                                 )
-            st.caption(
-                "Catalogue en lecture seule : une fiche en attente ou refusée n’est jamais publiée ici. "
-                "La consultation ne déclenche aucun contact, paiement ou partage de données."
-            )
+            st.caption(translate_ui(
+                "Catalogue en lecture seule : une fiche en attente ou refusée n’est jamais publiée ici. La consultation ne déclenche aucun contact, paiement ou partage de données.",
+                language,
+            ))
         except Exception as market_error:
-            st.error("La Bourse aux applications n’est pas accessible pour le moment.")
+            st.error(translate_ui("La Bourse aux applications n’est pas accessible pour le moment.", language))
             st.caption(
-                "Vérifiez le registre NIGHT EXCHANGE et les droits de lecture. Diagnostic : "
-                + type(market_error).__name__
+                translate_ui("Vérifiez le registre NIGHT EXCHANGE et les droits de lecture. Diagnostic :", language)
+                + " " + type(market_error).__name__
             )
-
-        with nex_tab_views[nex_market_tab_index]:
-            night_exchange_market_ui.render(supabase_client, current_user)
 
 elif page == "SOW IA Business Club":
     st.subheader("🏛️ SOW IA BUSINESS CLUB")
