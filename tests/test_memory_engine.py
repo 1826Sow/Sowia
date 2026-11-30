@@ -162,7 +162,12 @@ def test_project_context_is_bounded_and_rejects_missing_title():
 
     assert build_project_memory_context({"description": "Sans titre"}) == ""
     context = build_project_memory_context(
-        {"title": "Projet", "description": "x" * 5000},
-        max_chars=300,
+        {
+            "title": "Projet",
+            "description": "x" * 5000,
+            "deliverables": [{"title": "Plan de reprise", "url": "https://example.com"}],
+        },
     )
-    assert len(context) == 300
+    assert len(context) <= 4000
+    assert "Plan de reprise" in context
+    assert len(build_project_memory_context({"title": "Projet", "description": "x" * 5000}, max_chars=300)) == 300
