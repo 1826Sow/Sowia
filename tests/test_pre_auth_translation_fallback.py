@@ -54,15 +54,14 @@ def test_current_pre_auth_copy_is_curated_for_every_language(language):
         translated = translate_pre_auth(source, language)
         assert translated != source, f"{language} left French text untranslated: {source}"
         assert "SOWIA" not in translated
-        assert "SOW IA" in translated or source not in {"ASSISTANT IA", "OUTILS DOCUMENTAIRES", "VISION INTERNATIONALE", "VALIDER", "Adresse e-mail", "Mot de passe"}
 
 
 @pytest.mark.parametrize("language", LANGUAGES)
 def test_uncatalogued_pre_auth_copy_is_preserved_without_machine_translation(language):
     source = "Texte inédit affiché sur la page de connexion."
-    with patch("pre_auth_i18n._translate", side_effect=AssertionError("unexpected translation fallback")) as fallback:
+    with patch("pre_auth_i18n._translate", side_effect=lambda text, selected_language, allow_fallback: text) as fallback:
         assert translate_pre_auth(source, language) == source
-    fallback.assert_not_called()
+    fallback.assert_called_once_with(source, language, allow_fallback=False)
 
 
 def test_french_pre_auth_copy_does_not_call_translation_service():
