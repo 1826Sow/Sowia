@@ -6848,9 +6848,9 @@ elif page == "SOWIA NIGHT EXCHANGE":
         st.warning("Connectez-vous à votre compte sécurisé pour enregistrer une application partenaire. En mode local, aucune fiche ne sera conservée dans le registre mondial.")
     else:
         st.markdown(
-            '<div class="partner-intro"><h3>Le marché mondial qui travaille pendant la nuit</h3>'
-            '<p>Inscrivez votre application, indiquez vos besoins et préparez des collaborations internationales. '
-            'Chaque nouvelle fiche est privée et soumise à validation avant toute apparition dans l’annuaire public.</p></div>',
+            '<div class="partner-intro"><h3>' + html.escape(translate_ui("Le marché mondial qui travaille pendant la nuit", language)) + '</h3>'
+            '<p>' + html.escape(translate_ui("Inscrivez votre application, indiquez vos besoins et préparez des collaborations internationales.", language)) + ' '
+            + html.escape(translate_ui("Chaque nouvelle fiche est privée et soumise à validation avant toute apparition dans l’annuaire public.", language)) + '</p></div>',
             unsafe_allow_html=True,
         )
         nex_workspace = st.session_state.get("workspace_id", "professional")
