@@ -53,7 +53,7 @@ jobs:
           let languageCheckError = null;
           if (!navigationError) {
             const expectedHero = {
-              "English": "Your secure personal workspace.",
+              "English": "Your secure personal space.",
               "Español": "Tu espacio personal seguro.",
               "中文": "您的安全个人工作空间。",
               "Deutsch": "Ihr sicherer persönlicher Arbeitsbereich.",
