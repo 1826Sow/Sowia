@@ -629,11 +629,14 @@ if cloud_mode:
             else:
                 try:
                     update_recovered_password(supabase_client, recovered_password)
-                    sign_out(supabase_client)
-                    clear_private_session_state(st.session_state)
-                    st.session_state.pop("sowia_authenticated_user_id", None)
+                    try:
+                        sign_out(supabase_client)
+                    except Exception:
+                        # The password update is already confirmed; local session
+                        # credentials are cleared even if remote sign-out is unavailable.
+                        pass
+                    clear_authenticated_session_state(st.session_state)
                     st.session_state.pop("sowia_password_recovery_pending", None)
-                    st.session_state.pop("sowia_supabase_client", None)
                     st.session_state["sowia_password_recovery_complete"] = True
                     st.rerun()
                 except Exception as recovery_exc:
