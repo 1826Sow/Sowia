@@ -26,12 +26,12 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     steps:
+      - name: Check out isolated review branch
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - name: Run pure account-closure state-machine unit tests
         run: |
           python -m pip install --disable-pip-version-check pytest
           python -m pytest -q tests/test_privacy_account_closure_state.py
-      - name: Check out isolated review branch
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - name: Install PostgreSQL client
         run: |
           sudo apt-get update
