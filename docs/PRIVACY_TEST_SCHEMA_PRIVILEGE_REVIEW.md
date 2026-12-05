@@ -254,3 +254,18 @@ La définition réellement déployée dans TEST correspond à cette intention :
 - SELECT autorisé à `authenticated`, non à `anon`.
 
 Le code Python `sowia_global_directory.py` normalise les mêmes champs et exclut les profils non publiés ou suspendus. Le mode SECURITY DEFINER est donc intentionnel pour permettre aux utilisateurs authentifiés de consulter des profils d'autres membres alors que la table source est protégée par RLS propriétaire. Le simple passage à `security_invoker=true` risquerait de casser la fonction annuaire. Aucun élément observé ne prouve une fuite de champs privés : le linter relève le mode de sécurité, tandis que le DDL et son commentaire documentent une projection publique limitée. La revue métier doit néanmoins confirmer que les membres comprennent que la publication rend ces champs visibles aux autres utilisateurs authentifiés.
+
+
+## Nouveau probe — interaction FK ON DELETE SET NULL / audit append-only
+
+L'inventaire du schéma TEST avait révélé une relation de type `ON DELETE SET NULL` vers `sowia_nex_deal_events.actor_user_id`, alors que la table d'événements possède un trigger qui rejette UPDATE et DELETE avec SQLSTATE `42501`.
+
+Un test isolé a été ajouté :
+- `tests/integration/immutable_event_fk_set_null_probe.sql`
+- parent utilisateur et événement d'audit synthétiques ;
+- FK `ON DELETE SET NULL` ;
+- trigger append-only synthétique qui refuse toute modification ;
+- tentative de suppression du parent dans un sous-bloc transactionnel ;
+- assertions que la suppression est bloquée et que les deux lignes restent intactes.
+
+Le test est ajouté au workflow PostgreSQL éphémère. Son résultat est en attente du run GitHub Actions déclenché par le commit `bea05c2ebb836ffa141b65423e027eafb53206e6`. Ce test ne modifie aucune table réelle et ne constitue pas encore une reproduction sur le projet TEST.
