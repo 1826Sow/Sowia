@@ -70,3 +70,12 @@ jobs:
             --command="SELECT processing_status FROM public.sowia_paypal_webhook_events WHERE event_id=\$q\$synthetic-concurrent-claim-0001\$q\$;")
           test "$status" = "processing"
           echo "PASS: exactly one of 20 concurrent conditional PATCH-equivalent claims won; event remains processing"
+
+      - name: Run SECURITY DEFINER hardening regression probe
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: harness-only-password
+          PGDATABASE: sowia_privacy_harness
+        run: psql --set ON_ERROR_STOP=1 --file tests/integration/paypal_webhook_security_definer_probe.sql
