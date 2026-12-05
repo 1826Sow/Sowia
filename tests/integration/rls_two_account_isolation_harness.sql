@@ -5,7 +5,7 @@
 \set ON_ERROR_STOP on
 
 CREATE SCHEMA IF NOT EXISTS auth;
-DO $
+DO $role_setup$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'anon') THEN
     CREATE ROLE anon NOLOGIN;
@@ -13,7 +13,8 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'authenticated') THEN
     CREATE ROLE authenticated NOLOGIN;
   END IF;
-END $;
+END
+$role_setup$;
 
 CREATE FUNCTION auth.uid()
 RETURNS uuid
