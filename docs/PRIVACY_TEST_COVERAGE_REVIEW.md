@@ -97,3 +97,16 @@ La prochaine modification technique sûre est d'ajouter des tests unitaires purs
 - Pas de modification des fonctions Auth ou de l'import PDF.
 - Pas de changement de secrets GitHub, de paramètres Render ou de configuration Supabase.
 - Pas de merge, PR ou déploiement sans autorisation explicite.
+
+
+## 8. Première brique non destructive ajoutée
+
+Deux fichiers isolés ont été ajoutés sur cette branche :
+- `privacy_deletion_plan.py` : générateur pur d'un plan de revue en mode `dry_run_only`. Il ne possède aucun client réseau, aucune fonction SQL, aucun accès Storage/Auth/PayPal et aucune opération destructive.
+- `tests/test_privacy_deletion_plan.py` : six tests couvrant la séparation des catégories, le refus d'un propriétaire différent, le refus d'une catégorie inconnue, les doublons, les identifiants de table invalides et un inventaire vide.
+
+La fonction exige que chaque ligne d'inventaire soit explicitement rattachée au propriétaire demandé. Elle refuse les catégories inconnues au lieu de deviner. Les lignes privées sont seulement « candidates à une revue manuelle » ; les données partagées sont mises en revue dédiée ; les lignes financières sont conservées / soumises à revue légale ; les données système sont soumises à revue de conservation.
+
+**Vérification locale du comportement :** six contrôles ciblés exécutés sur la logique du module ont réussi. Cette vérification ciblée ne remplace pas l'exécution de la suite pytest du dépôt dans son environnement CI verrouillé. Aucun test réseau Supabase n'a été lancé.
+
+Cette brique n'est pas branchée à l'application et ne déclenche aucun effacement. Elle ne constitue pas encore une fonctionnalité de fermeture de compte.
