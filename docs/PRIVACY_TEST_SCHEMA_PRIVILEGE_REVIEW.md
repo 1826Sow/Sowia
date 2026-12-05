@@ -225,3 +225,30 @@ Résultat attendu : confirmer en PostgreSQL 16 éphémère que la révocation d'
 Le workflow combiné GitHub Actions `47571447954` est terminé avec la conclusion `success`. L'étape `Run trigger function ACL isolation probe` a réussi, de même que les étapes précédentes du workflow (cycle PayPal synthétique, 20 revendications concurrentes, isolation RLS A/B/C et durcissement SECURITY DEFINER).
 
 Cela confirme dans PostgreSQL 16 éphémère que la révocation de EXECUTE à PUBLIC/anon/authenticated n'empêche pas un trigger déjà créé d'exécuter sa fonction. Ce résultat autorise à préparer une migration de durcissement candidate pour revue, mais **n'autorise pas son application** sur Supabase TEST ou production. Il faudra encore vérifier le DDL exact, l'ACL actuelle dans l'environnement cible, l'absence de dépendances d'appel direct et les éventuels impacts PostgREST.
+
+
+## Migration candidate — ACL du trigger d'audit GLOBAL
+
+La source de création de `sowia_project_audit_insert()` a été retrouvée dans `supabase_global_collaboration.sql`. Elle crée une fonction `SECURITY DEFINER` avec `search_path = ''`, utilisée uniquement par les trois triggers répertoriés plus haut. La fonction écrit dans `sowia_global_project_audit` et enregistre `auth.uid()` comme acteur.
+
+Une migration additive candidate a été ajoutée à la branche de revue :
+- `supabase/migrations/20261205000100_restrict_sowia_project_audit_trigger_execute.sql`
+- instruction unique : `REVOKE ALL ... FROM PUBLIC, anon, authenticated`
+- elle préserve le propriétaire `postgres`, les triggers déjà créés et le droit `EXECUTE` existant de `service_role`.
+- la même révocation a été ajoutée à la fin de `supabase_global_collaboration.sql`, après la création des trois triggers, pour aligner le script de configuration initiale.
+
+Le probe CI `tests/integration/trigger_function_acl_isolation_probe.sql` exécute maintenant **la migration candidate exacte** contre une fonction trigger synthétique, vérifie la suppression des droits directs pour `anon` et `authenticated`, la conservation de `service_role`, puis vérifie que le trigger continue d'écrire son événement d'audit.
+
+**Statut :** migration préparée sur la branche isolée uniquement. Elle n'a pas été appliquée au projet Supabase TEST ni à la production. Le workflow déclenché par le commit `54ca0f633afc2d12c3b85d34d4084f3fc2ab5652` doit terminer avant de marquer ce test comme réussi.
+
+## Complément d'analyse — vue de l'annuaire GLOBAL
+
+Le DDL source a été retrouvé dans `supabase_global_directory.sql`. Il définit explicitement la vue comme un annuaire à champs publics autorisés, avec commentaire SQL indiquant qu'aucun identifiant de compte, moyen de contact ou justificatif de vérification n'est exposé.
+
+La définition réellement déployée dans TEST correspond à cette intention :
+- champs exposés : `public_id`, `display_name`, `app_name`, `organization`, `country`, `languages`, `website`, `short_description`, `verification_status`, `professional_sectors`, `specialties` ;
+- filtre obligatoire : `is_published = true` et `verification_status <> 'suspended'` ;
+- `security_barrier=true`, `security_invoker=false`, propriétaire `postgres` ;
+- SELECT autorisé à `authenticated`, non à `anon`.
+
+Le code Python `sowia_global_directory.py` normalise les mêmes champs et exclut les profils non publiés ou suspendus. Le mode SECURITY DEFINER est donc intentionnel pour permettre aux utilisateurs authentifiés de consulter des profils d'autres membres alors que la table source est protégée par RLS propriétaire. Le simple passage à `security_invoker=true` risquerait de casser la fonction annuaire. Aucun élément observé ne prouve une fuite de champs privés : le linter relève le mode de sécurité, tandis que le DDL et son commentaire documentent une projection publique limitée. La revue métier doit néanmoins confirmer que les membres comprennent que la publication rend ces champs visibles aux autres utilisateurs authentifiés.
