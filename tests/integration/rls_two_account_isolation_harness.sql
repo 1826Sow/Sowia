@@ -70,7 +70,7 @@ INSERT INTO public.harness_private_items(owner_id, payload) VALUES
   ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'private-B');
 INSERT INTO public.harness_shared_items(owner_id, participant_id, payload) VALUES
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'shared-A-to-B'),
-  ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'cccccccc-cccc-4ccc-8ccc-cccccccccccc', 'shared-B-to-C');
+  ('cccccccc-cccc-4ccc-8ccc-cccccccccccc', 'cccccccc-cccc-4ccc-8ccc-cccccccccccc', 'shared-C-only');
 
 -- Account A: sees only its private row; can see its shared row; cannot see B's private row.
 SET ROLE authenticated;
@@ -115,7 +115,7 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM public.harness_shared_items WHERE payload = 'shared-A-to-B') THEN
     RAISE EXCEPTION 'B must be able to read the shared row addressed to B';
   END IF;
-  IF EXISTS (SELECT 1 FROM public.harness_shared_items WHERE payload = 'shared-B-to-C') THEN
+  IF EXISTS (SELECT 1 FROM public.harness_shared_items WHERE payload = 'shared-C-only') THEN
     RAISE EXCEPTION 'B can see an unrelated shared row';
   END IF;
 END $$;
