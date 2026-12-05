@@ -101,3 +101,19 @@ Cette fonction trigger présente un ACL qui indique EXECUTE pour PUBLIC (donc au
 La majorité des fonctions privilégiées observées utilisent un chemin de recherche vide, ce qui est une configuration de durcissement favorable. Les fonctions qui utilisent `pg_catalog` doivent être relues individuellement pour confirmer que tous les objets applicatifs sont qualifiés, comme cela a été fait pour `sowia_delete_my_agent_conversation`.
 
 Cet inventaire ne constitue pas un audit complet des corps des 25 fonctions, des privilèges de chaque table appelée, ni des environnements de production. Il s'agit d'une revue de catalogue et de quelques définitions ciblées.
+
+
+## Lecture ciblée des fonctions privilégiées accessibles à authenticated
+
+Une lecture statique supplémentaire a porté sur les fonctions privilégiées exposées à `authenticated`. Les éléments ci-dessous décrivent les définitions observées dans TEST, sans les exécuter.
+
+- Les fonctions de consommation de crédits/actions, d'historique d'agent, de suppression de conversation, de connexion GLOBAL, de projets GLOBAL et de transitions Night Exchange référencent `auth.uid()` dans leur logique d'identité ou d'autorisation.
+- Les deux fonctions de suppression/gestion d'agent vérifient explicitement l'identité de session avant les opérations protégées ; la fonction de suppression de conversation limite les critères au propriétaire dérivé de `auth.uid()`.
+- `sowia_nex_create_deal` dérive l'acteur de `auth.uid()`, vérifie l'accès Premium, vérifie que l'application initiatrice approuvée appartient à l'acteur, que la contrepartie appartient à un autre utilisateur, et applique une clé d'idempotence bornée.
+- `sowia_nex_transition_deal` dérive aussi l'acteur de `auth.uid()`, verrouille le deal, vérifie la participation de l'acteur, valide les transitions et traite les répétitions par clé d'idempotence.
+- `sowia_admin_set_global_id_verification` ne référence pas `auth.uid()`, mais vérifie les claims `app_metadata.role = admin` ou `app_metadata.sowia_admin = true` avant toute modification. Elle valide également le statut et exige une référence de preuve non vide pour le statut `verified`. L'ACL observé refuse EXECUTE à `anon` et autorise `authenticated` ; le contrôle de rôle repose donc sur les claims signés du JWT et doit rester réservé à une attribution serveur de `app_metadata`.
+- `sowia_has_professional_access` dérive l'utilisateur de `auth.uid()`, retourne `false` sans session, vérifie l'entitlement et bloque l'accès récurrent tant que le drapeau de révocation n'est pas présent. Elle contient une instruction SQL dynamique, mais le SQL est une chaîne statique et la valeur utilisateur est transmise par paramètre lié `USING current_user_id`, pas concaténée dans le texte SQL.
+
+### Limites de cette lecture
+
+Cette revue ne remplace pas des tests d'autorisation avec deux utilisateurs synthétiques A/B. Elle ne confirme pas la provenance opérationnelle des claims administrateur, la configuration Auth complète, ni les droits de chaque table appelée. Le résultat de recherche catalogue précédent ne doit pas être interprété comme une preuve qu'aucune fonction ne contient de SQL dynamique : `sowia_has_professional_access` en contient une occurrence paramétrée et liée.
