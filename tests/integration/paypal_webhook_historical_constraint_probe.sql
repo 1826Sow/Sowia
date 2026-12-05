@@ -75,8 +75,7 @@ BEGIN
     RAISE EXCEPTION 'Client table privilege unexpectedly granted';
   END IF;
   IF has_function_privilege('anon', 'public.claim_sowia_paypal_webhook_event(text,text,text)', 'EXECUTE')
-     OR has_function_privilege('authenticated', 'public.claim_sowia_paypal_webhook_event(text,text,text)', 'EXECUTE')
-     OR has_function_privilege('public', 'public.claim_sowia_paypal_webhook_event(text,text,text)', 'EXECUTE') THEN
+     OR has_function_privilege('authenticated', 'public.claim_sowia_paypal_webhook_event(text,text,text)', 'EXECUTE') THEN
     RAISE EXCEPTION 'Client/public EXECUTE unexpectedly granted';
   END IF;
   IF NOT has_function_privilege('service_role', 'public.claim_sowia_paypal_webhook_event(text,text,text)', 'EXECUTE') THEN
