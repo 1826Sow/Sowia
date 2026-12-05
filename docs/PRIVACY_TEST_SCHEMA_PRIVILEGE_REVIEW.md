@@ -141,3 +141,12 @@ Le scénario crée uniquement des tables `harness_*` et deux identités UUID syn
 - Les étapes précédentes de ce workflow (cycle PayPal synthétique et 20 revendications concurrentes) avaient réussi avant l'échec de démarrage du harness RLS.
 
 Aucune modification de code applicatif, de migration Supabase, de politique RLS hébergée ou de données de production.
+
+
+### Correction du scénario de visibilité partagée
+
+La première exécution après correction du bootstrap a atteint les assertions RLS et a échoué sur un défaut du jeu de données synthétique : l'enregistrement déclaré « non lié à B » appartenait en réalité à B, ce qui rendait sa visibilité correcte selon la policy propriétaire-ou-participant. Ce n'était pas une anomalie du moteur RLS.
+
+Le fixture a été corrigé : la troisième ligne partagée appartient désormais au compte fictif C et est destinée à C uniquement. B ne doit donc pas la voir. Le scénario A/B/C reste entièrement synthétique.
+
+Nouvelle exécution déclenchée par le commit `82bdb69b648145649c9ec06440b4fcc83e64fd3c` ; résultat à vérifier avant de déclarer les assertions réussies.
