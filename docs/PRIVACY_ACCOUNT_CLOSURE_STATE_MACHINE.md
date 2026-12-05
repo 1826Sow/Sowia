@@ -178,3 +178,12 @@ Tous ces tests doivent d'abord être réalisés sur un PostgreSQL jetable ou un 
 - Aucun secret, clé, certificat ou paramètre de déploiement consulté ou modifié.
 - Aucune fusion, aucun déploiement, aucune publication juridique.
 - Branche `main`, import PDF et correctifs existants préservés.
+
+
+## Complément critique — clés étrangères vers Supabase Auth
+
+L'inventaire exhaustif du catalogue TEST est consigné dans `docs/PRIVACY_AUTH_FOREIGN_KEY_CLOSURE_AUDIT.md`. Il relève 51 FK du schéma `public` vers `auth.users` : 36 CASCADE, 3 NO ACTION, 10 RESTRICT et 2 SET NULL.
+
+Plusieurs lignes relationnelles ont plusieurs références utilisateur (réunions Business Club, demandes Business Club, demandes de connexion GLOBAL, offres Night Exchange). Une suppression Auth peut donc effacer la ligne partagée entière via CASCADE, même si un autre participant est encore concerné.
+
+**Règle renforcée :** l'étape Auth ne doit jamais servir de nettoyage automatique. Les lignes multi-utilisateurs doivent être traitées explicitement avant Auth. Les FK NO ACTION et RESTRICT restent des blocages jusqu'à décision validée. Les FK SET NULL doivent être testées avec leurs triggers réels.
