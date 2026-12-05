@@ -237,9 +237,11 @@ Une migration additive candidate a été ajoutée à la branche de revue :
 - elle préserve le propriétaire `postgres`, les triggers déjà créés et le droit `EXECUTE` existant de `service_role`.
 - la même révocation a été ajoutée à la fin de `supabase_global_collaboration.sql`, après la création des trois triggers, pour aligner le script de configuration initiale.
 
-Le probe CI `tests/integration/trigger_function_acl_isolation_probe.sql` exécute maintenant **la migration candidate exacte** contre une fonction trigger synthétique, vérifie la suppression des droits directs pour `anon` et `authenticated`, la conservation de `service_role`, puis vérifie que le trigger continue d'écrire son événement d'audit.
+Le probe CI `tests/integration/trigger_function_acl_isolation_probe.sql` exécute **la migration candidate exacte** contre une fonction trigger synthétique, vérifie la suppression des droits directs pour `anon` et `authenticated`, la conservation de `service_role`, puis vérifie que le trigger continue d'écrire son événement d'audit.
 
-**Statut :** migration préparée sur la branche isolée uniquement. Elle n'a pas été appliquée au projet Supabase TEST ni à la production. Le workflow déclenché par le commit `54ca0f633afc2d12c3b85d34d4084f3fc2ab5652` doit terminer avant de marquer ce test comme réussi.
+**Résultat :** workflow GitHub Actions `47571768308` terminé avec `success` ; les cinq étapes de contrôle, dont le probe de migration exact, ont réussi. Voir https://github.com/1826Sow/Sowia/actions/runs/47571768308.
+
+**Statut :** migration préparée sur la branche isolée uniquement. Elle n'a pas été appliquée au projet Supabase TEST ni à la production.
 
 ## Complément d'analyse — vue de l'annuaire GLOBAL
 
