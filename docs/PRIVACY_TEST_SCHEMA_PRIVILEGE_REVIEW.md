@@ -268,4 +268,11 @@ Un test isolé a été ajouté :
 - tentative de suppression du parent dans un sous-bloc transactionnel ;
 - assertions que la suppression est bloquée et que les deux lignes restent intactes.
 
-Le test est ajouté au workflow PostgreSQL éphémère. Son résultat est en attente du run GitHub Actions déclenché par le commit `bea05c2ebb836ffa141b65423e027eafb53206e6`. Ce test ne modifie aucune table réelle et ne constitue pas encore une reproduction sur le projet TEST.
+Le test est ajouté au workflow PostgreSQL éphémère. **Résultat :** run GitHub Actions `47571891236` terminé avec `success`, y compris l'étape `Run immutable audit FK SET NULL interaction probe`. Voir https://github.com/1826Sow/Sowia/actions/runs/47571891236. Le test confirme que le trigger append-only bloque l'action FK `SET NULL` et que parent et événement restent intacts dans la transaction. Ce résultat valide le mécanisme synthétique, pas une tentative de suppression dans le projet TEST.
+
+
+### Conséquence pour la conception de suppression de compte
+
+Le catalogue du projet TEST confirme la combinaison exacte : `sowia_nex_deal_events.actor_user_id` référence `auth.users(id)` avec `ON DELETE SET NULL`, tandis que `sowia_nex_reject_event_mutation()` bloque UPDATE et DELETE sur la table d'événements avec SQLSTATE `42501`.
+
+Le probe synthétique réussi démontre pourquoi une suppression Auth standard peut échouer sur cette relation : le mécanisme FK tente de mettre à NULL la référence de l'acteur, ce qui déclenche le garde append-only. Ne pas désactiver le trigger ni contourner la contrainte. La conception de fermeture doit prévoir une conservation contrôlée de l'identité pseudonymisée ou une stratégie d'audit séparée, après analyse juridique et revue de l'intégrité de la piste d'audit. Aucun changement de schéma n'est autorisé par ce résultat.
