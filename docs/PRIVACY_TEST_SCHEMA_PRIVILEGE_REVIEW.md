@@ -72,3 +72,32 @@ Ces droits de table ne remplacent pas l'évaluation des politiques RLS par rôle
 - Aucun accès à la production.
 - Aucun changement de `main`, Render, PayPal ou aux fonctionnalités de l'application.
 - L'import PDF et les paramètres de déploiement restent intacts.
+
+
+## Inventaire complémentaire des fonctions SECURITY DEFINER
+
+Un inventaire du catalogue `pg_proc` a recensé 25 fonctions `SECURITY DEFINER` dans le schéma `public` du projet TEST :
+
+- propriétaire `postgres` pour les 25 fonctions ;
+- 23 ont `search_path = ''` ;
+- 2 ont `search_path = pg_catalog` ;
+- aucune n'a été trouvée avec `anon` autorisé, sauf la fonction trigger décrite ci-dessous ;
+- les fonctions métier accessibles à `authenticated` ont un droit EXECUTE explicitement observé ; les fonctions internes réservées au serveur sont limitées à `service_role`.
+
+### Exception de catalogue : `sowia_project_audit_insert()`
+
+Cette fonction trigger présente un ACL qui indique EXECUTE pour PUBLIC (donc aussi `anon`). L'inspection de sa définition et de ses attaches a cependant établi :
+
+- elle est déclarée `RETURNS trigger` et ne peut pas être invoquée comme une fonction ordinaire ;
+- elle est attachée uniquement à des triggers `AFTER INSERT` ou `AFTER UPDATE OF status` sur `sowia_global_project_contributions` et `sowia_global_project_milestones` ;
+- elle utilise `SECURITY DEFINER SET search_path = ''` et qualifie sa table cible en `public.` ;
+- `anon` ne possède aucun droit INSERT ou UPDATE sur ces deux tables ;
+- RLS est activé ; les policies INSERT sont réservées à `authenticated` et exigent que `contributor_id` ou `created_by` corresponde à `auth.uid()`, ainsi que `sowia_project_can_contribute(project_id)`.
+
+**Évaluation :** le droit EXECUTE hérité de PUBLIC est un point d'hygiène ACL à examiner, mais les éléments lus ne démontrent pas un chemin d'appel direct depuis `anon` ni une vulnérabilité exploitable. Ne pas le qualifier de faille. Une révocation explicite de EXECUTE à PUBLIC peut être envisagée dans une migration séparée, après vérification des dépendances de triggers et des privilèges dans chaque environnement ; aucune modification n'a été appliquée.
+
+### Interprétation
+
+La majorité des fonctions privilégiées observées utilisent un chemin de recherche vide, ce qui est une configuration de durcissement favorable. Les fonctions qui utilisent `pg_catalog` doivent être relues individuellement pour confirmer que tous les objets applicatifs sont qualifiés, comme cela a été fait pour `sowia_delete_my_agent_conversation`.
+
+Cet inventaire ne constitue pas un audit complet des corps des 25 fonctions, des privilèges de chaque table appelée, ni des environnements de production. Il s'agit d'une revue de catalogue et de quelques définitions ciblées.
