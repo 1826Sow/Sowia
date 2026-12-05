@@ -218,3 +218,10 @@ Résultat attendu : confirmer en PostgreSQL 16 éphémère que la révocation d'
 - Aucun compte de test ni donnée métier créé.
 - Aucune migration appliquée.
 - La correction éventuelle sera proposée comme migration additive distincte, après validation du probe et revue des dépendances.
+
+
+### Résultat du probe ACL des fonctions trigger
+
+Le workflow combiné GitHub Actions `47571447954` est terminé avec la conclusion `success`. L'étape `Run trigger function ACL isolation probe` a réussi, de même que les étapes précédentes du workflow (cycle PayPal synthétique, 20 revendications concurrentes, isolation RLS A/B/C et durcissement SECURITY DEFINER).
+
+Cela confirme dans PostgreSQL 16 éphémère que la révocation de EXECUTE à PUBLIC/anon/authenticated n'empêche pas un trigger déjà créé d'exécuter sa fonction. Ce résultat autorise à préparer une migration de durcissement candidate pour revue, mais **n'autorise pas son application** sur Supabase TEST ou production. Il faudra encore vérifier le DDL exact, l'ACL actuelle dans l'environnement cible, l'absence de dépendances d'appel direct et les éventuels impacts PostgREST.
