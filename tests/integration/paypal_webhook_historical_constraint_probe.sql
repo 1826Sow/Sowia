@@ -1,5 +1,7 @@
--- Isolated regression probe for the exact historical webhook table constraint
--- and claim RPC from PR #181. Synthetic roles/data only; no hosted services.
+-- Synthetic regression probe reproducing the COMPLETE historical migration
+-- sequence from PR #181, including its later CHECK-constraint replacement.
+-- Runs only against the ephemeral PostgreSQL service in GitHub Actions.
+
 \set ON_ERROR_STOP on
 
 DO $$
@@ -8,8 +10,6 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN CREATE ROLE authenticated NOLOGIN; END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN CREATE ROLE service_role NOLOGIN; END IF;
 END $$;
-
-CREATE SCHEMA IF NOT EXISTS public;
 
 CREATE TABLE public.sowia_paypal_webhook_events (
     event_id text primary key,
@@ -20,8 +20,16 @@ CREATE TABLE public.sowia_paypal_webhook_events (
     processing_status text not null default 'received'
         check (processing_status in ('received', 'processed', 'ignored', 'failed'))
 );
+
 ALTER TABLE public.sowia_paypal_webhook_events ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.sowia_paypal_webhook_events FROM anon, authenticated;
+
+-- This ALTER is present later in the SAME historical foundation migration.
+ALTER TABLE public.sowia_paypal_webhook_events
+    DROP CONSTRAINT IF EXISTS sowia_paypal_webhook_events_processing_status_check;
+ALTER TABLE public.sowia_paypal_webhook_events
+    ADD CONSTRAINT sowia_paypal_webhook_events_processing_status_check
+    CHECK (processing_status IN ('received', 'processing', 'processed', 'ignored', 'failed'));
 
 CREATE OR REPLACE FUNCTION public.claim_sowia_paypal_webhook_event(
     p_event_id text,
@@ -62,8 +70,10 @@ REVOKE ALL ON FUNCTION public.claim_sowia_paypal_webhook_event(text, text, text)
 GRANT EXECUTE ON FUNCTION public.claim_sowia_paypal_webhook_event(text, text, text)
     TO service_role;
 
--- Verify the intended permission boundary.
 DO $$
+DECLARE
+  claimed boolean;
+  status_value text;
 BEGIN
   IF NOT (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.sowia_paypal_webhook_events'::regclass) THEN
     RAISE EXCEPTION 'RLS is not enabled';
@@ -76,38 +86,53 @@ BEGIN
   END IF;
   IF has_function_privilege('anon', 'public.claim_sowia_paypal_webhook_event(text,text,text)', 'EXECUTE')
      OR has_function_privilege('authenticated', 'public.claim_sowia_paypal_webhook_event(text,text,text)', 'EXECUTE') THEN
-    RAISE EXCEPTION 'Client/public EXECUTE unexpectedly granted';
+    RAISE EXCEPTION 'Client EXECUTE unexpectedly granted';
   END IF;
   IF NOT has_function_privilege('service_role', 'public.claim_sowia_paypal_webhook_event(text,text,text)', 'EXECUTE') THEN
     RAISE EXCEPTION 'service_role cannot execute claim RPC';
   END IF;
-END $$;
 
--- Critical regression probe: the historical function inserts status=processing,
--- but the historical CHECK constraint does not permit that value.
--- Treat the expected constraint violation as a passing detection of the defect.
-DO $$
-DECLARE
-  observed_check_violation boolean := false;
-BEGIN
-  BEGIN
-    PERFORM public.claim_sowia_paypal_webhook_event(
-      'synthetic-event-0001', 'PAYMENT.CAPTURE.COMPLETED', 'synthetic-resource-0001'
-    );
-  EXCEPTION WHEN check_violation THEN
-    observed_check_violation := true;
-  END;
-
-  IF NOT observed_check_violation THEN
-    RAISE EXCEPTION 'Expected CHECK violation was not observed; re-review source fixture';
+  claimed := public.claim_sowia_paypal_webhook_event(
+    'synthetic-event-0001', 'PAYMENT.CAPTURE.COMPLETED', 'synthetic-resource-0001'
+  );
+  IF claimed IS DISTINCT FROM true THEN
+    RAISE EXCEPTION 'First event claim should return true';
   END IF;
 
-  IF EXISTS (
-    SELECT 1 FROM public.sowia_paypal_webhook_events
-    WHERE event_id = 'synthetic-event-0001'
-  ) THEN
-    RAISE EXCEPTION 'Failed claim unexpectedly left a webhook row';
+  SELECT processing_status INTO status_value
+  FROM public.sowia_paypal_webhook_events WHERE event_id = 'synthetic-event-0001';
+  IF status_value IS DISTINCT FROM 'processing' THEN
+    RAISE EXCEPTION 'First claim did not persist processing status';
+  END IF;
+
+  claimed := public.claim_sowia_paypal_webhook_event(
+    'synthetic-event-0001', 'PAYMENT.CAPTURE.COMPLETED', 'synthetic-resource-0001'
+  );
+  IF claimed IS DISTINCT FROM false THEN
+    RAISE EXCEPTION 'Duplicate in-progress event must not be claimed twice';
+  END IF;
+
+  UPDATE public.sowia_paypal_webhook_events
+  SET processing_status = 'failed'
+  WHERE event_id = 'synthetic-event-0001';
+
+  claimed := public.claim_sowia_paypal_webhook_event(
+    'synthetic-event-0001', 'PAYMENT.CAPTURE.COMPLETED', 'synthetic-resource-0001'
+  );
+  IF claimed IS DISTINCT FROM true THEN
+    RAISE EXCEPTION 'Failed event should be reclaimable';
+  END IF;
+
+  UPDATE public.sowia_paypal_webhook_events
+  SET processing_status = 'processed', processed_at = now()
+  WHERE event_id = 'synthetic-event-0001';
+
+  claimed := public.claim_sowia_paypal_webhook_event(
+    'synthetic-event-0001', 'PAYMENT.CAPTURE.COMPLETED', 'synthetic-resource-0001'
+  );
+  IF claimed IS DISTINCT FROM false THEN
+    RAISE EXCEPTION 'Processed event must not be reclaimed';
   END IF;
 END $$;
 
-SELECT 'PASS: client permissions are restricted; historical first-claim CHECK mismatch reproduced' AS result;
+SELECT 'PASS: full historical status constraint permits processing; first claim, duplicate, failed retry and processed terminal state verified' AS result;
