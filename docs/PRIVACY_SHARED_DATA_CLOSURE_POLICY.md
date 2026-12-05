@@ -80,3 +80,8 @@ Avant d'écrire une migration ou une fonction :
 - Aucun compte réel ni aucune donnée métier n'a été supprimé ou consulté.
 - Aucun secret, clé, certificat ou paramètre de déploiement n'a été lu ou modifié.
 - `main`, Render, Supabase hébergé et l'import PDF restent intacts.
+
+
+## Vérification du schéma réel TEST
+
+Les colonnes, nullabilités, contraintes et triggers des tables prioritaires ont été examinés en lecture seule dans `docs/PRIVACY_SHARED_SCHEMA_CONSTRAINT_AUDIT.md`. Plusieurs rôles participants sont NOT NULL : aucune stratégie de nullification générique n'est possible. Les transferts de rôle et clôtures métier nécessitent donc des décisions séparées. Aucun contenu de ligne métier n'a été lu et aucune mutation n'a été exécutée.
