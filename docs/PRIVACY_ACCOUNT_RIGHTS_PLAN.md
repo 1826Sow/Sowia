@@ -107,3 +107,8 @@ L'inventaire du catalogue `SOWIA - TEST` est enregistré dans `docs/PRIVACY_AUTH
 ## Politique conservatoire des données partagées
 
 La proposition de traitement par catégorie est documentée dans `docs/PRIVACY_SHARED_DATA_CLOSURE_POLICY.md`. Elle impose la préservation par défaut des objets multi-utilisateurs, interdit les transferts ou suppressions implicites et place en revue manuelle les références qui ne peuvent pas être résolues sans risque. Ce document est une règle de conception uniquement ; aucune suppression ni modification de schéma n'est implémentée.
+
+
+## Couverture actuelle de l'export personnel
+
+La revue de code et les lacunes confirmées sont consignées dans `docs/PRIVACY_EXPORT_COVERAGE_GAPS.md`. Le module exporte actuellement 10 tables allowlistées et les PDF privés de l'espace sélectionné, mais ne couvre pas encore GLOBAL, Business Club, Night Exchange, abonnements/paiements, analytics et journaux pertinents. Le workflow `47573438532` a exécuté les 4 tests existants de l'export avec succès. Cette réussite confirme le filtrage propriétaire/espace et les limites testées, pas l'exhaustivité RGPD. Aucun export réel ni accès aux données hébergées n'a été effectué.
