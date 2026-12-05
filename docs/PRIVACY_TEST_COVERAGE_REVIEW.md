@@ -110,3 +110,12 @@ La fonction exige que chaque ligne d'inventaire soit explicitement rattachée au
 **Vérification locale du comportement :** six contrôles ciblés exécutés sur la logique du module ont réussi. Cette vérification ciblée ne remplace pas l'exécution de la suite pytest du dépôt dans son environnement CI verrouillé. Aucun test réseau Supabase n'a été lancé.
 
 Cette brique n'est pas branchée à l'application et ne déclenche aucun effacement. Elle ne constitue pas encore une fonctionnalité de fermeture de compte.
+
+
+## 9. Pré-vol SQL en lecture seule pour les contraintes de fermeture
+
+Ajout de `tests/integration/account_deletion_preflight_readonly.sql`. Ce script ne contient que des lectures des catalogues PostgreSQL : présence/RLS des tables ciblées, définition des clés étrangères et de leurs actions ON DELETE, définitions des triggers et fonctions associées, politiques RLS et privilèges des rôles clients. Il ne crée aucun objet temporaire et n'exécute aucun DML/DDL.
+
+**Limite importante :** la documentation du dépôt décrit des tests d'intégration Supabase réels, mais aucun harnais PostgreSQL local réutilisable n'a été trouvé aux chemins examinés. Le projet de test n'a pas été interrogé. Ce script est donc un outil de collecte préalable, pas un test exécuté ni une preuve de conformité. Il doit être exécuté manuellement uniquement dans le projet dédié SOW IA - TEST, puis ses résultats doivent être examinés avant d'écrire des tests transactionnels.
+
+**Rectification du statut de l'étape précédente :** six tests unitaires ont été écrits, mais leur exécution réelle n'a pas été effectuée dans cette session. Leur présence et leur contenu ont été vérifiés sur GitHub ; ils ne doivent pas être décrits comme « réussis » tant qu'une exécution pytest réelle ne l'a pas confirmé.
