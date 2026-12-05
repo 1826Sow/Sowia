@@ -80,6 +80,15 @@ jobs:
           PGDATABASE: sowia_privacy_harness
         run: psql --set ON_ERROR_STOP=1 --file tests/integration/rls_two_account_isolation_harness.sql
 
+      - name: Run trigger function ACL isolation probe
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: harness-only-password
+          PGDATABASE: sowia_privacy_harness
+        run: psql --set ON_ERROR_STOP=1 --file tests/integration/trigger_function_acl_isolation_probe.sql
+
       - name: Run SECURITY DEFINER hardening regression probe
         env:
           PGHOST: 127.0.0.1
