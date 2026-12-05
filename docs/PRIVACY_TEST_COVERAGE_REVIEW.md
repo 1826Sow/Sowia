@@ -151,3 +151,14 @@ Ne pas implémenter encore de suppression complète de compte ni de tests destru
 Ajout de `docs/PRIVACY_POSTGRES_ISOLATED_TEST_DESIGN.md`. Le document définit un environnement local jetable sans réseau Supabase, des utilisateurs synthétiques A/B, dix scénarios PG-01 à PG-10, les assertions transactionnelles et les critères de rapprochement entre migrations sources et schéma observé. Il intègre les risques constatés lors du pré-vol réel, notamment les FK RESTRICT, les registres immuables, le cas `SET NULL` potentiellement bloqué par un trigger UPDATE et l'absence de `sowia_financial_transactions` dans le projet TEST.
 
 Ce livrable est une conception, pas une exécution de tests. Aucun conteneur PostgreSQL n'a été lancé et aucune donnée Supabase n'a été modifiée.
+
+
+## 12. Harnais FK des objets partagés — exécuté
+
+Le probe `tests/integration/shared_data_fk_behavior_probe.sql` est désormais exécuté dans le workflow PostgreSQL jetable. Le run `47573234760` est terminé avec succès ; toutes les étapes du job sont vertes, y compris les 12 tests unitaires de fermeture, l'isolation RLS synthétique, les probes de concurrence, ACL, FK immuable et durcissement SECURITY DEFINER.
+
+Le probe partagé confirme quatre comportements SQL synthétiques : NOT NULL refuse la nullification d'un participant ; SET NULL sur un reviewer nullable conserve la ligne ; NO ACTION bloque la suppression d'un invitant référencé ; CASCADE supprime l'objet bilatéral complet. Ce dernier comportement impose un blocage de fermeture Auth tant qu'une règle sûre n'est pas définie.
+
+Run : https://github.com/1826Sow/Sowia/actions/runs/47573234760
+
+**Limite :** tests PostgreSQL synthétiques uniquement. Aucun test de suppression via Supabase/PostgREST, aucune donnée métier hébergée modifiée et aucun déploiement.
