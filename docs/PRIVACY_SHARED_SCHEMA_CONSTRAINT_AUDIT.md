@@ -60,3 +60,23 @@ La prochaine étape technique doit être un harnais PostgreSQL jetable reproduis
 - Aucune DDL/DML, migration, suppression, modification de trigger, policy ou privilège.
 - Production, Render, secrets, clés, certificats et paramètres sensibles non consultés.
 - Branche `main`, import PDF et correctifs existants non modifiés.
+
+
+## Exécution du harnais FK partagé — 2026-12-05
+
+Le probe synthétique `tests/integration/shared_data_fk_behavior_probe.sql` a été ajouté au workflow PostgreSQL jetable. Le run GitHub Actions `47573234760` s'est terminé avec la conclusion `success`. Les étapes suivantes ont toutes réussi :
+
+- 12 tests unitaires de la machine d'état de fermeture ;
+- probe de cycle de vie PayPal et de contrainte historique ;
+- 20 revendications concurrentes pour un même événement (un gagnant) ;
+- harnais synthétique d'isolation RLS à deux comptes ;
+- probe ACL du trigger ;
+- probe FK des objets partagés ;
+- reproduction du conflit FK SET NULL / trigger append-only ;
+- probe de durcissement SECURITY DEFINER.
+
+Le test FK partagé confirme les comportements SQL synthétiques attendus : une colonne participant NOT NULL refuse NULL ; une FK SET NULL sur un reviewer nullable préserve l'offre ; une référence NO ACTION bloque la suppression de l'invitant ; les FK CASCADE suppriment la ligne bilatérale entière. Ce dernier résultat confirme pourquoi l'orchestrateur de fermeture doit bloquer cette voie tant qu'une disposition métier sûre n'existe pas.
+
+Run : https://github.com/1826Sow/Sowia/actions/runs/47573234760
+
+**Limite :** succès du harnais synthétique, pas preuve d'un parcours complet via Supabase/PostgREST et pas validation des règles métier réelles. Aucun compte hébergé n'a été supprimé ni modifié.
