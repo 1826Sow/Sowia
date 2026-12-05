@@ -74,3 +74,8 @@ Run : https://github.com/1826Sow/Sowia/actions/runs/47573766291
 L'écran Paramètres de `app.py` a également été corrigé sur la branche de revue : il annonce maintenant explicitement que l'export actuel n'est pas exhaustif et nomme les familles qui restent à intégrer (GLOBAL, Business Club, Night Exchange, abonnements/paiements et certains journaux). Le libellé précédent « export complet » en cas d'erreur a été supprimé. Aucune logique de téléchargement ou de stockage n'a été modifiée.
 
 Ces modifications sont sur `feature/privacy-account-rights` uniquement ; aucune fusion, publication ni mise en production.
+
+
+Contrôle de non-régression après correction de la copie Paramètres : le run `47573865065` a de nouveau exécuté les 8 tests d'export et tous les probes SQL isolés avec succès. Cela vérifie que la modification de texte dans `app.py` n'a pas cassé le workflow automatisé ; ce n'est pas un test de déploiement de l'interface Streamlit.
+
+Run : https://github.com/1826Sow/Sowia/actions/runs/47573865065
