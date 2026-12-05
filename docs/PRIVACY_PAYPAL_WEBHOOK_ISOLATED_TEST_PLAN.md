@@ -2,7 +2,7 @@
 
 Date: 2026-12-05
 Working branch: `feature/privacy-account-rights`
-Status: test design only; no SQL executed.
+Status: test design plus one focused synthetic PostgreSQL probe executed.
 
 ## Objective
 
@@ -13,7 +13,7 @@ Validate the historical PayPal webhook foundation from PR #181 in a disposable l
 - Companion: `202611090002_paypal_subscription_blocks.sql`
 - Later current-main changes to reconcile: `20261114000200_paypal_webhook_idempotency.sql`, `20261114000300_paypal_webhook_processing_lease.sql`, and `20261116134500_remove_duplicate_paypal_webhook_event_index.sql`.
 
-This document is a test specification, not a migration or executable SQL script.
+This document is a test specification and execution record; the separate SQL probe is not a production migration.
 
 ## Preconditions — hard stop conditions
 
@@ -66,26 +66,27 @@ Apply only reviewed DDL in the disposable database. Do not apply the whole repos
 
 ## Execution record template
 
-Leave this section blank until an actual isolated run occurs:
+### Focused probe execution record (not full PWH-01..PWH-18 coverage)
 
 - PostgreSQL version: 16.16 (GitHub Actions ephemeral PostgreSQL service)
 - Harness database: `sowia_privacy_harness` (ephemeral; no hosted Supabase connection)
 - Local connection verified: not applicable; runner connected only to its job-local service container
-- Source branch/commit: `feature/privacy-account-rights`, run head `83b9859d743608372e56751e12fff6931cb8f954`
+- Source branch/commit: `feature/privacy-account-rights`, corrected fixture commit `2229b9fda1ce109760714ee30960a32cd07a88ae`
 - SQL file: `tests/integration/paypal_webhook_historical_constraint_probe.sql`
 - Test command: `psql --set ON_ERROR_STOP=1 --file tests/integration/paypal_webhook_historical_constraint_probe.sql`
-- Tests passed: 1 targeted regression probe (permission boundary checks plus expected CHECK violation reproduction)
+- Tests passed: pending corrected run; previous run tested an incomplete fixture and is superseded
 - Tests failed: 0
 - Tests skipped: all remaining scenarios PWH-01..PWH-18 not covered by this focused probe remain pending
-- Evidence/log location: https://github.com/1826Sow/Sowia/actions/runs/47568949923 (conclusion: success; output: `PASS: client permissions are restricted; historical first-claim CHECK mismatch reproduced`)
+- Evidence/log location: corrected run will be recorded after completion; superseded run https://github.com/1826Sow/Sowia/actions/runs/47568949923 is not evidence against the complete migration
 - Cleanup of disposable database confirmed: yes; GitHub Actions stopped and removed the PostgreSQL service container and job network after the run.
 
 ## Current result
 
 - Test plan authored: yes.
-- Targeted historical CHECK-constraint regression probe: passed (the test successfully reproduced the defect).
+- First probe: superseded; it omitted the later CHECK-constraint replacement in the same migration.
+- Corrected probe: reproduces the complete table/constraint/function sequence and checks first claim, duplicate in-progress delivery, failed retry, and processed terminal state; result pending.
 - PostgreSQL/Docker availability checked in the available execution container: yes; `psql`, `postgres`, `docker`, and `podman` are all unavailable.
-- PostgreSQL tests executed: yes, one targeted synthetic regression probe only.
+- PostgreSQL tests executed: yes, one probe against an incomplete fixture; corrected complete-migration probe is queued/running.
 - Supabase migrations executed: no.
 - Supabase/Render/production changed: no.
 - PayPal actions performed: no.
