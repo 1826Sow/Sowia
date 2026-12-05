@@ -83,7 +83,7 @@ Leave this section blank until an actual isolated run occurs:
 ## Current result
 
 - Test plan authored: yes.
-- PostgreSQL/Docker availability checked: no.
+- PostgreSQL/Docker availability checked in the available execution container: yes; `psql`, `postgres`, `docker`, and `podman` are all unavailable.
 - PostgreSQL tests executed: no.
 - Supabase migrations executed: no.
 - Supabase/Render/production changed: no.
