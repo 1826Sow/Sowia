@@ -135,4 +135,7 @@ BEGIN
   END IF;
 END $$;
 
+INSERT INTO public.sowia_paypal_webhook_events(event_id, event_type, resource_id, processing_status)
+VALUES ('synthetic-concurrent-claim-0001', 'PAYMENT.CAPTURE.COMPLETED', 'synthetic-resource-concurrent-0001', 'received');
+
 SELECT 'PASS: full historical status constraint permits processing; first claim, duplicate, failed retry and processed terminal state verified' AS result;
