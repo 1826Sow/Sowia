@@ -141,4 +141,39 @@ END $$;
 INSERT INTO public.sowia_paypal_webhook_events(event_id, event_type, resource_id, processing_status)
 VALUES ('synthetic-concurrent-claim-0001', 'PAYMENT.CAPTURE.COMPLETED', 'synthetic-resource-concurrent-0001', 'received');
 
+INSERT INTO public.sowia_paypal_webhook_events(
+  event_id, event_type, resource_id, processing_status, processing_started_at
+)
+VALUES (
+  'synthetic-stale-lease-0001', 'PAYMENT.CAPTURE.COMPLETED',
+  'synthetic-resource-stale-lease-0001', 'processing', now() - interval '11 minutes'
+);
+
+DO $
+DECLARE
+  affected integer;
+BEGIN
+  UPDATE public.sowia_paypal_webhook_events
+  SET processing_started_at = now()
+  WHERE event_id = 'synthetic-stale-lease-0001'
+    AND processing_status = 'processing'
+    AND processing_started_at < now() - interval '10 minutes';
+  GET DIAGNOSTICS affected = ROW_COUNT;
+  IF affected <> 1 THEN
+    RAISE EXCEPTION 'Stale processing lease should be reclaimed exactly once; affected=%', affected;
+  END IF;
+
+  UPDATE public.sowia_paypal_webhook_events
+  SET processing_started_at = now()
+  WHERE event_id = 'synthetic-stale-lease-0001'
+    AND processing_status = 'processing'
+    AND processing_started_at < now() - interval '10 minutes';
+  GET DIAGNOSTICS affected = ROW_COUNT;
+  IF affected <> 0 THEN
+    RAISE EXCEPTION 'Fresh processing lease must not be reclaimed; affected=%', affected;
+  END IF;
+END $;
+
+SELECT 'PASS: stale processing lease reclaimed once; fresh lease protected from immediate reclaim' AS result;
+
 SELECT 'PASS: full historical status constraint permits processing; first claim, duplicate, failed retry and processed terminal state verified' AS result;
