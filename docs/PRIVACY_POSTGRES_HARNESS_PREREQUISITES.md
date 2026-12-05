@@ -72,3 +72,38 @@ Define a safe, reproducible prerequisite review before running account-deletion 
 ## Go/no-go
 
 **NO-GO for executing the migration chain** until the missing base migrations for webhook events and entitlements are located and reviewed, and the local disposable database environment is positively identified.
+
+
+## Addendum — webhook foundation DDL recovered (2026-12-05)
+
+The missing source has now been located in the historical GitHub branch `feat/paypal-subscription-foundation`, PR #181 (still open and not merged at the time of review):
+
+- Source migration: `supabase/migrations/202611090001_paypal_subscription_foundation.sql`
+- Companion block-table migration: `supabase/migrations/202611090002_paypal_subscription_blocks.sql`
+- PR: https://github.com/1826Sow/Sowia/pull/181
+
+The first migration creates `sowia_paypal_webhook_events`, enables RLS, revokes `anon` and `authenticated` table privileges, and defines `claim_sowia_paypal_webhook_event(text,text,text)`. The function is `SECURITY DEFINER`, uses `search_path = public`, revokes execution from `public`, `anon`, and `authenticated`, and grants execution to `service_role`.
+
+This resolves the source-code dependency gap, but not deployment provenance. The migration is not in current `main`, and the earlier read-only SOWIA TEST catalog/migration-history check did not find the event table or this foundation migration. Do not infer that production has or has not applied it.
+
+### Revised go/no-go
+
+- **Source DDL lookup:** complete.
+- **Dependency closure for a faithful harness:** still requires review of the exact entitlement base schema and the companion subscription-block table, plus the later processing-lease migration.
+- **Execution:** still NO-GO until a disposable local PostgreSQL instance is positively identified and guarded. No hosted Supabase project may be substituted.
+
+### Required isolated tests before any deployment discussion
+
+1. **Database guard:** refuse to run unless the database is explicitly named for the disposable harness; verify local/loopback connection and record PostgreSQL version.
+2. **Privileges:** prove `anon` and `authenticated` cannot SELECT/INSERT/UPDATE/DELETE the event table and cannot execute the claim RPC; prove only the intended server role can execute it.
+3. **Function hardening:** review the `SECURITY DEFINER` owner, fully qualified object references, effective search path, and default privileges. The current `search_path = public` is a review item, not an accepted security conclusion.
+4. **Input validation:** reject null, empty, and overlong event IDs; test null/overlong event type and resource ID behavior as well.
+5. **Atomic claim:** first claim succeeds; a duplicate while processing returns false; a processed/ignored event cannot be reclaimed; a failed event can be reclaimed according to the intended retry policy.
+6. **Concurrency:** two concurrent sessions claiming the same event must produce exactly one successful claim.
+7. **State constraints:** only documented statuses are accepted; `processing` is accepted after the status-constraint extension; invalid values fail.
+8. **Lease recovery:** test stale processing rows and concurrent recovery using synthetic timestamps, without modifying production data.
+9. **RLS and service access:** verify RLS is enabled and client roles have no policies/grants; separately verify the intended server role can perform the required operations.
+10. **Retention/deletion interaction:** determine a documented retention period for webhook receipts and ensure account deletion does not erase operational/financial evidence contrary to approved retention rules.
+
+All tests must use synthetic event IDs and synthetic user UUIDs, with transaction rollback or a newly created disposable database. Do not disable RLS, triggers, constraints, or permissions to make a test pass. Do not run the historical migration against any connected Supabase project.
+
