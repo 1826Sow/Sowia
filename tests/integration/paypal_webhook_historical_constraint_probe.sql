@@ -21,6 +21,9 @@ CREATE TABLE public.sowia_paypal_webhook_events (
         check (processing_status in ('received', 'processed', 'ignored', 'failed'))
 );
 
+ALTER TABLE public.sowia_paypal_webhook_events
+    ADD COLUMN processing_started_at timestamptz;
+
 ALTER TABLE public.sowia_paypal_webhook_events ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.sowia_paypal_webhook_events FROM anon, authenticated;
 
