@@ -53,3 +53,13 @@ Run : https://github.com/1826Sow/Sowia/actions/runs/47573438532
 Ne pas élargir automatiquement l'allowlist. Pour chaque catégorie supplémentaire, établir d'abord les colonnes, l'identité propriétaire, le périmètre workspace, les relations multi-utilisateurs, les règles RLS, les contraintes FK et les données de tiers. Ajouter ensuite une catégorie à la fois avec tests de non-divulgation A/B et pagination.
 
 **Limites de cette revue :** revue statique du module et tests avec faux client ; aucun enregistrement réel n'a été lu, aucun export réel n'a été généré, aucune base hébergée ni aucun stockage hébergé n'a été modifié.
+
+
+## Renforcement des tests de stockage — 2026-12-05
+
+Trois tests de non-régression supplémentaires ont été ajoutés dans `tests/test_personal_data_export.py` :
+- arrêt explicite si une liste Storage atteint la limite de 1 000 objets, afin de ne pas produire un export tronqué ;
+- refus d'un chemin PDF qui ne commence pas par le préfixe du compte authentifié, sans téléchargement ;
+- refus d'un contenu téléchargé qui ne possède pas une signature PDF valide.
+
+Exécution du workflow après cet ajout : `47573714356` — en attente au moment de la rédaction. Ces tests sont écrits, mais ne sont pas déclarés réussis avant la fin du run.
