@@ -93,6 +93,15 @@ jobs:
           PGDATABASE: sowia_privacy_harness
         run: psql --set ON_ERROR_STOP=1 --file tests/integration/trigger_function_acl_isolation_probe.sql
 
+      - name: Run synthetic shared-data FK behavior probe
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: harness-only-password
+          PGDATABASE: sowia_privacy_harness
+        run: psql --set ON_ERROR_STOP=1 --file tests/integration/shared_data_fk_behavior_probe.sql
+
       - name: Run immutable audit FK SET NULL interaction probe
         env:
           PGHOST: 127.0.0.1
