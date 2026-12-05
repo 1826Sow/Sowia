@@ -113,3 +113,42 @@ Ne pas créer une simple fonction qui exécute `DELETE FROM auth.users`. Le parc
 - Aucun déploiement et aucune fusion dans `main`.
 
 Ce document est un inventaire technique de travail, pas une politique de confidentialité destinée à publication et pas une certification de conformité.
+
+
+## 10. Compléments issus de l'examen des triggers, RPC et Storage
+
+### Storage
+Les trois politiques observées sur `storage.objects` autorisent la lecture, l'insertion et la suppression uniquement dans le bucket `sowia-files`, avec un chemin commençant par l'UUID du compte. Les espaces autorisés sont `personal` et `professional`, ce dernier étant soumis à un contrôle d'accès. Le futur processus serveur devra respecter cette convention de chemin et vérifier les objets réels avant suppression.
+
+### Suppressions ciblées déjà présentes
+Deux fonctions SQL de suppression ont été repérées :
+- `sowia_delete_my_conversation` : exige `auth.uid()`, vérifie l'espace de travail et supprime la conversation appartenant à l'utilisateur.
+- `sowia_delete_my_agent_conversation` : exige `auth.uid()`, vérifie l'agent, l'espace et le propriétaire avant suppression.
+
+Elles confirment l'existence de droits de suppression ciblés, mais ne constituent pas une suppression globale du compte.
+
+### Données financières immuables
+Des triggers renforcent explicitement l'immutabilité :
+- `sowia_nex_ledger` et `sowia_nex_revenue_ledger` rejettent UPDATE et DELETE.
+- `sowia_nex_trades` rejette UPDATE et DELETE.
+- `sowia_financial_transactions` protège les écritures PayPal contre la suppression et la réaffectation de leur nature.
+
+C'est une contrainte technique majeure : il ne faut ni désactiver ces triggers ni contourner les contraintes FK pour faciliter la fermeture d'un compte. Le traitement devra être conçu avec une stratégie de conservation légitime et de minimisation/anonymisation lorsque cela est autorisé, puis validé juridiquement.
+
+### RPC privilégiées et déclencheurs
+Le projet comprend des fonctions `SECURITY DEFINER` et des triggers pour les suppressions ciblées, la gouvernance, les notifications, les événements PayPal et les écritures financières. Toute nouvelle fonction privilégiée devra :
+- dériver l'utilisateur de `auth.uid()` ou d'une session vérifiée côté serveur ;
+- fixer un `search_path` sûr ;
+- valider strictement les identifiants et les périmètres ;
+- ne jamais accepter un `user_id` arbitraire fourni par le client comme preuve d'identité ;
+- limiter les privilèges EXECUTE et être testée avec des comptes distincts.
+
+## 11. Risques bloquants avant implémentation
+
+1. **NEX / marché virtuel :** les écritures comptables et transactions sont protégées contre suppression et certaines clés étrangères utilisent RESTRICT. Un parcours de suppression ne peut pas être conçu comme une cascade générique.
+2. **Données collaboratives :** messages, demandes, projets et contributions impliquent parfois plusieurs utilisateurs. Il faut définir ce qui est retiré, conservé ou anonymisé sans supprimer les données des autres participants.
+3. **PayPal :** l'abonnement doit être annulé ou arrêté proprement, et les éléments de preuve de paiement traités selon les obligations applicables.
+4. **Storage :** supprimer les fichiers du compte avant la suppression Auth, en vérifiant chaque chemin et les références.
+5. **RPC et triggers :** les fonctions SECURITY DEFINER et triggers doivent être inclus dans la revue de sécurité ; les protections d'immutabilité doivent rester actives.
+
+Aucune de ces protections ne doit être modifiée sans tests isolés et revue dédiée.
