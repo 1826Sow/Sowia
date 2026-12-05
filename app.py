@@ -9228,7 +9228,7 @@ elif page == "Paramètres":
     if cloud_mode and current_user is not None and supabase_client is not None:
         export_workspace = st.session_state.get("workspace_id", "personal")
         st.caption(
-            "Téléchargez une copie JSON des données accessibles dans votre espace "
+            "Téléchargez une copie JSON des données actuellement prises en charge dans votre espace "
             + ("Professionnel" if export_workspace == "professional" else "Personnel")
             + ". Les mots de passe, secrets, jetons et données de paiement sont exclus."
         )
@@ -9250,7 +9250,7 @@ elif page == "Paramètres":
                 st.session_state.pop("sowia_personal_data_export_payload", None)
                 st.session_state.pop("sowia_personal_data_export_name", None)
                 st.session_state.pop("sowia_personal_data_export_workspace", None)
-                st.error("Impossible de préparer l’export complet. Vérifiez l’accès à vos données et à vos documents PDF, puis réessayez.")
+                st.error("Impossible de préparer l’export. Vérifiez l’accès à vos données et à vos documents PDF, puis réessayez.")
         if st.session_state.get("sowia_personal_data_export_workspace") != export_workspace:
             st.session_state.pop("sowia_personal_data_export_payload", None)
             st.session_state.pop("sowia_personal_data_export_name", None)
@@ -9268,9 +9268,10 @@ elif page == "Paramètres":
                 use_container_width=True,
             )
         st.caption(
-            "L’export inclut les données structurées et les PDF privés de l’espace sélectionné "
-            "(dans la limite technique de 50 Mo au total). Les données détenues par des prestataires "
-            "et certaines données techniques ne sont pas incluses."
+            "Cet export couvre les catégories actuellement intégrées et les PDF privés de l’espace sélectionné "
+            "(dans la limite technique de 50 Mo au total). Il n’est pas encore exhaustif : les données "
+            "GLOBAL, Business Club, Night Exchange, abonnements/paiements et certains journaux ne sont "
+            "pas encore intégrés. Les données de prestataires et celles de tiers sont également exclues."
         )
     else:
         st.info("Connectez-vous à votre compte SOW IA pour préparer un export de vos données.")
