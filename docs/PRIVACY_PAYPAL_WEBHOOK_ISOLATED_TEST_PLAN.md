@@ -74,19 +74,19 @@ Apply only reviewed DDL in the disposable database. Do not apply the whole repos
 - Source branch/commit: `feature/privacy-account-rights`, corrected fixture commit `2229b9fda1ce109760714ee30960a32cd07a88ae`
 - SQL file: `tests/integration/paypal_webhook_historical_constraint_probe.sql`
 - Test command: `psql --set ON_ERROR_STOP=1 --file tests/integration/paypal_webhook_historical_constraint_probe.sql`
-- Tests passed: pending corrected run; previous run tested an incomplete fixture and is superseded
+- Tests passed: 1 focused probe; full migration constraint and claim lifecycle assertions passed
 - Tests failed: 0
 - Tests skipped: all remaining scenarios PWH-01..PWH-18 not covered by this focused probe remain pending
-- Evidence/log location: corrected run will be recorded after completion; superseded run https://github.com/1826Sow/Sowia/actions/runs/47568949923 is not evidence against the complete migration
+- Evidence/log location: https://github.com/1826Sow/Sowia/actions/runs/47569169492 (conclusion: success; output: `PASS: full historical status constraint permits processing; first claim, duplicate, failed retry and processed terminal state verified`). Superseded run https://github.com/1826Sow/Sowia/actions/runs/47568949923 is not evidence against the complete migration
 - Cleanup of disposable database confirmed: yes; GitHub Actions stopped and removed the PostgreSQL service container and job network after the run.
 
 ## Current result
 
 - Test plan authored: yes.
 - First probe: superseded; it omitted the later CHECK-constraint replacement in the same migration.
-- Corrected probe: reproduces the complete table/constraint/function sequence and checks first claim, duplicate in-progress delivery, failed retry, and processed terminal state; result pending.
+- Corrected probe: passed against an ephemeral PostgreSQL 16 database; reproduces the complete table/constraint/function sequence and checks first claim, duplicate in-progress delivery, failed retry, processed terminal state, RLS and client/server grants.
 - PostgreSQL/Docker availability checked in the available execution container: yes; `psql`, `postgres`, `docker`, and `podman` are all unavailable.
-- PostgreSQL tests executed: yes, one probe against an incomplete fixture; corrected complete-migration probe is queued/running.
+- PostgreSQL tests executed: yes, one focused probe against the complete historical status-constraint/function sequence; broader PWH-01..PWH-18 coverage remains pending.
 - Supabase migrations executed: no.
 - Supabase/Render/production changed: no.
 - PayPal actions performed: no.
