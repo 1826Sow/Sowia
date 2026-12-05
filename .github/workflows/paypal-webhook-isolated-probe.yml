@@ -28,10 +28,11 @@ jobs:
     steps:
       - name: Check out isolated review branch
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - name: Run pure account-closure state-machine unit tests
+      - name: Run pure account-closure and personal-data export unit tests
         run: |
-          python -m pip install --disable-pip-version-check pytest
+          python -m pip install --disable-pip-version-check pytest pypdf
           python -m pytest -q tests/test_privacy_account_closure_state.py
+          python -m unittest discover -s tests -p 'test_personal_data_export.py' -v
       - name: Install PostgreSQL client
         run: |
           sudo apt-get update
