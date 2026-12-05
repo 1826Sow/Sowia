@@ -144,3 +144,10 @@ La table `public.sowia_financial_transactions` n'apparaît pas dans l'inventaire
 Ne pas implémenter encore de suppression complète de compte ni de tests destructifs sur les données Night Exchange. La fermeture Auth doit être bloquée proprement lorsqu'un utilisateur est référencé par un historique financier, un registre immuable, un événement append-only ou un audit partagé, jusqu'à ce qu'une règle de conservation/anonymisation validée juridiquement et techniquement existe. Les tests de suppression devront utiliser un schéma jetable isolé avec données synthétiques, vérifier explicitement les échecs FK/trigger, les SET NULL bloqués et la reprise idempotente ; ils ne devront jamais contourner ces protections.
 
 **Portée :** pré-vol réel en lecture seule sur le projet TEST uniquement. Aucun test multi-comptes, aucun test de suppression, aucun DDL/DML, aucun changement de migration, aucun accès au projet de production et aucun déploiement n'ont été effectués.
+
+
+## 11. Conception des tests PostgreSQL isolés
+
+Ajout de `docs/PRIVACY_POSTGRES_ISOLATED_TEST_DESIGN.md`. Le document définit un environnement local jetable sans réseau Supabase, des utilisateurs synthétiques A/B, dix scénarios PG-01 à PG-10, les assertions transactionnelles et les critères de rapprochement entre migrations sources et schéma observé. Il intègre les risques constatés lors du pré-vol réel, notamment les FK RESTRICT, les registres immuables, le cas `SET NULL` potentiellement bloqué par un trigger UPDATE et l'absence de `sowia_financial_transactions` dans le projet TEST.
+
+Ce livrable est une conception, pas une exécution de tests. Aucun conteneur PostgreSQL n'a été lancé et aucune donnée Supabase n'a été modifiée.
