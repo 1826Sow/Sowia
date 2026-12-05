@@ -75,3 +75,20 @@ Statut : cadrage initial, non déployé. Cette note est préparatoire ; elle ne 
 - Aucun changement des secrets ou paramètres d'hébergement.
 - Aucun déploiement ni publication sur Google Play.
 - Aucune déclaration de conformité définitive avant audit et validation.
+
+
+## Complément — orchestration de fermeture de compte
+
+Une spécification détaillée de machine d'états a été ajoutée dans `docs/PRIVACY_ACCOUNT_CLOSURE_STATE_MACHINE.md` (commit `a1320afcdd5b2354d6c529204fa6c247eb1622b8`).
+
+Elle formalise :
+- réauthentification et demande Web sans énumération de comptes ;
+- export préalable et inventaire dry-run ;
+- suivi idempotent des actions externes PayPal ;
+- suppression par liste d'autorisation des données privées et fichiers ;
+- revue distincte des contenus partagés et des journaux financiers ;
+- blocage contrôlé en cas de FK ou d'événement append-only ;
+- suppression Auth en toute dernière étape ;
+- reprise après interruption, traçabilité minimale et critères de tests AC-01 à AC-15.
+
+Cette spécification ne constitue pas une implémentation. Elle n'ajoute aucune fonction destructive et n'autorise aucune migration hébergée. Les décisions de conservation, d'anonymisation et de traitement des preuves financières restent soumises à une revue juridique/comptable.
