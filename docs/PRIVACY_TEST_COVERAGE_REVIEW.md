@@ -119,3 +119,28 @@ Ajout de `tests/integration/account_deletion_preflight_readonly.sql`. Ce script 
 **Limite importante :** la documentation du dépôt décrit des tests d'intégration Supabase réels, mais aucun harnais PostgreSQL local réutilisable n'a été trouvé aux chemins examinés. Le projet de test n'a pas été interrogé. Ce script est donc un outil de collecte préalable, pas un test exécuté ni une preuve de conformité. Il doit être exécuté manuellement uniquement dans le projet dédié SOW IA - TEST, puis ses résultats doivent être examinés avant d'écrire des tests transactionnels.
 
 **Rectification du statut de l'étape précédente :** six tests unitaires ont été écrits, mais leur exécution réelle n'a pas été effectuée dans cette session. Leur présence et leur contenu ont été vérifiés sur GitHub ; ils ne doivent pas être décrits comme « réussis » tant qu'une exécution pytest réelle ne l'a pas confirmé.
+
+
+## 10. Pré-vol réel exécuté sur SOW IA - TEST (lecture seule)
+
+Le projet Supabase a été identifié par son nom `SOWIA - TEST`, région `eu-west-1`, état `ACTIVE_HEALTHY`. Les requêtes suivantes ont été exécutées via l'outil SQL du projet de test et n'ont utilisé que des SELECT sur les catalogues PostgreSQL et l'historique des migrations. Aucune ligne applicative n'a été lue, créée, modifiée ou supprimée.
+
+### Résultats constatés
+
+- Les tables observées `sowia_messages`, `sowia_memory_items`, `sowia_projects` et les tables Night Exchange recensées ont RLS activé. `FORCE ROW LEVEL SECURITY` est à false pour les tables retournées ; il ne faut donc pas confondre RLS activé et RLS forcé.
+- Les politiques des conversations, mémoires et projets combinent des règles propriétaire basées sur `auth.uid()` avec la barrière Professional pour l'espace professionnel. Les tables Night Exchange ont des règles de lecture conditionnées par propriétaire/participant et, selon la table, par le droit Professional.
+- Les privilèges listés pour les rôles `anon` et `authenticated` ne montrent aucun droit `anon` sur les tables Night Exchange examinées. `authenticated` n'a que SELECT sur les registres/positions/actions de marché examinés, avec INSERT/SELECT sur les événements de deal selon leurs politiques dédiées.
+- Les tables `sowia_nex_ledger`, `sowia_nex_revenue_ledger` et `sowia_nex_trades` ont des triggers bloquant UPDATE/DELETE ; les deux registres et les trades bloquent aussi TRUNCATE. `sowia_nex_deal_events` est append-only (UPDATE/DELETE refusés).
+- Plusieurs références Night Exchange vers `auth.users` sont `ON DELETE RESTRICT` : notamment les utilisateurs liés aux trades, aux deals, aux missions, aux événements de vérification, au ledger et aux classes de parts. Le ledger renvoie aussi vers les trades avec RESTRICT.
+- Des références d'audit GLOBAL vers `auth.users` utilisent le comportement par défaut NO ACTION (ex. acteur d'audit, utilisateur ayant invité un membre, créateur de jalon) ; elles peuvent empêcher la suppression de l'utilisateur tant qu'elles existent.
+- Point de vigilance supplémentaire : `sowia_nex_deal_events.actor_user_id` est déclaré `ON DELETE SET NULL`, mais la table possède un trigger qui rejette UPDATE et DELETE. L'action référentielle SET NULL peut donc elle-même être bloquée par le trigger. Cela doit être reproduit dans un environnement jetable avant toute conception de fermeture de compte ; ne pas neutraliser le trigger.
+
+### Écart de schéma à résoudre avant les tests financiers
+
+La table `public.sowia_financial_transactions` n'apparaît pas dans l'inventaire réel des tables du projet TEST ni dans les résultats de triggers/politiques/privilèges. L'historique de migrations du projet TEST commence à `20261116123012` et ne contient pas la migration du dépôt `20261110000100_sowia_financial_ledger.sql`. Le ledger financier PayPal décrit dans le dépôt n'est donc pas démontré comme déployé dans ce projet TEST. Il est interdit de conclure que ses triggers ou sa FK sont actifs dans TEST, et aucune migration n'a été appliquée pour combler cet écart.
+
+### Décision technique
+
+Ne pas implémenter encore de suppression complète de compte ni de tests destructifs sur les données Night Exchange. La fermeture Auth doit être bloquée proprement lorsqu'un utilisateur est référencé par un historique financier, un registre immuable, un événement append-only ou un audit partagé, jusqu'à ce qu'une règle de conservation/anonymisation validée juridiquement et techniquement existe. Les tests de suppression devront utiliser un schéma jetable isolé avec données synthétiques, vérifier explicitement les échecs FK/trigger, les SET NULL bloqués et la reprise idempotente ; ils ne devront jamais contourner ces protections.
+
+**Portée :** pré-vol réel en lecture seule sur le projet TEST uniquement. Aucun test multi-comptes, aucun test de suppression, aucun DDL/DML, aucun changement de migration, aucun accès au projet de production et aucun déploiement n'ont été effectués.
