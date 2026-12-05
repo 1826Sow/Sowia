@@ -162,3 +162,59 @@ Le workflow GitHub Actions `47571108260` est terminé avec la conclusion `succes
 - probe de durcissement SECURITY DEFINER : `search_path` vide, références qualifiées, EXECUTE limité et comportement idempotent.
 
 Ce succès valide les fixtures synthétiques et le fonctionnement du harness. Il ne valide pas les politiques réelles SOW IA via PostgREST et ne constitue pas un test de production. Les tests A/B sur le schéma hébergé TEST restent à planifier avec deux comptes jetables dédiés et une authentification contrôlée.
+
+
+## Alertes Supabase Security Advisor — analyse ciblée
+
+Le contrôle Supabase Security Issues du projet TEST a retourné un rapport complet avec les éléments suivants. Les constats ci-dessous ont été vérifiés dans les catalogues ; aucun correctif n'a été appliqué.
+
+### 1. Vue `sowia_global_profiles_public` — alerte critique générique SECURITY DEFINER
+
+Propriétés observées :
+- `security_barrier=true` ;
+- `security_invoker=false` (la vue s'exécute avec les privilèges de son propriétaire `postgres`) ;
+- SELECT accordé à `authenticated`, pas à `anon` ;
+- la vue ne projette que `public_id`, `display_name`, `app_name`, `organization`, `country`, `languages`, `website`, `short_description`, `verification_status`, `professional_sectors`, `specialties` ;
+- filtre : `is_published = true` et `verification_status <> 'suspended'`.
+
+La table source `sowia_global_profiles` a RLS activé et non forcé. Ses politiques observées autorisent la lecture de la table aux propriétaires de leur profil et aux administrateurs (claims `app_metadata`). La vue, en tant que vue SECURITY DEFINER, contourne ces politiques pour exposer le sous-ensemble public filtré aux utilisateurs authentifiés.
+
+**Évaluation :** le lint critique correspond à un vrai contournement de RLS au niveau de la vue, mais le but apparent est un annuaire GLOBAL de profils explicitement publiés. Le risque ne peut donc pas être qualifié de fuite avérée à partir du seul lint : les colonnes exposées sont un ensemble public limité, la vue exclut les profils non publiés et suspendus, et aucun SELECT anonyme n'est accordé. Il reste toutefois essentiel de confirmer que chaque colonne projetée est bien destinée à être publique et que les champs descriptifs ne contiennent pas de données confidentielles. Une bascule aveugle vers `security_invoker=true` risque de casser l'annuaire, car les politiques RLS de la table source ne donnent pas aux autres membres accès aux profils d'autrui. Ne pas modifier sans concevoir et tester une alternative qui préserve le besoin métier sans exposer la table source.
+
+Documentation Supabase signalée par le conseiller : https://supabase.com/docs/guides/database/database-linter?lint=0010_security_definer_view
+
+### 2. Fonction trigger `sowia_project_audit_insert()` — ACL PUBLIC
+
+Constats :
+- fonction `RETURNS trigger`, `SECURITY DEFINER`, propriétaire `postgres`, `search_path = ''` ;
+- ACL actuelle : EXECUTE accordé à `PUBLIC` et `service_role` ;
+- attachée uniquement à trois triggers : INSERT sur les contributions, INSERT sur les jalons, UPDATE du statut des jalons ;
+- `anon` n'a aucun droit d'écriture sur les tables source ; les policies d'insertion sont réservées à `authenticated` et vérifient l'identité via `auth.uid()` ainsi que l'appartenance/capacité de contribution.
+
+**Évaluation :** l'ACL PUBLIC est un droit trop large pour une fonction privilégiée et déclenche un avertissement Supabase. Comme la fonction est une fonction trigger, un appel RPC direct ne peut pas l'exécuter comme une fonction ordinaire ; toutefois, il est préférable de supprimer l'EXECUTE inutile à PUBLIC/anon/authenticated et de garder le droit serveur requis. La révocation du droit EXECUTE n'empêche normalement pas les triggers déjà créés de déclencher leur fonction : PostgreSQL vérifie le privilège au moment de la création du trigger, pas à chaque événement. Ce point fait l'objet d'un probe synthétique CI avant toute proposition de migration.
+
+Documentation Supabase signalée : https://supabase.com/docs/guides/database/database-linter?lint=0028_anon_security_definer_function_executable
+
+### 3. Protection contre les mots de passe compromis désactivée
+
+Le conseiller Auth indique que la vérification des mots de passe compromis via HaveIBeenPwned est désactivée. C'est un durcissement recommandé, mais l'activation doit être planifiée avec une vérification des versions Auth, des règles de mot de passe, du parcours de réinitialisation et des effets sur les connexions existantes. Aucune configuration Auth n'a été changée.
+
+Documentation Supabase : https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection
+
+### 4. Fonctions SECURITY DEFINER exécutables par authenticated
+
+Le conseiller signale 21 fonctions accessibles à `authenticated`. Ce constat est informatif, pas une vulnérabilité en soi : plusieurs RPC sont précisément des opérations applicatives destinées à l'utilisateur connecté. Elles doivent néanmoins conserver les contrôles d'identité `auth.uid()`, les contrôles de rôle/entitlement, les validations de paramètres, les références qualifiées et un `search_path` sûr. Les fonctions administratives et les fonctions serveur-only doivent être distinguées des RPC utilisateur ; ne pas révoquer en bloc, car cela casserait des fonctionnalités.
+
+## Nouveau test synthétique de durcissement ACL des triggers
+
+Ajout de `tests/integration/trigger_function_acl_isolation_probe.sql` et d'une étape correspondante dans le workflow CI isolé. Le test crée une fonction trigger SECURITY DEFINER synthétique, accorde d'abord EXECUTE à PUBLIC, crée le trigger, révoque EXECUTE à PUBLIC/anon/authenticated, conserve le droit service_role, puis vérifie que le trigger continue de s'exécuter sur INSERT.
+
+Résultat attendu : confirmer en PostgreSQL 16 éphémère que la révocation d'EXECUTE ne casse pas le déclenchement du trigger. Le résultat réel doit être vérifié dans GitHub Actions avant d'envisager une migration.
+
+## Mesures de protection
+
+- Aucun changement sur le projet Supabase TEST ou production.
+- Aucun changement de vue, fonction, ACL, policy RLS, Auth ou mot de passe.
+- Aucun compte de test ni donnée métier créé.
+- Aucune migration appliquée.
+- La correction éventuelle sera proposée comme migration additive distincte, après validation du probe et revue des dépendances.
