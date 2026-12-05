@@ -1,0 +1,55 @@
+# Export personnel — couverture et lacunes confirmées
+
+Date : 2026-12-05  
+Branche : `feature/privacy-account-rights`
+
+## Portée actuelle vérifiée dans le code
+
+Le module `personal_data_export.py` produit un JSON UTF-8 pour un utilisateur authentifié et un espace `personal` ou `professional`. Il applique une allowlist fixe de tables et filtre les lignes par `user_id`; les tables autres que les préférences sont aussi filtrées par `workspace_id`. La pagination SQL est de 500 lignes.
+
+Tables actuellement incluses :
+- `sowia_conversations`
+- `sowia_messages`
+- `sowia_memory_items`
+- `sowia_projects`
+- `sowia_agents`
+- `sowia_agent_memory_items`
+- `sowia_agent_conversations`
+- `sowia_agent_messages`
+- `sowia_growth_leads`
+- `sowia_user_preferences` (filtre propriétaire, sans filtre workspace)
+
+Le module inclut également les PDF privés listés dans le bucket `sowia-files` sous le préfixe du propriétaire et l'espace sélectionné. Les limites actuelles sont 10 Mo par document et 50 Mo cumulés ; au-delà de 1 000 objets dans un préfixe ou de 50 Mo cumulés, l'export échoue plutôt que de produire silencieusement un export incomplet.
+
+Le profil exporté se limite à l'identifiant et à l'adresse e-mail fournis par la session authentifiée. Les mots de passe, jetons, secrets, identifiants de paiement et données tierces sont explicitement exclus.
+
+## Couverture non démontrée / lacunes
+
+L'export n'est pas encore un export complet de toutes les données personnelles SOW IA. Les catégories suivantes ne figurent pas dans l'allowlist actuelle et doivent être cartographiées avant ajout :
+- profil étendu, paramètres et préférences non linguistiques ;
+- SOW IA GLOBAL : profils, connexions, messages privés, notifications, projets collaboratifs, membres, contributions, jalons, observations, alertes, analyses et audits ;
+- Business Club : profils, demandes, réunions, notifications, opportunités et événements ;
+- Night Exchange : offres, ordres, positions, portefeuilles, classes d'actions, transactions, propositions, missions et événements ;
+- abonnements, droits d'accès, paiements et historique transactionnel personnel ;
+- événements d'utilisation, statistiques, journaux de sécurité et journaux pertinents ;
+- métadonnées et fichiers éventuels non PDF, si de tels traitements existent.
+
+Cette liste est une liste de vérification issue de l'inventaire de schéma déjà réalisé ; elle ne signifie pas que chaque catégorie contient nécessairement des données personnelles pour chaque utilisateur. Les données d'autres membres, les éléments collaboratifs et les écritures financières immuables ne doivent pas être exportés sans règles de minimisation et de séparation des tiers.
+
+## Tests automatisés
+
+Le workflow GitHub Actions `47573438532` a exécuté avec succès les 4 tests existants de `tests/test_personal_data_export.py` :
+- export limité au propriétaire et à l'espace ;
+- rejet d'une identité absente ;
+- rejet d'un espace inconnu ;
+- sérialisation JSON UTF-8.
+
+Les tests vérifient les filtres `user_id` et `workspace_id`, la récupération du PDF privé et les exclusions sensibles.
+
+Run : https://github.com/1826Sow/Sowia/actions/runs/47573438532
+
+## Prochaine étape sûre
+
+Ne pas élargir automatiquement l'allowlist. Pour chaque catégorie supplémentaire, établir d'abord les colonnes, l'identité propriétaire, le périmètre workspace, les relations multi-utilisateurs, les règles RLS, les contraintes FK et les données de tiers. Ajouter ensuite une catégorie à la fois avec tests de non-divulgation A/B et pagination.
+
+**Limites de cette revue :** revue statique du module et tests avec faux client ; aucun enregistrement réel n'a été lu, aucun export réel n'a été généré, aucune base hébergée ni aucun stockage hébergé n'a été modifié.
