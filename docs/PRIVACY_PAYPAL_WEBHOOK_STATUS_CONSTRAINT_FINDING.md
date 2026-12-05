@@ -51,3 +51,21 @@ Le probe a réussi dans un PostgreSQL 16 éphémère. Le workflow GitHub Actions
 Aucune conclusion de défaut CHECK n'est retenue contre la migration complète. Les tests synthétiques ciblés de cycle de vie, de bail et de concurrence sont réussis. **NO-GO maintenu** pour toute fusion ou migration tant que la cohérence entre la branche PR, le code Edge Function et les schémas déployés n'est pas établie.
 
 Aucun changement n'a été appliqué à `main`, au PR #181, à Supabase, Render, aux secrets ou aux paiements. Aucun compte, événement réel ou donnée financière n'a été consulté. L'import PDF et les fonctionnalités existantes restent inchangés.
+
+
+## SECURITY DEFINER — revue de durcissement isolée
+
+Le DDL historique de PR #181 définit la fonction de claim avec `SECURITY DEFINER SET search_path = public`. Le corps actuellement examiné qualifie explicitement les objets applicatifs avec `public.`; la fonction intégrée `length` est fournie par `pg_catalog`. Les privilèges EXECUTE sont révoqués à `public`, `anon` et `authenticated`, puis accordés à `service_role`.
+
+Cette lecture ne démontre pas une exploitation possible. Elle identifie néanmoins un durcissement prudent : fixer un `search_path` vide et qualifier explicitement les fonctions intégrées, afin de réduire la dépendance au chemin de résolution des noms dans une fonction privilégiée.
+
+Un probe distinct a créé une copie synthétique de la fonction, sans remplacer le DDL historique, avec `SET search_path = ''`, références applicatives qualifiées et `pg_catalog.length/now`. Le test a vérifié :
+- la configuration effective `search_path=""` ;
+- le caractère `SECURITY DEFINER` ;
+- l'absence de droit EXECUTE pour PUBLIC, `anon` et `authenticated` ;
+- le droit EXECUTE pour `service_role` ;
+- la première réclamation acceptée et le doublon refusé.
+
+Résultat : **réussi** dans le PostgreSQL 16 éphémère, run GitHub Actions : https://github.com/1826Sow/Sowia/actions/runs/47570277835.
+
+Ce test valide une variante durcie dans un banc d'essai synthétique. Il ne prouve pas que le changement est compatible avec tous les environnements hébergés, ni qu'il a été déployé. La migration de PR #181 n'a pas été modifiée ; aucune migration n'a été appliquée à Supabase. Avant toute adoption, il faut vérifier le propriétaire réel de la fonction, les privilèges de schéma et la compatibilité avec la version déployée, puis faire relire la modification comme changement séparé.
