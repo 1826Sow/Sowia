@@ -102,3 +102,8 @@ Le modèle pur de transitions et ses 12 tests unitaires sont documentés dans `d
 ## Audit exhaustif des clés étrangères Auth
 
 L'inventaire du catalogue `SOWIA - TEST` est enregistré dans `docs/PRIVACY_AUTH_FOREIGN_KEY_CLOSURE_AUDIT.md`. Il met en évidence des cascades sur des lignes multi-utilisateurs (réunions, demandes et offres), ainsi que des références RESTRICT/NO ACTION bloquantes. La suppression Auth ne doit donc jamais être utilisée comme nettoyage générique.
+
+
+## Politique conservatoire des données partagées
+
+La proposition de traitement par catégorie est documentée dans `docs/PRIVACY_SHARED_DATA_CLOSURE_POLICY.md`. Elle impose la préservation par défaut des objets multi-utilisateurs, interdit les transferts ou suppressions implicites et place en revue manuelle les références qui ne peuvent pas être résolues sans risque. Ce document est une règle de conception uniquement ; aucune suppression ni modification de schéma n'est implémentée.
