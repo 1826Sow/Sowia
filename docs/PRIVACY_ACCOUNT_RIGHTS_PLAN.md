@@ -92,3 +92,8 @@ Elle formalise :
 - reprise après interruption, traçabilité minimale et critères de tests AC-01 à AC-15.
 
 Cette spécification ne constitue pas une implémentation. Elle n'ajoute aucune fonction destructive et n'autorise aucune migration hébergée. Les décisions de conservation, d'anonymisation et de traitement des preuves financières restent soumises à une revue juridique/comptable.
+
+
+## Vérification automatisée du garde-fou
+
+Le modèle pur de transitions et ses 12 tests unitaires sont documentés dans `docs/PRIVACY_ACCOUNT_CLOSURE_STATE_TESTS.md`. Exécution vérifiée : workflow GitHub Actions `47572526790`, résultat `success`, avec `12 passed`. Cette réussite concerne le modèle en mémoire et les probes synthétiques CI ; elle ne constitue pas un test de suppression Auth ni une validation des données réelles hébergées.
