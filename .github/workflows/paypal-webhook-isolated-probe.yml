@@ -1,0 +1,41 @@
+name: PayPal webhook isolated SQL regression probe
+
+on:
+  push:
+    branches:
+      - feature/privacy-account-rights
+
+permissions:
+  contents: read
+
+jobs:
+  historical-webhook-constraint-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: harness-only-password
+          POSTGRES_DB: sowia_privacy_harness
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d sowia_privacy_harness"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Check out isolated review branch
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Run read-only-source-derived synthetic SQL probe
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: harness-only-password
+          PGDATABASE: sowia_privacy_harness
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+          psql --set ON_ERROR_STOP=1 --file tests/integration/paypal_webhook_historical_constraint_probe.sql
