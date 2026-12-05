@@ -54,11 +54,11 @@ jobs:
           seq 1 20 | xargs -P 20 -I{} bash -c '
             psql --no-psqlrc --tuples-only --no-align --set=ON_ERROR_STOP=1 \
               --command="UPDATE public.sowia_paypal_webhook_events
-                SET processing_status='processing', processing_started_at=now()
-                WHERE event_id='synthetic-concurrent-claim-0001'
-                  AND (processing_status='received'
-                    OR (processing_status='processing'
-                      AND processing_started_at < now() - interval '10 minutes'))
+                SET processing_status=$processing$, processing_started_at=now()
+                WHERE event_id=$synthetic-concurrent-claim-0001$
+                  AND (processing_status=$received$
+                    OR (processing_status=$processing$
+                      AND processing_started_at < now() - interval $10 minutes$))
                 RETURNING event_id;" > "/tmp/webhook-claims/claim-{}.txt"
           '
           wins=$(grep -hc 'synthetic-concurrent-claim-0001' /tmp/webhook-claims/*.txt | awk '{s+=$1} END {print s+0}')
@@ -67,6 +67,6 @@ jobs:
           test "$wins" -eq 1
           test "$losses" -eq 19
           status=$(psql --no-psqlrc --tuples-only --no-align --set=ON_ERROR_STOP=1 \
-            --command="SELECT processing_status FROM public.sowia_paypal_webhook_events WHERE event_id='synthetic-concurrent-claim-0001';")
+            --command="SELECT processing_status FROM public.sowia_paypal_webhook_events WHERE event_id=$synthetic-concurrent-claim-0001$;")
           test "$status" = "processing"
           echo "PASS: exactly one of 20 concurrent conditional PATCH-equivalent claims won; event remains processing"
