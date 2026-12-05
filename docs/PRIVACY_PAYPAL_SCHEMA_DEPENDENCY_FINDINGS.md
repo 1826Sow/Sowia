@@ -19,27 +19,33 @@ The standalone file `supabase_entitlements_migration.sql` is not a base-table cr
 
 ### `sowia_paypal_webhook_events`
 
-The table creation statement was **not found** in the repository migration directory or in the targeted SQL files inspected.
+**Correction from the earlier repository search:** authoritative source DDL was subsequently recovered in PR #181, branch `feat/paypal-subscription-foundation`, file `supabase/migrations/202611090001_paypal_subscription_foundation.sql`. That migration creates the event table, enables RLS, revokes client table privileges, and defines the claim RPC. It also later replaces the initial status CHECK constraint to include `processing`. The complete migration is therefore internally consistent on that point.
 
-The Edge Function `supabase/functions/paypal-webhook/index.ts` does call the REST endpoint for `sowia_paypal_webhook_events` and uses fields including event ID and processing state. The repository contains later migrations that add a unique event-ID index and a processing lease column, but those are ALTER/INDEX operations and do not create the base table.
+PR #181 was last verified as open and unmerged. This source DDL is not part of current `main` on the evidence inspected, and it does not prove that the migration was deployed to any hosted Supabase project.
 
-The migration `20261116134500_remove_duplicate_paypal_webhook_event_index.sql` drops an index on that table; it also assumes the table already exists.
+The later migrations `20261114000200_paypal_webhook_idempotency.sql`, `20261114000300_paypal_webhook_processing_lease.sql`, and `20261116134500_remove_duplicate_paypal_webhook_event_index.sql` assume the base event table exists. The last removes a duplicate event-ID index; the processing-lease migration adds `processing_started_at` and performs a backfill UPDATE. These migrations must be tested in their exact order against a disposable database.
 
-Therefore the base table's authoritative DDL and complete column/constraint definitions remain unresolved. Do not invent a table definition from Edge Function usage or infer that the table is deployed.
+### Deployment reconciliation remains open
+
+- The SOWIA TEST migration history previously inspected did not include the PayPal foundation migration.
+- The TEST catalog previously inspected did not contain `sowia_paypal_webhook_events` or `sowia_financial_transactions`.
+- Production schema has not been inspected.
+- The Edge Function on current `main` uses REST INSERT plus conditional PATCH for idempotent event claims; it does not call the claim RPC from PR #181.
+- The PR migration's `SECURITY DEFINER SET search_path = public` requires a separate hardening review. This is a review item, not a finding of an exploitable vulnerability.
 
 ## Consequences for test harness
 
-- `sowia_entitlements` can be modeled from the base definition only after its full finalisation-script context and dependencies are reviewed; do not run the whole finalisation script in a test harness without isolating its sections and reviewing every dependency.
-- Webhook-event migration tests remain blocked until the true base-table DDL is located from a trustworthy source (e.g. a verified historical migration, schema dump from a disposable/local project, or reviewed project history).
-- The Supabase TEST migration history previously inspected does not include the repository PayPal/financial migration versions. The TEST catalog previously inspected did not contain `sowia_financial_transactions`.
-- No claim is made about production schema state.
+- The webhook base DDL is now available from PR #181 and has been reproduced in the ephemeral PostgreSQL 16 probe. The focused lifecycle, stale/fresh lease, and 20-session conditional-claim tests passed.
+- The harness does not yet cover the full PWH-01..PWH-18 matrix, real PostgREST behavior, hosted schema parity, or a full Edge Function crash/network-failure scenario.
+- Do not infer deployment from source DDL or from a synthetic harness.
+- Do not run the broad `FINALISATION_SOWIA.sql` script in a test harness without isolating and reviewing every dependency.
 
 ## Safety and execution status
 
-- Repository inspection only; no files or schemas in Supabase were changed.
-- No migration applied; no SQL DDL/DML executed.
+- Repository inspection and isolated synthetic PostgreSQL tests only.
+- No migration applied to Supabase; no hosted SQL DDL/DML executed in this investigation.
 - No application data queried or changed.
 - No secrets or service-role credentials read.
 - No production project inspected.
-- Local PostgreSQL/Docker harness not run.
-- Account-deletion implementation remains blocked pending authoritative schema reconciliation.
+- No PR merge, deployment, or change to `main`.
+- Account-deletion implementation remains blocked pending authoritative schema reconciliation and a complete deletion/retention design.
