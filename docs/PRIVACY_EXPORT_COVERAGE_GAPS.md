@@ -63,3 +63,14 @@ Trois tests de non-régression supplémentaires ont été ajoutés dans `tests/t
 - refus d'un contenu téléchargé qui ne possède pas une signature PDF valide.
 
 Exécution du workflow après cet ajout : `47573714356` — en attente au moment de la rédaction. Ces tests sont écrits, mais ne sont pas déclarés réussis avant la fin du run.
+
+
+## Résultat des tests renforcés et transparence de l'interface
+
+Le run GitHub Actions `47573766291` s'est terminé avec succès. Les **8 tests** de `tests/test_personal_data_export.py` ont réussi, y compris le test de pagination (501 lignes synthétiques, pages 0–499 puis 500–999), le refus d'un chemin hors propriétaire, le rejet d'un contenu non-PDF et l'arrêt au seuil de 1 000 objets Storage.
+
+Run : https://github.com/1826Sow/Sowia/actions/runs/47573766291
+
+L'écran Paramètres de `app.py` a également été corrigé sur la branche de revue : il annonce maintenant explicitement que l'export actuel n'est pas exhaustif et nomme les familles qui restent à intégrer (GLOBAL, Business Club, Night Exchange, abonnements/paiements et certains journaux). Le libellé précédent « export complet » en cas d'erreur a été supprimé. Aucune logique de téléchargement ou de stockage n'a été modifiée.
+
+Ces modifications sont sur `feature/privacy-account-rights` uniquement ; aucune fusion, publication ni mise en production.
