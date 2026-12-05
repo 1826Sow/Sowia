@@ -112,3 +112,8 @@ La proposition de traitement par catégorie est documentée dans `docs/PRIVACY_S
 ## Couverture actuelle de l'export personnel
 
 La revue de code et les lacunes confirmées sont consignées dans `docs/PRIVACY_EXPORT_COVERAGE_GAPS.md`. Le module exporte actuellement 10 tables allowlistées et les PDF privés de l'espace sélectionné, mais ne couvre pas encore GLOBAL, Business Club, Night Exchange, abonnements/paiements, analytics et journaux pertinents. Le workflow `47573438532` a exécuté les 4 tests existants de l'export avec succès. Cette réussite confirme le filtrage propriétaire/espace et les limites testées, pas l'exhaustivité RGPD. Aucun export réel ni accès aux données hébergées n'a été effectué.
+
+
+## Parcours utilisateur de suppression — lacune confirmée
+
+La revue ciblée de `app.py`, du client Android `SupabaseAuthClient.kt` et de l'arborescence des Edge Functions est documentée dans `docs/PRIVACY_ACCOUNT_DELETION_UI_GAP.md`. Aucun parcours complet de demande de fermeture n'a été identifié dans ces éléments. Le client Android expose une déconnexion et une suppression de note, mais pas de suppression de compte Auth. Il faut donc créer une demande publique vérifiée et un orchestrateur serveur ; ne jamais remplacer cela par un appel direct de suppression Auth depuis le client.
