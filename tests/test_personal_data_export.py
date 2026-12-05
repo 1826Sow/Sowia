@@ -151,5 +151,46 @@ class PersonalDataExportTests(unittest.TestCase):
                 _export_private_documents(client, User(), "personal")
 
 
+    def test_export_paginates_without_skipping_rows(self):
+        from personal_data_export import _fetch_owned_rows
+
+        class PageQuery:
+            def __init__(self):
+                self.bounds = None
+                self.filters = []
+
+            def select(self, columns):
+                return self
+
+            def eq(self, key, value):
+                self.filters.append((key, value))
+                return self
+
+            def order(self, *args, **kwargs):
+                return self
+
+            def range(self, start, end):
+                self.bounds = (start, end)
+                requested_ranges.append(self.bounds)
+                return self
+
+            def execute(self):
+                start, end = self.bounds
+                count = 500 if start == 0 else 1
+                return FakeResponse([{"row": start + index} for index in range(count)])
+
+        class PageClient:
+            def table(self, name):
+                return PageQuery()
+
+        requested_ranges = []
+        rows = _fetch_owned_rows(
+            PageClient(), "sowia_messages", "id, content",
+            "user-123", "personal"
+        )
+        self.assertEqual(len(rows), 501)
+        self.assertEqual(requested_ranges, [(0, 499), (500, 999)])
+
+
 if __name__ == "__main__":
     unittest.main()
