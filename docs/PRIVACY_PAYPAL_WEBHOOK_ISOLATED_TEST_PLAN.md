@@ -68,23 +68,24 @@ Apply only reviewed DDL in the disposable database. Do not apply the whole repos
 
 Leave this section blank until an actual isolated run occurs:
 
-- PostgreSQL version:
-- Harness database:
-- Local connection verified:
-- Source branch/commit:
-- SQL file checksums:
-- Test command:
-- Tests passed:
-- Tests failed:
-- Tests skipped:
-- Evidence/log location:
-- Cleanup of disposable database confirmed:
+- PostgreSQL version: 16.16 (GitHub Actions ephemeral PostgreSQL service)
+- Harness database: `sowia_privacy_harness` (ephemeral; no hosted Supabase connection)
+- Local connection verified: not applicable; runner connected only to its job-local service container
+- Source branch/commit: `feature/privacy-account-rights`, run head `83b9859d743608372e56751e12fff6931cb8f954`
+- SQL file: `tests/integration/paypal_webhook_historical_constraint_probe.sql`
+- Test command: `psql --set ON_ERROR_STOP=1 --file tests/integration/paypal_webhook_historical_constraint_probe.sql`
+- Tests passed: 1 targeted regression probe (permission boundary checks plus expected CHECK violation reproduction)
+- Tests failed: 0
+- Tests skipped: all remaining scenarios PWH-01..PWH-18 not covered by this focused probe remain pending
+- Evidence/log location: https://github.com/1826Sow/Sowia/actions/runs/47568949923 (conclusion: success; output: `PASS: client permissions are restricted; historical first-claim CHECK mismatch reproduced`)
+- Cleanup of disposable database confirmed: yes; GitHub Actions stopped and removed the PostgreSQL service container and job network after the run.
 
 ## Current result
 
 - Test plan authored: yes.
+- Targeted historical CHECK-constraint regression probe: passed (the test successfully reproduced the defect).
 - PostgreSQL/Docker availability checked in the available execution container: yes; `psql`, `postgres`, `docker`, and `podman` are all unavailable.
-- PostgreSQL tests executed: no.
+- PostgreSQL tests executed: yes, one targeted synthetic regression probe only.
 - Supabase migrations executed: no.
 - Supabase/Render/production changed: no.
 - PayPal actions performed: no.
