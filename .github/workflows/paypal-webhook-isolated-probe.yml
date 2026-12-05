@@ -28,14 +28,43 @@ jobs:
     steps:
       - name: Check out isolated review branch
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - name: Run read-only-source-derived synthetic SQL probe
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+      - name: Run historical constraint and claim lifecycle probe
         env:
           PGHOST: 127.0.0.1
           PGPORT: "5432"
           PGUSER: postgres
           PGPASSWORD: harness-only-password
           PGDATABASE: sowia_privacy_harness
+        run: psql --set ON_ERROR_STOP=1 --file tests/integration/paypal_webhook_historical_constraint_probe.sql
+      - name: Run 20 simultaneous claims for one synthetic event
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: harness-only-password
+          PGDATABASE: sowia_privacy_harness
+        shell: bash
         run: |
-          sudo apt-get update
-          sudo apt-get install --yes postgresql-client
-          psql --set ON_ERROR_STOP=1 --file tests/integration/paypal_webhook_historical_constraint_probe.sql
+          set -euo pipefail
+          mkdir -p /tmp/webhook-claims
+          seq 1 20 | xargs -P 20 -I{} bash -c '
+            psql --no-psqlrc --tuples-only --no-align --set=ON_ERROR_STOP=1 \
+              --command="SELECT public.claim_sowia_paypal_webhook_event(
+                '\''synthetic-concurrent-claim-0001'\'',
+                '\''PAYMENT.CAPTURE.COMPLETED'\'',
+                '\''synthetic-resource-concurrent-0001'\''
+              );" > "/tmp/webhook-claims/claim-{}.txt"
+          '
+          wins=$(grep -hxc 't' /tmp/webhook-claims/*.txt || true)
+          losses=$(grep -hxc 'f' /tmp/webhook-claims/*.txt || true)
+          echo "Concurrent claim wins: $wins; rejected duplicates: $losses"
+          test "$wins" -eq 1
+          test "$losses" -eq 19
+          status=$(psql --no-psqlrc --tuples-only --no-align --set=ON_ERROR_STOP=1 \
+            --command="SELECT processing_status FROM public.sowia_paypal_webhook_events WHERE event_id='synthetic-concurrent-claim-0001';")
+          test "$status" = "processing"
+          echo "PASS: exactly one of 20 concurrent claims won; event remains processing"
