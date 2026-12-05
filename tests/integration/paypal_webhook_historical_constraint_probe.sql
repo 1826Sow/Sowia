@@ -149,7 +149,7 @@ VALUES (
   'synthetic-resource-stale-lease-0001', 'processing', now() - interval '11 minutes'
 );
 
-DO $
+DO $lease$
 DECLARE
   affected integer;
 BEGIN
@@ -172,7 +172,7 @@ BEGIN
   IF affected <> 0 THEN
     RAISE EXCEPTION 'Fresh processing lease must not be reclaimed; affected=%', affected;
   END IF;
-END $;
+END $lease$;
 
 SELECT 'PASS: stale processing lease reclaimed once; fresh lease protected from immediate reclaim' AS result;
 
