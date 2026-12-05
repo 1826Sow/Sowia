@@ -1,0 +1,99 @@
+# SOW IA — Revue de couverture des tests pour les droits utilisateurs
+
+Date : 2026-12-05
+Branche examinée : `feature/privacy-account-rights`
+Nature : revue statique en lecture seule du dépôt. Aucun test réseau ni test sur Supabase n'a été exécuté pendant cette revue.
+
+## 1. Tests existants réutilisables
+
+| Fichier | Couverture observée | Limites |
+|---|---|---|
+| `tests/test_personal_data_export.py` | Export JSON, identité requise, espace valide, filtres propriétaire/espace, PDF privé synthétique et sérialisation UTF-8 | Faux client uniquement ; ne prouve pas l'exhaustivité réelle ni les permissions RLS |
+| `tests/test_agent_data_rights.py` | Mémoire privée filtrée par propriétaire/agent/espace ; refus d'une ligne absente ; RPC de suppression de conversation agent | Ne couvre pas la fermeture complète du compte |
+| `tests/integration/test_supabase_two_user_isolation.py` | Sessions authentifiées A/B ; isolation SELECT, refus d'usurpation INSERT, refus de suppression croisée pour messages et mémoires | Test réseau opt-in ; tables limitées ; pas de test d'effacement du compte |
+| `tests/integration/test_supabase_storage_two_user_isolation.py` | PDF privé : téléchargement propriétaire, refus d'accès/dépôt/suppression par B, nettoyage par A | Test réseau opt-in ; ne valide pas encore la suppression de tous les objets d'un compte |
+| `tests/integration/test_sowia_project_register_rls.py` | Isolation propriétaire du registre projets, refus d'usurpation et de modification croisée | Pas de droit DELETE ; archive la ligne synthétique |
+| `tests/integration/manual_professional_gate_two_account.sql` | Contrôle d'accès Professionnel avec transaction et ROLLBACK | Vérification manuelle ; pas un test de suppression |
+
+## 2. Contrôles de sûreté déjà présents
+
+- Les tests réseau refusent toute URL Supabase autre que le projet dédié de test `mrbmoavotzcuzvnhfjla`.
+- Ils exigent une confirmation explicite de projet de test et deux comptes distincts.
+- Ils utilisent des JWT de comptes de test et une clé publique ; aucun `service_role` n'est nécessaire.
+- Les redirections HTTP sont désactivées.
+- Les tests RLS sont marqués ignorés lorsque les variables de test manquent.
+- Les données synthétiques sont nettoyées par le propriétaire lorsque le droit DELETE existe ; les projets sans droit DELETE sont archivés.
+- Le workflow `.github/workflows/tests.yml` n'expose pas les secrets de test aux événements pull_request. Le job réel RLS est réservé aux pushes de confiance sur `main` ou `security/professional-access-gate`.
+
+## 3. Lacunes pour la fermeture complète d'un compte
+
+Aucun mécanisme de suppression globale du compte n'a été identifié dans les fichiers examinés. Les suppressions SQL existantes ciblent une conversation ou une conversation d'agent. L'export est partiel et ne couvre pas toutes les familles inventoriées.
+
+Les tests existants ne démontrent donc pas encore :
+- qu'un inventaire de suppression ne sélectionne que les lignes du propriétaire ;
+- qu'une simulation complète ne modifie aucune donnée ;
+- que tous les objets Storage du compte sont identifiés, sans suivre un préfixe trop large ;
+- que les contenus collaboratifs ne sont pas supprimés pour les autres membres ;
+- que les FK RESTRICT et triggers financiers provoquent un arrêt contrôlé ;
+- que les paiements/abonnements sont traités sans double annulation ;
+- que les sessions serveur, Auth, Android et WebView sont révoquées/nettoyées ;
+- que le processus est idempotent après une interruption ;
+- que les erreurs partielles sont visibles et reprenables ;
+- qu'un export complet est fourni avant fermeture.
+
+## 4. Séquence de tests à ajouter, sans toucher à la production
+
+### Phase 1 — tests unitaires sans réseau
+Ajouter des tests de fonctions pures pour :
+1. classifier une ligne en privée, partagée, financière ou système ;
+2. vérifier qu'un plan de suppression contient toujours l'ID propriétaire attendu ;
+3. refuser tout identifiant utilisateur fourni par le client qui diffère de l'identité authentifiée ;
+4. refuser toute opération sur une famille non classifiée ;
+5. s'assurer que les lignes financières immuables sont classées « conserver / revue », jamais « supprimer » ;
+6. s'assurer que les données partagées nécessitent une règle dédiée ;
+7. vérifier qu'un plan en mode simulation n'appelle aucune méthode DELETE, UPDATE, RPC destructive ou Storage remove ;
+8. vérifier qu'une reprise du même identifiant de demande n'applique pas deux fois les mêmes actions.
+
+### Phase 2 — tests Postgres isolés
+Utiliser le harnais PostgreSQL/Supabase déjà présent dans `tests/integration/postgres`, si son bootstrap reproduit bien les contraintes et triggers concernés. Les tests doivent créer des utilisateurs fictifs A/B et des données synthétiques. Ils doivent vérifier :
+- A ne lit, ne modifie ni ne supprime pas les lignes privées de B ;
+- la suppression des données privées de A n'affecte aucune ligne de B ;
+- une ligne collaborative A/B n'est pas supprimée sans règle de propriété explicite ;
+- les FK NEX RESTRICT bloquent la suppression de l'identité tant que le traitement financier n'est pas résolu ;
+- les triggers d'immutabilité continuent de refuser UPDATE/DELETE ;
+- toute erreur entraîne rollback ou un état de demande reprenable et explicite.
+
+### Phase 3 — tests réseau sur SOWIA - TEST uniquement
+Ne pas activer de nouveaux tests réseau avant d'avoir une implémentation testée localement. Toute extension doit conserver :
+- URL codée/validée strictement pour `mrbmoavotzcuzvnhfjla.supabase.co` ;
+- confirmation dédiée ;
+- deux comptes fictifs dédiés ;
+- clé publishable/anon uniquement ;
+- aucune redirection HTTP ;
+- aucune variable de production ;
+- aucun secret exposé sur pull_request ;
+- nettoyage des seules données synthétiques appartenant au test.
+
+Les tests réseau de suppression réelle ne doivent pas être créés tant que l'implémentation n'a pas un mode simulation, une liste blanche de tables et une stratégie explicite pour les données partagées/financières.
+
+## 5. Point de vigilance CI
+
+Le workflow de tests général déclenche les pushes sur `main`, `feat/**`, `fix/**` et `security/**`, ainsi que les pull requests vers `main`. La branche actuelle `feature/privacy-account-rights` ne correspond pas au motif `feat/**`. Il ne faut pas élargir le déclencheur uniquement pour ce travail sans décision séparée ; les tests peuvent être exécutés localement dans un environnement contrôlé ou via une branche de test explicitement prévue.
+
+Le job Supabase réel ne s'exécute pas sur la branche documentaire actuelle. Un résultat absent ou ignoré ne doit jamais être présenté comme une validation de sécurité.
+
+## 6. Décision de la revue
+
+**État : couverture partielle, aucun test de fermeture complète du compte.**
+
+La prochaine modification technique sûre est d'ajouter des tests unitaires purs pour le classificateur et le générateur de plan en mode simulation, après conception d'une interface qui ne possède aucun accès destructif. Aucun code de suppression globale, migration SQL, changement de workflow, modification de secrets ou appel réseau Supabase ne doit être ajouté à cette étape.
+
+## 7. Actions interdites pendant cette phase
+
+- Pas de test contre le projet de production `qegcopordeqjiechmbhg`.
+- Pas de `service_role` dans les tests, le client, le workflow ou le dépôt.
+- Pas de DELETE/UPDATE sur les données réelles.
+- Pas de modification des politiques RLS, triggers, contraintes FK ou bucket Storage.
+- Pas de modification des fonctions Auth ou de l'import PDF.
+- Pas de changement de secrets GitHub, de paramètres Render ou de configuration Supabase.
+- Pas de merge, PR ou déploiement sans autorisation explicite.
