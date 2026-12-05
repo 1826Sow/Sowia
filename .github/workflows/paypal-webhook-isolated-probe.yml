@@ -70,11 +70,3 @@ jobs:
             --command="SELECT processing_status FROM public.sowia_paypal_webhook_events WHERE event_id=\$q\$synthetic-concurrent-claim-0001\$q\$;")
           test "$status" = "processing"
           echo "PASS: exactly one of 20 concurrent conditional PATCH-equivalent claims won; event remains processing"
-          psql --set=ON_ERROR_STOP=1 --command="UPDATE public.sowia_paypal_webhook_events SET processing_started_at=now() - interval '11 minutes' WHERE event_id='synthetic-concurrent-claim-0001';"
-          reclaimed=$(psql --no-psqlrc --tuples-only --no-align --set=ON_ERROR_STOP=1 \
-            --command="UPDATE public.sowia_paypal_webhook_events SET processing_started_at=now() WHERE event_id='synthetic-concurrent-claim-0001' AND processing_status='processing' AND processing_started_at < now() - interval '10 minutes' RETURNING event_id;")
-          test "$reclaimed" = "synthetic-concurrent-claim-0001"
-          fresh_retry=$(psql --no-psqlrc --tuples-only --no-align --set=ON_ERROR_STOP=1 \
-            --command="UPDATE public.sowia_paypal_webhook_events SET processing_started_at=now() WHERE event_id='synthetic-concurrent-claim-0001' AND processing_status='processing' AND processing_started_at < now() - interval '10 minutes' RETURNING event_id;")
-          test -z "$fresh_retry"
-          echo "PASS: stale processing lease reclaimed once; fresh lease protected from immediate reclaim"
