@@ -97,3 +97,8 @@ Cette spécification ne constitue pas une implémentation. Elle n'ajoute aucune 
 ## Vérification automatisée du garde-fou
 
 Le modèle pur de transitions et ses 12 tests unitaires sont documentés dans `docs/PRIVACY_ACCOUNT_CLOSURE_STATE_TESTS.md`. Exécution vérifiée : workflow GitHub Actions `47572526790`, résultat `success`, avec `12 passed`. Cette réussite concerne le modèle en mémoire et les probes synthétiques CI ; elle ne constitue pas un test de suppression Auth ni une validation des données réelles hébergées.
+
+
+## Audit exhaustif des clés étrangères Auth
+
+L'inventaire du catalogue `SOWIA - TEST` est enregistré dans `docs/PRIVACY_AUTH_FOREIGN_KEY_CLOSURE_AUDIT.md`. Il met en évidence des cascades sur des lignes multi-utilisateurs (réunions, demandes et offres), ainsi que des références RESTRICT/NO ACTION bloquantes. La suppression Auth ne doit donc jamais être utilisée comme nettoyage générique.
