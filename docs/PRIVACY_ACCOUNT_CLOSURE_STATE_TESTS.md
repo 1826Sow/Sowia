@@ -28,4 +28,9 @@ Aucune base de données, API, fonction Auth, Storage, PayPal, fichier utilisateu
 
 Commande prévue : `pytest -q tests/test_privacy_account_closure_state.py`.
 
-Résultat : à renseigner après exécution réelle. Aucun résultat n'est présumé.
+Résultat vérifié le 2026-12-05 :
+- Workflow GitHub Actions : [47572526790](https://github.com/1826Sow/Sowia/actions/runs/47572526790) — `completed / success`.
+- Pytest : `12 passed in 0.03s`.
+- Les étapes SQL déjà présentes dans le même workflow ont également réussi : cycle de vie PayPal synthétique, 20 revendications concurrentes (1 gagnante / 19 rejetées), isolation RLS A/B synthétique, ACL de fonction trigger, conflit FK SET NULL sur événement immuable et durcissement SECURITY DEFINER.
+
+Le premier lancement du workflow (run 47572328740) a échoué parce que la commande pytest était placée avant le checkout Git : le fichier de test n'était donc pas présent sur le runner. L'ordre des étapes a été corrigé dans le commit `5e162b9d82fc0a341eb5ba6753bca2fd2b811f2a`, puis le run 47572526790 a passé toutes les étapes. Aucun code applicatif n'a été exécuté contre Supabase hébergé.
