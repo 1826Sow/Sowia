@@ -117,3 +117,27 @@ Une lecture statique supplémentaire a porté sur les fonctions privilégiées e
 ### Limites de cette lecture
 
 Cette revue ne remplace pas des tests d'autorisation avec deux utilisateurs synthétiques A/B. Elle ne confirme pas la provenance opérationnelle des claims administrateur, la configuration Auth complète, ni les droits de chaque table appelée. Le résultat de recherche catalogue précédent ne doit pas être interprété comme une preuve qu'aucune fonction ne contient de SQL dynamique : `sowia_has_professional_access` en contient une occurrence paramétrée et liée.
+
+
+## Harness synthétique d'isolation RLS A/B
+
+Un test séparé a été ajouté dans `tests/integration/rls_two_account_isolation_harness.sql` et intégré au workflow GitHub Actions exécuté sur PostgreSQL 16 éphémère.
+
+Le scénario crée uniquement des tables `harness_*` et deux identités UUID synthétiques. Il simule `auth.uid()` à partir du paramètre de session JWT de test et vérifie :
+- visibilité privée limitée au propriétaire ;
+- absence de lecture des données privées de l'autre compte ;
+- lecture d'un enregistrement explicitement partagé au participant ;
+- impossibilité pour le participant de supprimer un enregistrement dont il n'est pas propriétaire ;
+- suppression possible de sa propre donnée privée ;
+- intégrité finale des lignes restantes.
+
+**Important :** ce test valide le comportement de politiques RLS synthétiques, pas les politiques réelles de SOW IA. Les policies exactes du schéma TEST doivent encore être exercées avec deux utilisateurs de test dédiés et des appels PostgREST authentifiés. Aucune identité ni donnée réelle n'a été créée ou utilisée.
+
+### Historique de vérification
+
+- Premier essai du nouveau test : échec avant l'exécution des assertions, car le probe PayPal précédent avait déjà créé les rôles PostgreSQL `anon` et `authenticated` dans le même conteneur. Ce n'était pas un échec de sécurité RLS.
+- Correctif appliqué : le harness crée désormais ces rôles uniquement s'ils n'existent pas déjà.
+- Nouvelle exécution après correctif : GitHub Actions run `47570951325`, statut en cours au moment de la rédaction. Résultat final à confirmer avant de considérer le test réussi.
+- Les étapes précédentes de ce workflow (cycle PayPal synthétique et 20 revendications concurrentes) avaient réussi avant l'échec de démarrage du harness RLS.
+
+Aucune modification de code applicatif, de migration Supabase, de politique RLS hébergée ou de données de production.
