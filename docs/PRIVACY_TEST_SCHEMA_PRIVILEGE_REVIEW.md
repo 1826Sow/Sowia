@@ -149,4 +149,16 @@ La première exécution après correction du bootstrap a atteint les assertions 
 
 Le fixture a été corrigé : la troisième ligne partagée appartient désormais au compte fictif C et est destinée à C uniquement. B ne doit donc pas la voir. Le scénario A/B/C reste entièrement synthétique.
 
-Nouvelle exécution déclenchée par le commit `82bdb69b648145649c9ec06440b4fcc83e64fd3c` ; résultat à vérifier avant de déclarer les assertions réussies.
+Nouvelle exécution déclenchée par le commit `82bdb69b648145649c9ec06440b4fcc83e64fd3c` : **réussie** (GitHub Actions run `47571108260`). Les étapes du workflow, y compris le harness A/B, les 20 revendications concurrentes et le probe SECURITY DEFINER, sont toutes terminées avec succès.
+
+
+### Résultat final du contrôle combiné
+
+Le workflow GitHub Actions `47571108260` est terminé avec la conclusion `success`. Les étapes suivantes ont toutes réussi dans le conteneur PostgreSQL 16 éphémère :
+
+- reproduction du cycle de vie historique PayPal et de la contrainte de statut ;
+- 20 sessions PostgreSQL concurrentes : un seul gagnant pour la revendication d'un événement synthétique ;
+- harness RLS synthétique A/B/C : cloisonnement des lignes privées, visibilité d'un partage autorisé, refus de suppression par un participant non propriétaire et suppression de sa propre ligne ;
+- probe de durcissement SECURITY DEFINER : `search_path` vide, références qualifiées, EXECUTE limité et comportement idempotent.
+
+Ce succès valide les fixtures synthétiques et le fonctionnement du harness. Il ne valide pas les politiques réelles SOW IA via PostgREST et ne constitue pas un test de production. Les tests A/B sur le schéma hébergé TEST restent à planifier avec deux comptes jetables dédiés et une authentification contrôlée.
