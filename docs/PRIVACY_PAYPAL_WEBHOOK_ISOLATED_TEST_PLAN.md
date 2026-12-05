@@ -74,10 +74,10 @@ Apply only reviewed DDL in the disposable database. Do not apply the whole repos
 - Source branch/commit: `feature/privacy-account-rights`, corrected fixture commit `2229b9fda1ce109760714ee30960a32cd07a88ae`
 - SQL file: `tests/integration/paypal_webhook_historical_constraint_probe.sql`
 - Test command: `psql --set ON_ERROR_STOP=1 --file tests/integration/paypal_webhook_historical_constraint_probe.sql`
-- Tests passed: 1 focused probe; full migration constraint and claim lifecycle assertions passed
-- Tests failed: 0
+- Tests passed: 1 complete fixture/lifecycle probe; 1 lease recovery probe; 20-way conditional claim concurrency test (exactly 1 winner, 19 rejected)
+- Tests failed: 0 in the final corrected run (earlier harness iterations failed and were corrected; they are not counted as successful evidence)
 - Tests skipped: all remaining scenarios PWH-01..PWH-18 not covered by this focused probe remain pending
-- Evidence/log location: https://github.com/1826Sow/Sowia/actions/runs/47569169492 (conclusion: success; output: `PASS: full historical status constraint permits processing; first claim, duplicate, failed retry and processed terminal state verified`). Superseded run https://github.com/1826Sow/Sowia/actions/runs/47568949923 is not evidence against the complete migration
+- Evidence/log location: https://github.com/1826Sow/Sowia/actions/runs/47569803762 (conclusion: success; complete lifecycle, stale/fresh lease, and 20-way concurrent conditional claim checks). Earlier lifecycle-only run: https://github.com/1826Sow/Sowia/actions/runs/47569169492.
 - Cleanup of disposable database confirmed: yes; GitHub Actions stopped and removed the PostgreSQL service container and job network after the run.
 
 ## Current result
@@ -85,8 +85,10 @@ Apply only reviewed DDL in the disposable database. Do not apply the whole repos
 - Test plan authored: yes.
 - First probe: superseded; it omitted the later CHECK-constraint replacement in the same migration.
 - Corrected probe: passed against an ephemeral PostgreSQL 16 database; reproduces the complete table/constraint/function sequence and checks first claim, duplicate in-progress delivery, failed retry, processed terminal state, RLS and client/server grants.
+- Concurrent conditional claim test: 20 independent psql sessions targeted one synthetic event; exactly one returned the event row and 19 returned no row.
+- Lease test: an event with an 11-minute-old processing timestamp was reclaimed once; a fresh lease was not reclaimed.
 - PostgreSQL/Docker availability checked in the available execution container: yes; `psql`, `postgres`, `docker`, and `podman` are all unavailable.
-- PostgreSQL tests executed: yes, one focused probe against the complete historical status-constraint/function sequence; broader PWH-01..PWH-18 coverage remains pending.
+- PostgreSQL tests executed: yes, focused complete-migration lifecycle, lease and 20-session concurrency probes; broader PWH-01..PWH-18 coverage remains pending.
 - Supabase migrations executed: no.
 - Supabase/Render/production changed: no.
 - PayPal actions performed: no.
