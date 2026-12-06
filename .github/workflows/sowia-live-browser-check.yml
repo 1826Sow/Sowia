@@ -79,14 +79,10 @@ jobs:
               { index: 5, language: "العربية", expectedText: "مساحتك الشخصية الآمنة." }
             ];
             const waitForStreamlitIdle = async () => {
-              // Streamlit can render the previous page while a widget-triggered
-              // rerun is still executing. Its visible Stop control is not exposed
-              // as a native button in every Streamlit build, so wait on visible text.
-              await page.getByText("Stop", { exact: true }).waitFor({
-                state: "hidden",
-                timeout: 60000
-              });
-              await page.waitForTimeout(500);
+              // A matching heading can appear before Streamlit has finished
+              // updating every widget. Allow the full script rerun to settle
+              // before checking labels, fields, and recovery controls.
+              await page.waitForTimeout(5000);
             };
             const chooseLanguageByStableOrder = async index => {
               const selector = page.getByRole("combobox").first();
