@@ -12,6 +12,35 @@ _MAX_DOCUMENT_EXPORT_BYTES = 50 * 1024 * 1024
 _ALLOWED_WORKSPACES = {"personal", "professional"}
 _PAGE_SIZE = 500
 
+# Additional account-owned areas. Shared audit/message rows and provider webhook
+# payloads are intentionally excluded; only rows directly owned by this user are exported.
+_ADDITIONAL_EXPORT_TABLES = {
+    "global_profile": (
+        "sowia_global_profiles",
+        "id, public_id, display_name, app_name, organization, country, languages, website, short_description, is_published, verification_status, verified_at, created_at, updated_at, professional_sectors, specialties",
+        "user_id",
+        None,
+    ),
+    "global_projects": (
+        "sowia_global_projects",
+        "id, title, objective, country, target_date, success_metric, description, status, created_at, updated_at",
+        "owner_id",
+        None,
+    ),
+    "night_exchange_apps": (
+        "sowia_night_exchange_apps",
+        "id, app_name, country, timezone, categories, services_offered, services_wanted, night_start, night_end, status, verified_at, created_at, updated_at, owner_verification_status, application_verification_status, security_review_status, publisher_signature_status",
+        "user_id",
+        "workspace_id",
+    ),
+    "night_exchange_events": (
+        "sowia_night_exchange_events",
+        "id, app_id, event_type, created_at",
+        "user_id",
+        "workspace_id",
+    ),
+}
+
 # Fixed allowlist: table names and columns are never user-controlled.
 _EXPORT_TABLES = {
     "conversations": ("sowia_conversations", "id, session_id, title, created_at, updated_at"),
@@ -41,13 +70,16 @@ def _workspace_id(value):
     return workspace
 
 
-def _fetch_owned_rows(client, table_name, columns, owner_id, workspace):
+def _fetch_owned_rows(
+    client, table_name, columns, owner_id, workspace,
+    owner_column="user_id", workspace_column="workspace_id",
+):
     rows = []
     offset = 0
     while True:
-        query = client.table(table_name).select(columns).eq("user_id", owner_id)
-        if table_name != "sowia_user_preferences":
-            query = query.eq("workspace_id", workspace)
+        query = client.table(table_name).select(columns).eq(owner_column, owner_id)
+        if workspace_column:
+            query = query.eq(workspace_column, workspace)
         order_column = "updated_at" if table_name == "sowia_user_preferences" else "created_at"
         page = query.order(order_column, desc=False).range(
             offset, offset + _PAGE_SIZE - 1
@@ -127,6 +159,12 @@ def build_personal_data_export(client, user, workspace_id="personal"):
         key: _fetch_owned_rows(client, table, columns, owner_id, workspace)
         for key, (table, columns) in _EXPORT_TABLES.items()
     }
+    for key, (table, columns, owner_column, workspace_column) in _ADDITIONAL_EXPORT_TABLES.items():
+        data[key] = _fetch_owned_rows(
+            client, table, columns, owner_id, workspace,
+            owner_column=owner_column,
+            workspace_column=workspace_column,
+        )
     data["private_documents"] = _export_private_documents(client, user, workspace)
     return {
         "format": "sowia-personal-data-export",
