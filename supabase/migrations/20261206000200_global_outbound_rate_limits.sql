@@ -20,8 +20,6 @@ CREATE INDEX IF NOT EXISTS global_outbound_rate_events_actor_action_time_idx
 ALTER TABLE sowia_private.global_outbound_rate_events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE sowia_private.global_outbound_rate_events FORCE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE sowia_private.global_outbound_rate_events FROM PUBLIC, anon, authenticated;
-GRANT ALL ON TABLE sowia_private.global_outbound_rate_events TO service_role;
-GRANT USAGE, SELECT ON SEQUENCE sowia_private.global_outbound_rate_events_id_seq TO service_role;
 
 CREATE OR REPLACE FUNCTION sowia_private.enforce_global_outbound_rate_limit(p_action text)
 RETURNS void
@@ -211,6 +209,7 @@ BEGIN
 END;
 $function$;
 
+-- No direct table or helper grants are given to client roles or service_role.
 -- Existing authenticated RPC grants and all RLS policies remain unchanged.
 -- No response/cancel RPC is throttled. Do not apply until this proposal is reviewed
 -- against the exact TEST schema and exercised by the regression suite.
