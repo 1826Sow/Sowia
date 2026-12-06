@@ -183,12 +183,17 @@ def ensure_premium_plan(admin_client):
     mode = config["mode"]
     if mode == "live":
         plan_id = str(config.get("plan_id") or "").strip()
+        product_id = _setting("PAYPAL_PREMIUM_PRODUCT_ID")
         if not re.fullmatch(r"P-[A-Z0-9]+", plan_id):
             raise RuntimeError("PAYPAL_PREMIUM_PLAN_ID doit contenir le forfait PayPal Live existant.")
+        if not re.fullmatch(r"PROD-[A-Z0-9]+", product_id):
+            raise RuntimeError("PAYPAL_PREMIUM_PRODUCT_ID doit contenir le produit PayPal Live existant.")
+        # The catalog schema requires a non-null product ID for every mode.
+        # Never write NULL here: that would make Live checkout fail at the DB.
         admin_client.table("sowia_paypal_catalog").upsert(
             {
                 "mode": "live",
-                "paypal_product_id": None,
+                "paypal_product_id": product_id,
                 "paypal_plan_id": plan_id,
                 "amount": PREMIUM_PRICE,
                 "currency": PREMIUM_CURRENCY,
