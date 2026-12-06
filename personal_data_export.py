@@ -168,7 +168,7 @@ def build_personal_data_export(client, user, workspace_id="personal"):
     data["private_documents"] = _export_private_documents(client, user, workspace)
     return {
         "format": "sowia-personal-data-export",
-        "version": 1,
+        "version": 2,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "workspace": workspace,
         "profile": {
@@ -180,6 +180,8 @@ def build_personal_data_export(client, user, workspace_id="personal"):
             "passwords_and_authentication_tokens",
             "api_keys_and_secrets",
             "payment_provider_credentials_and_webhook_payloads",
+            "financial_transactions_and_subscription_details",
+            "shared_global_and_night_exchange_records",
             "third_party_data_not_controlled_by_sow_ia",
         ],
     }
