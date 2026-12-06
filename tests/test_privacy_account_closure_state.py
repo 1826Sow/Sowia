@@ -85,3 +85,23 @@ def test_retryable_failure_can_resume_review():
 def test_retryable_failure_cannot_skip_to_completion():
     with pytest.raises(ValueError, match="Transition not allowed"):
         validate_closure_transition("failed_retryable", "completed")
+
+@pytest.mark.parametrize(
+    ("current", "next_state"),
+    [
+        ("review_pending", "auth_deletion_ready"),
+        ("external_actions_pending", "auth_deletion_ready"),
+        ("private_cleanup_pending", "auth_deletion_ready"),
+        ("manual_review_required", "auth_deletion_ready"),
+        ("failed_retryable", "auth_deletion_ready"),
+        ("failed_retryable", "auth_deletion_pending"),
+    ],
+)
+def test_deletion_cannot_skip_shared_data_review(current, next_state):
+    with pytest.raises(ValueError, match="Transition not allowed"):
+        validate_closure_transition(current, next_state)
+
+
+def test_shared_data_review_is_required_before_deletion_readiness():
+    validate_closure_transition("review_pending", "shared_data_review")
+    validate_closure_transition("shared_data_review", "auth_deletion_ready")
