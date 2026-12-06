@@ -103,19 +103,23 @@ jobs:
               }
             } catch (e) {
               languageCheckError = String(e);
-            } finally {
-              // Always restore French so the independent login-screen assertion
-              // is not accidentally evaluated while another language is active.
-              try {
-                await chooseLanguageByStableOrder(0);
-                await page.getByText("Votre espace personnel sécurisé.", { exact: true }).waitFor({ state: "visible", timeout: 15000 });
-                languageChecks.push({ language: "Français", passed: true, expectedText: "Votre espace personnel sécurisé." });
-              } catch (restoreError) {
-                languageCheckError = [languageCheckError, `French restore failed: ${String(restoreError)}`].filter(Boolean).join("; ");
-              }
             }
           }
-          const body = await page.locator("body").innerText().catch(() => "");
+          // Use a completely fresh browser context for the independent French
+          // landing/login assertion. This avoids carrying Streamlit widget state
+          // from the last language-selection test into the baseline check.
+          let verificationPage = page;
+          if (!navigationError) {
+            try {
+              verificationPage = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+              await verificationPage.goto("https://sowia.onrender.com/", { waitUntil: "domcontentloaded", timeout: 120000 });
+              await verificationPage.getByText("Votre espace personnel sécurisé.", { exact: true }).waitFor({ state: "visible", timeout: 90000 });
+              languageChecks.push({ language: "Français", passed: true, expectedText: "Votre espace personnel sécurisé." });
+            } catch (restoreError) {
+              languageCheckError = [languageCheckError, `Fresh French page failed: ${String(restoreError)}`].filter(Boolean).join("; ");
+            }
+          }
+          const body = await verificationPage.locator("body").innerText().catch(() => "");
           const frenchAuthExpected = [
             "Connexion avec mot de passe",
             "Adresse e-mail",
@@ -137,7 +141,7 @@ jobs:
           };
           const frenchAuthLocalized = frenchAuthChecks.expected.every(x => x.visible)
             && frenchAuthChecks.unexpected.every(x => !x.visible);
-          const state = await page.evaluate(() => {
+          const state = await verificationPage.evaluate(() => {
             const measure = s => {
               const e=document.querySelector(s); if(!e)return null;
               const c=getComputedStyle(e),r=e.getBoundingClientRect();
@@ -145,8 +149,8 @@ jobs:
             };
             return {body:measure("body"),root:measure("#root"),stApp:measure(".stApp"),appView:measure('[data-testid="stAppViewContainer"]'),main:measure('[data-testid="stMain"]'),visibleInputs:[...document.querySelectorAll("input")].filter(e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0).length};
           }).catch(e=>({error:String(e)}));
-          const result={url:"https://sowia.onrender.com/",title:await page.title().catch(()=>""),navigationError,transientRootFailures,languageCheckError,languageChecks,frenchAuthChecks,frenchAuthLocalized,loginTextVisible:body.includes("SOW IA") && state.visibleInputs>=2,bodyPreview:body.slice(0,2500),state,errors};
-          await page.screenshot({path:"artifacts/sowia-render-live.png",fullPage:true}).catch(()=>{});
+          const result={url:"https://sowia.onrender.com/",title:await verificationPage.title().catch(()=>""),navigationError,transientRootFailures,languageCheckError,languageChecks,frenchAuthChecks,frenchAuthLocalized,loginTextVisible:body.includes("SOW IA") && state.visibleInputs>=2,bodyPreview:body.slice(0,2500),state,errors};
+          await verificationPage.screenshot({path:"artifacts/sowia-render-live.png",fullPage:true}).catch(()=>{});
           await fs.writeFile("artifacts/sowia-render-live.json",JSON.stringify(result,null,2));
           console.log("SOWIA_LIVE_RESULT="+JSON.stringify(result,null,2));
           const ok=result.loginTextVisible && frenchAuthLocalized && !languageCheckError && languageChecks.length===6 && languageChecks.every(x=>x.passed) && state.root?.height>0 && state.stApp?.height>0 && state.visibleInputs>=2 && errors.badResponses.every(x=>x.status<500);
