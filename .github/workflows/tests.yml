@@ -169,7 +169,7 @@ jobs:
                   print(f"Test account {label}: preflight unavailable ({type(error).__name__}); live RLS checks will be skipped.")
                   valid = False
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              output.write("valid=" + ("true" if valid else "false") + "\\n")
+              print("valid=" + ("true" if valid else "false"), file=output)
           PY
       - name: Report safely that live RLS tests are not configured or credentials are invalid
         if: steps.credentials.outputs.configured != 'true' || steps.auth_preflight.outputs.valid != 'true'
