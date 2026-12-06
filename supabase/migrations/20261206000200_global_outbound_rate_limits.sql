@@ -36,7 +36,7 @@ DECLARE
     v_day_count integer;
     v_hour_limit integer;
     v_day_limit integer;
-    v_now timestamptz := pg_catalog.clock_timestamp();
+    v_now timestamptz;
 BEGIN
     IF v_actor IS NULL THEN
         RAISE EXCEPTION 'Authentication required' USING ERRCODE = '28000';
@@ -56,6 +56,9 @@ BEGIN
     PERFORM pg_catalog.pg_advisory_xact_lock(
         pg_catalog.hashtextextended(v_actor::text || ':' || p_action, 0)
     );
+
+    -- Timestamp only after acquiring the lock, so queue wait time cannot stale the window.
+    v_now := pg_catalog.clock_timestamp();
 
     SELECT pg_catalog.count(*)::integer
       INTO v_hour_count
