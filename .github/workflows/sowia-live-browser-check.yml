@@ -53,23 +53,23 @@ jobs:
           let languageCheckError = null;
           if (!navigationError) {
             const languageCases = [
-              { language: "English", optionIndex: 1, expectedText: "Your secure personal space." },
-              { language: "Español", optionIndex: 2, expectedText: "Tu espacio personal seguro." },
-              { language: "中文", optionIndex: 3, expectedText: "您的安全个人空间。" },
-              { language: "Deutsch", optionIndex: 4, expectedText: "Ihr sicherer persönlicher Bereich." },
-              { language: "العربية", optionIndex: 5, expectedText: "مساحتك الشخصية الآمنة." }
+              { language: "English", expectedText: "Your secure personal space." },
+              { language: "Español", expectedText: "Tu espacio personal seguro." },
+              { language: "中文", expectedText: "您的安全个人空间。" },
+              { language: "Deutsch", expectedText: "Ihr sicherer persönlicher Bereich." },
+              { language: "العربية", expectedText: "مساحتك الشخصية الآمنة." }
             ];
             try {
               for (const item of languageCases) {
                 await page.getByRole("combobox").first().click();
-                // Streamlit translates option labels after each switch. Their order
-                // is stable, so select by position rather than translated text.
-                await page.getByRole("option").nth(item.optionIndex).click();
+                // The app keeps language option values canonical (Français, English, etc.).
+                // Select by accessible name so the test is independent of option order.
+                await page.getByRole("option", { name: item.language, exact: true }).click();
                 await page.getByText(item.expectedText, { exact: true }).waitFor({ state: "visible", timeout: 15000 });
                 languageChecks.push({ language: item.language, passed: true, expectedText: item.expectedText });
               }
               await page.getByRole("combobox").first().click();
-              await page.getByRole("option").nth(0).click();
+              await page.getByRole("option", { name: "Français", exact: true }).click();
               await page.getByText("Votre espace personnel sécurisé.", { exact: true }).waitFor({ state: "visible", timeout: 15000 });
               languageChecks.push({ language: "Français", passed: true, expectedText: "Votre espace personnel sécurisé." });
             } catch (e) {
