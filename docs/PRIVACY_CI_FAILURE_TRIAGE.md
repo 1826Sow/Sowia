@@ -132,3 +132,16 @@ The Android release workflow still requires the existing upload keystore and cre
 The account-closure UI/orchestrator remains unimplemented; the export remains explicitly partial. The GLOBAL rate-limit migration remains unapplied and requires isolated PostgreSQL execution, concurrency/ACL/rollback tests, and separate authorization before applying to Supabase TEST.
 
 No production deployment, merge, PR, migration, secret change, or signing-material change was performed. These results validate only the named checks, not the entire application or legal compliance.
+
+
+## Final browser synchronization check — 2026-12-06
+
+The stricter French authentication check initially exposed mixed-language snapshots while the Streamlit app was still rerunning after a language selection. The browser harness now allows the full rerun to settle before reading the UI. This was a browser synchronization issue; it did not justify changing production localization code.
+
+The completed verification on audit commit `3b7a70546050bd8962fc34eae58c6e88decf19a6` passed:
+
+- Live browser workflow: https://github.com/1826Sow/Sowia/actions/runs/47649847798 — success. It checked the six landing-page languages and, after restoring French, confirmed the authentication headings, email/password labels, submit action, and password-recovery label are French; the corresponding English/German labels were absent from the final snapshot.
+- Quality workflow: https://github.com/1826Sow/Sowia/actions/runs/47649847705 — **1,631 passed, 4 skipped**; dependency audit reported no known vulnerabilities.
+- PayPal isolated SQL regression probe: https://github.com/1826Sow/Sowia/actions/runs/47649847643 — success, using synthetic isolated data.
+
+This verifies the tested public pre-authentication surface only. It does not validate all post-login screens, all six languages across every module, real-account RLS, Android signing, account closure, or the unapplied GLOBAL rate-limit migration. No production deploy or database change was performed.
