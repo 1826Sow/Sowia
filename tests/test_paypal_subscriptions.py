@@ -318,6 +318,8 @@ def test_webhook_foundation_migration_creates_server_only_tables():
     assert "create table if not exists public.sowia_paypal_webhook_events" in migration
     assert "create table if not exists public.sowia_paypal_subscription_blocks" in migration
     assert "processing_status in ('received', 'processing', 'processed', 'ignored', 'failed')" in migration
+    assert "processing_started_at timestamptz" in migration
+    assert "add column if not exists processing_started_at timestamptz" in migration
     assert "enable row level security" in migration
     assert "revoke all on public.sowia_paypal_webhook_events from public, anon, authenticated" in migration
     assert "revoke all on public.sowia_paypal_subscription_blocks from public, anon, authenticated" in migration
