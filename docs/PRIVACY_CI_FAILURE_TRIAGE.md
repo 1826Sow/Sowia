@@ -83,3 +83,33 @@ unchanged.
 These blockers are external configuration/credential prerequisites, not
 issues that should be bypassed by weakening tests or replacing production
 signing credentials.
+
+
+## Latest main-push verification — 2026-12-06
+
+Runs triggered by main commit `81072e0436c1e6eee03295692a9ed3f090941a2b`:
+
+- Quality job: **1,609 passed, 4 skipped** (12.12 seconds).
+- PayPal subscription safety: passed.
+- Real-account RLS job: failed at the same four TEST-user authentication attempts
+  with `invalid_credentials`; the RLS assertions did not execute.
+- Live browser job: failed. The root URL returned HTTP 503 in the captured run.
+  The page body nevertheless contained the rendered application. The same run
+  exposed a test-harness issue: the language test selected options by ordinal
+  position, stopped after the Chinese assertion timed out, and did not restore
+  French before the independent French login-heading assertion.
+
+Additional audit-branch correction committed:
+- bounded retry (three attempts, 15-second intervals) for transient root-page
+  HTTP 5xx responses; persistent 5xx remains a hard failure;
+- canonical accessible-name selection for each language;
+- unconditional French restoration in a `finally` block, so a failed language
+  assertion cannot contaminate the independent login-screen assertion;
+- explicit reporting of recovered transient root failures.
+
+Commit: `d987a03a6b30951f1a648c3b379a857e32160ad8`.
+
+The corrected workflow has not yet been executed. It is not possible to claim
+that the live browser check is now passing until a fresh run executes the
+updated workflow. The Supabase credential blocker remains external and is not
+bypassed.
