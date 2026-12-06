@@ -102,7 +102,7 @@ Deno.serve(async (request: Request) => {
     const catalogResponse = await fetch(
       supabaseUrl +
         "/rest/v1/sowia_paypal_catalog?mode=eq." + mode +
-        "&select=paypal_plan_id&limit=1",
+        "&select=paypal_plan_id,amount,currency&limit=1",
       {
         headers: {
           apikey: serviceRoleKey,
@@ -115,10 +115,18 @@ Deno.serve(async (request: Request) => {
       throw new Error("Unable to read the configured PayPal plan");
     }
     const catalogRows = await catalogResponse.json();
-    const planId = Array.isArray(catalogRows) && catalogRows.length
-      ? String(catalogRows[0].paypal_plan_id || "")
-      : "";
-    if (!/^P-[A-Z0-9]+$/.test(planId)) {
+    const catalogRow = Array.isArray(catalogRows) && catalogRows.length
+      ? catalogRows[0]
+      : null;
+    const planId = String(catalogRow?.paypal_plan_id || "");
+    const expectedAmount = Number(catalogRow?.amount);
+    const expectedCurrency = String(catalogRow?.currency || "").toUpperCase();
+    if (
+      !/^P-[A-Z0-9]+$/.test(planId) ||
+      !Number.isFinite(expectedAmount) ||
+      expectedAmount <= 0 ||
+      expectedCurrency !== "EUR"
+    ) {
       return json({ error: "PayPal plan is not provisioned for this mode" }, 503);
     }
 
@@ -365,10 +373,17 @@ Deno.serve(async (request: Request) => {
     const cancellationStillPaid = eventType === "BILLING.SUBSCRIPTION.CANCELLED" &&
       Boolean(paidThroughTime) &&
       Date.parse(String(paidThroughTime)) > Date.now();
-    const recoveryEvent = [
-      "BILLING.SUBSCRIPTION.ACTIVATED",
-      "PAYMENT.SALE.COMPLETED",
-    ].includes(eventType);
+    // An ACTIVE subscription status alone is not evidence that the first
+    // billing payment settled. Only a signed SALE.COMPLETED event with the
+    // configured EUR amount may establish or restore Premium access.
+    const reportedPaymentAmount = Number(paymentAmount.value);
+    const paymentAmountMatches =
+      paymentAmount.currency_code === expectedCurrency &&
+      Number.isFinite(reportedPaymentAmount) &&
+      reportedPaymentAmount.toFixed(2) === expectedAmount.toFixed(2);
+    const paymentConfirmed =
+      eventType === "PAYMENT.SALE.COMPLETED" && paymentAmountMatches;
+    const recoveryEvent = paymentConfirmed;
     const existingSubscriptionResponse = await fetch(
       supabaseUrl + "/rest/v1/sowia_subscriptions?paypal_subscription_id=eq." +
         encodeURIComponent(subscriptionId) + "&select=paypal_access_blocked&limit=1",
@@ -383,7 +398,9 @@ Deno.serve(async (request: Request) => {
       throw new Error("Unable to inspect existing subscription access state");
     }
     const existingSubscriptionRows = await existingSubscriptionResponse.json();
-    const previouslyBlocked = Array.isArray(existingSubscriptionRows) &&
+    const hasExistingSubscription =
+      Array.isArray(existingSubscriptionRows) && existingSubscriptionRows.length > 0;
+    const previouslyBlocked = hasExistingSubscription &&
       Boolean(existingSubscriptionRows[0]?.paypal_access_blocked);
     const existingBlockResponse = await fetch(
       supabaseUrl + "/rest/v1/sowia_paypal_subscription_blocks?paypal_subscription_id=eq." +
@@ -402,7 +419,9 @@ Deno.serve(async (request: Request) => {
     const accessBlocked = (
       (paypalStatus !== "ACTIVE" && !cancellationStillPaid) ||
       blockedEvent ||
-      (!recoveryEvent && !cancellationStillPaid && (previouslyBlocked || hasBlockLedgerEntry))
+      (!hasExistingSubscription && !recoveryEvent && !cancellationStillPaid) ||
+      (!recoveryEvent && !cancellationStillPaid && (previouslyBlocked || hasBlockLedgerEntry)) ||
+      (eventType === "PAYMENT.SALE.COMPLETED" && !paymentAmountMatches)
     );
     const payload = {
       user_id: userId,
@@ -460,10 +479,7 @@ Deno.serve(async (request: Request) => {
         },
       );
       if (!blockResponse.ok) throw new Error("Unable to persist subscription access block");
-    } else if (
-      eventType === "BILLING.SUBSCRIPTION.ACTIVATED" ||
-      eventType === "PAYMENT.SALE.COMPLETED"
-    ) {
+    } else if (paymentConfirmed && !accessBlocked) {
       const unblockResponse = await fetch(
         supabaseUrl + "/rest/v1/sowia_paypal_subscription_blocks?paypal_subscription_id=eq." +
           encodeURIComponent(subscriptionId),
