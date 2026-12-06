@@ -44,3 +44,12 @@ No test has been run against Supabase TEST and no database was changed.
 ## Important implementation note
 
 The current draft records each allowed attempt before the business insert/update. Because both occur in one PostgreSQL transaction, an error in the later business operation rolls back the event insert as well. A concurrency test is mandatory: sequential happy-path tests alone do not validate the race condition.
+
+
+## Environment-specific blockers observed during review (2026-12-06)
+
+- Supabase TEST reports pg_cron 1.6.4 as available, but its installed version is null (not enabled). No schedule was created. Enabling pg_cron and scheduling the purge require a separately reviewed database change.
+- pgtap is available but not installed in TEST. No database test suite was run.
+- The Supabase tool session did not provide an isolated disposable database or two independent sessions for a real concurrency test. Do not claim concurrency verification from static inspection.
+- The migration draft now fails closed if `sowia_private` already exists, grants no direct helper execution to service_role, uses a separate bounded purge function, and records the event timestamp only after acquiring the advisory lock.
+- Confirm transaction isolation is READ COMMITTED or test the lock/count algorithm under the actual transaction isolation used by PostgREST before rollout.
