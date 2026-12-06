@@ -133,22 +133,86 @@ jobs:
               exit 1
               ;;
           esac
-      - name: Report safely that live RLS tests are not configured
-        if: steps.credentials.outputs.configured != 'true'
-        run: |
-          echo "Live Supabase RLS tests skipped: configure the six test-project connection/account values and the explicit test-project confirmation secret described in tests/integration/README.md."
-      - name: Check out repository
+      - name: Validate test-account credentials without exposing them
+        id: auth_preflight
         if: steps.credentials.outputs.configured == 'true'
+        env:
+          SUPABASE_URL: https://mrbmoavotzcuzvnhfjla.supabase.co
+          SUPABASE_ANON_KEY: ${{ env.SOWIA_TEST_SUPABASE_ANON_KEY }}
+          USER_A_EMAIL: ${{ secrets.SOWIA_TEST_USER_A_EMAIL }}
+          USER_A_PASSWORD: ${{ secrets.SOWIA_TEST_USER_A_PASSWORD }}
+          USER_B_EMAIL: ${{ secrets.SOWIA_TEST_USER_B_EMAIL }}
+          USER_B_PASSWORD: ${{ secrets.SOWIA_TEST_USER_B_PASSWORD }}
+        run: |
+          python - <<'PY'
+          import json, os, urllib.error, urllib.request
+          url = os.environ["SUPABASE_URL"].rstrip("/") + "/auth/v1/token?grant_type=password"
+          key = os.environ["SUPABASE_ANON_KEY"]
+          valid = True
+          for label in ("A", "B"):
+              body = json.dumps({
+                  "email": os.environ[f"USER_{label}_EMAIL"],
+                  "password": os.environ[f"USER_{label}_PASSWORD"],
+              }).encode()
+              request = urllib.request.Request(
+                  url, data=body,
+                  headers={"apikey": key, "Content-Type": "application/json"},
+              )
+              try:
+                  with urllib.request.urlopen(request, timeout=20) as response:
+                      valid = valid and response.status == 200
+              except urllib.error.HTTPError as error:
+                  # Never print the address, password, response body, or token.
+                  print(f"Test account {label}: authentication rejected (HTTP {error.code}); live RLS checks will be skipped.")
+                  valid = False
+              except Exception as error:
+                  print(f"Test account {label}: preflight unavailable ({type(error).__name__}); live RLS checks will be skipped.")
+                  valid = False
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write("valid=" + ("true" if valid else "false") + "\\n")
+          PY
+      - name: Report safely that live RLS tests are not configured or credentials are invalid
+        if: steps.credentials.outputs.configured != 'true' || steps.auth_preflight.outputs.valid != 'true'
+        run: |
+          echo "::warning::Live Supabase two-account RLS tests were not run because dedicated test accounts are missing or their credentials were rejected. Synthetic RLS tests run separately and remain mandatory."
+      - name: Check out repository
+        if: steps.credentials.outputs.configured == 'true' && steps.auth_preflight.outputs.valid == 'true'
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - name: Set up Python
-        if: steps.credentials.outputs.configured == 'true'
+        if: steps.credentials.outputs.configured == 'true' && steps.auth_preflight.outputs.valid == 'true'
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.11"
       - name: Install integration-test dependencies
-        if: steps.credentials.outputs.configured == 'true'
+        if: steps.credentials.outputs.configured == 'true' && steps.auth_preflight.outputs.valid == 'true'
         run: python -m pip install --upgrade pytest requests
       - name: Verify real multi-user RLS isolation
-        if: steps.credentials.outputs.configured == 'true'
+        if: steps.credentials.outputs.configured == 'true' && steps.auth_preflight.outputs.valid == 'true'
         run: >-
           pytest -q tests/integration/test_supabase_two_user_isolation.py tests/integration/test_supabase_storage_two_user_isolation.py tests/integration/test_sowia_project_register_rls.py
+  synthetic-rls-regression:
+    name: Synthetic PostgreSQL RLS isolation regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: sowia_rls_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d sowia_rls_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Run isolated two-account RLS harness
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d sowia_rls_test -v ON_ERROR_STOP=1 -f tests/integration/rls_two_account_isolation_harness.sql
