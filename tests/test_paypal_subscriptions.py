@@ -226,3 +226,56 @@ def test_live_configuration_requires_explicit_public_toggle(monkeypatch):
     assert config is not None
     assert config["mode"] == "live"
     assert config["base_url"] == "https://api-m.paypal.com"
+
+
+
+def test_browser_return_never_persists_subscription_entitlement(monkeypatch):
+    class Query:
+        def __init__(self, admin):
+            self.admin = admin
+        def select(self, fields):
+            return self
+        def eq(self, field, value):
+            return self
+        def maybe_single(self):
+            return self
+        def execute(self):
+            return type("Result", (), {"data": {"paypal_plan_id": "P-EXPECTED"}})()
+        def upsert(self, payload, on_conflict=None):
+            self.admin.writes.append(payload)
+            return self
+
+    class Admin:
+        def __init__(self):
+            self.writes = []
+        def table(self, name):
+            assert name == "sowia_paypal_catalog"
+            return Query(self)
+
+    admin = Admin()
+    monkeypatch.setattr(paypal, "paypal_subscription_configuration", lambda: {
+        "mode": "live", "webhook_id": "WH-EXPECTED"
+    })
+    monkeypatch.setattr(paypal, "create_admin_client", lambda: admin, raising=False)
+    monkeypatch.setattr("premium_access.create_admin_client", lambda: admin)
+    monkeypatch.setattr(paypal, "get_premium_subscription", lambda subscription_id: {
+        "id": subscription_id,
+        "custom_id": "user-123",
+        "plan_id": "P-EXPECTED",
+        "status": "ACTIVE",
+        "billing_info": {
+            "last_payment": {
+                "amount": {"currency_code": "EUR", "value": "9.90"},
+                "time": "2026-12-06T10:00:00Z",
+            },
+            "next_billing_time": "2027-01-06T10:00:00Z",
+        },
+    })
+
+    result = paypal.reconcile_returned_subscription(
+        "I-ABCDEF12345", "user-123"
+    )
+
+    assert result["status"] == "awaiting_verified_webhook"
+    assert result["user_id"] == "user-123"
+    assert admin.writes == []
