@@ -262,10 +262,16 @@ def reconcile_returned_subscription(subscription_id: str, user_id: str):
         "next_billing_time": billing.get("next_billing_time"),
         "last_payment_at": last_payment.get("time"),
     }
-    admin_client.table("sowia_subscriptions").upsert(
-        payload, on_conflict="paypal_subscription_id"
-    ).execute()
-    return payload
+    # A browser return and an ACTIVE subscription status are not proof that
+    # a billing payment has been settled. Do not write an entitlement here:
+    # only a separately verified PayPal webhook may persist subscription state.
+    return {
+        "user_id": normalized_user_id,
+        "provider": "paypal",
+        "paypal_subscription_id": normalized_subscription_id,
+        "paypal_plan_id": expected_plan_id,
+        "status": "awaiting_verified_webhook",
+    }
 
 def create_premium_subscription(user_id: str, plan_id: str | None = None):
     """Create an approval-pending monthly subscription for the signed-in user."""
