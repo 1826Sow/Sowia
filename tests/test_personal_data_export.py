@@ -80,6 +80,8 @@ class PersonalDataExportTests(unittest.TestCase):
         result = build_personal_data_export(client, User(), "personal")
 
         self.assertEqual(result["workspace"], "personal")
+        self.assertEqual(result["version"], 2)
+        self.assertIn("financial_transactions_and_subscription_details", result["excluded"])
         self.assertEqual(result["profile"]["id"], "user-123")
         self.assertEqual(len(client.calls), 14)
         self.assertEqual(client.asserted_bucket, "sowia-files")
