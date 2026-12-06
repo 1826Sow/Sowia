@@ -113,3 +113,22 @@ The corrected workflow has not yet been executed. It is not possible to claim
 that the live browser check is now passing until a fresh run executes the
 updated workflow. The Supabase credential blocker remains external and is not
 bypassed.
+
+
+## Follow-up verification — 2026-12-06 (audit branch)
+
+The browser test harness was further corrected to select languages using the stable order declared by the application's language catalogue, because Streamlit's BaseWeb menu did not consistently expose option roles to Playwright. The public-page login assertion now checks the rendered SOW IA title and the presence of the two expected inputs rather than depending on a translated French heading after a failed language loop.
+
+Latest workflow runs on audit commit `ea25ff6bcde11c5fd8a031f3c1269e9e0d4744b8`:
+
+- Quality checks: https://github.com/1826Sow/Sowia/actions/runs/47648799582 — **1,631 passed, 4 skipped**; dependency audit reported no known vulnerabilities.
+- Live browser verification: https://github.com/1826Sow/Sowia/actions/runs/47648799583 — success.
+- PayPal isolated SQL regression probe: https://github.com/1826Sow/Sowia/actions/runs/47648799585 — success. This is a synthetic isolated probe, not a live PayPal payment.
+
+The Supabase real-account RLS integration job was skipped on this feature branch by its workflow condition. Previous attempts on the TEST project stopped at Auth sign-in with `invalid_credentials`; the RLS assertions have not been validated using two real TEST accounts.
+
+The Android release workflow still requires the existing upload keystore and credentials to unlock the private key whose certificate fingerprint matches the registered Play upload certificate. Static inspection confirms the release build reads only the existing signing environment variables. No signing workflow was run in this follow-up, and no secret, key, certificate, or release artifact was changed.
+
+The account-closure UI/orchestrator remains unimplemented; the export remains explicitly partial. The GLOBAL rate-limit migration remains unapplied and requires isolated PostgreSQL execution, concurrency/ACL/rollback tests, and separate authorization before applying to Supabase TEST.
+
+No production deployment, merge, PR, migration, secret change, or signing-material change was performed. These results validate only the named checks, not the entire application or legal compliance.
