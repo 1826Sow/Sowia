@@ -29,7 +29,7 @@ _ADDITIONAL_EXPORT_TABLES = {
     ),
     "night_exchange_apps": (
         "sowia_night_exchange_apps",
-        "id, app_name, country, timezone, categories, services_offered, services_wanted, night_start, night_end, status, verified_at, created_at, updated_at, owner_verification_status, application_verification_status, security_review_status, publisher_signature_status",
+        "id, app_name, country, timezone, categories, services_offered, services_wanted, night_start, night_end, status, verified_at, created_at, updated_at",
         "user_id",
         "workspace_id",
     ),
