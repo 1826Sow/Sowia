@@ -124,9 +124,13 @@ def test_live_plan_is_registered_from_existing_config_without_creating_a_plan(mo
     monkeypatch.setattr(paypal, "paypal_subscription_configuration", lambda: {
         "mode": "live", "plan_id": "P-LIVE123"
     })
+    monkeypatch.setattr(paypal, "_setting", lambda name, default="": {
+        "PAYPAL_PREMIUM_PRODUCT_ID": "PROD-LIVE123"
+    }.get(name, default))
     admin = Admin()
     assert paypal.ensure_premium_plan(admin) == "P-LIVE123"
     assert admin.query.payload["mode"] == "live"
+    assert admin.query.payload["paypal_product_id"] == "PROD-LIVE123"
     assert admin.query.payload["paypal_plan_id"] == "P-LIVE123"
     assert admin.query.payload["amount"] == "9.90"
 
@@ -226,3 +230,98 @@ def test_live_configuration_requires_explicit_public_toggle(monkeypatch):
     assert config is not None
     assert config["mode"] == "live"
     assert config["base_url"] == "https://api-m.paypal.com"
+
+
+
+def test_browser_return_never_persists_subscription_entitlement(monkeypatch):
+    class Query:
+        def __init__(self, admin):
+            self.admin = admin
+        def select(self, fields):
+            return self
+        def eq(self, field, value):
+            return self
+        def maybe_single(self):
+            return self
+        def execute(self):
+            return type("Result", (), {"data": {"paypal_plan_id": "P-EXPECTED"}})()
+        def upsert(self, payload, on_conflict=None):
+            self.admin.writes.append(payload)
+            return self
+
+    class Admin:
+        def __init__(self):
+            self.writes = []
+        def table(self, name):
+            assert name == "sowia_paypal_catalog"
+            return Query(self)
+
+    admin = Admin()
+    monkeypatch.setattr(paypal, "paypal_subscription_configuration", lambda: {
+        "mode": "live", "webhook_id": "WH-EXPECTED"
+    })
+    monkeypatch.setattr(paypal, "create_admin_client", lambda: admin, raising=False)
+    monkeypatch.setattr("premium_access.create_admin_client", lambda: admin)
+    monkeypatch.setattr(paypal, "get_premium_subscription", lambda subscription_id: {
+        "id": subscription_id,
+        "custom_id": "user-123",
+        "plan_id": "P-EXPECTED",
+        "status": "ACTIVE",
+        "billing_info": {
+            "last_payment": {
+                "amount": {"currency_code": "EUR", "value": "9.90"},
+                "time": "2026-12-06T10:00:00Z",
+            },
+            "next_billing_time": "2027-01-06T10:00:00Z",
+        },
+    })
+
+    result = paypal.reconcile_returned_subscription(
+        "I-ABCDEF12345", "user-123"
+    )
+
+    assert result["status"] == "awaiting_verified_webhook"
+    assert result["user_id"] == "user-123"
+    assert admin.writes == []
+
+
+def test_live_plan_requires_existing_product_id_for_catalog_schema(monkeypatch):
+    monkeypatch.setattr(paypal, "paypal_subscription_configuration", lambda: {
+        "mode": "live", "plan_id": "P-LIVE123"
+    })
+    monkeypatch.setattr(paypal, "_setting", lambda name, default="": default)
+    try:
+        paypal.ensure_premium_plan(object())
+    except RuntimeError as exc:
+        assert "PAYPAL_PREMIUM_PRODUCT_ID" in str(exc)
+    else:
+        raise AssertionError("Live catalog must not write a NULL product ID")
+
+
+def test_webhook_requires_completed_sale_and_exact_catalog_price():
+    from pathlib import Path
+
+    source = Path("supabase/functions/paypal-webhook/index.ts").read_text(encoding="utf-8")
+    assert '"&select=paypal_plan_id,amount,currency&limit=1"' in source
+    assert 'eventType === "PAYMENT.SALE.COMPLETED" && paymentAmountMatches' in source
+    assert '(!hasExistingSubscription && !recoveryEvent && !cancellationStillPaid)' in source
+    assert 'else if (paymentConfirmed && !accessBlocked)' in source
+    assert 'eventType === "BILLING.SUBSCRIPTION.ACTIVATED"' not in source.split("const recoveryEvent", 1)[1].split(";", 1)[0]
+
+
+def test_webhook_foundation_migration_creates_server_only_tables():
+    from pathlib import Path
+
+    migration = Path(
+        "supabase/migrations/20261109000300_paypal_webhook_foundation.sql"
+    ).read_text(encoding="utf-8")
+    assert "create table if not exists public.sowia_paypal_webhook_events" in migration
+    assert "create table if not exists public.sowia_paypal_subscription_blocks" in migration
+    assert "processing_status in ('received', 'processing', 'processed', 'ignored', 'failed')" in migration
+    assert "processing_started_at timestamptz" in migration
+    assert "add column if not exists processing_started_at timestamptz" in migration
+    assert "enable row level security" in migration
+    assert "revoke all on public.sowia_paypal_webhook_events from public, anon, authenticated" in migration
+    assert "revoke all on public.sowia_paypal_subscription_blocks from public, anon, authenticated" in migration
+    assert "grant all on public.sowia_paypal_webhook_events to service_role" in migration
+    assert "grant all on public.sowia_paypal_subscription_blocks to service_role" in migration

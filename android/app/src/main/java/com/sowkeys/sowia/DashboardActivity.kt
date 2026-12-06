@@ -197,6 +197,21 @@ class DashboardActivity : ComponentActivity() {
             webViewClient = object : WebViewClient() {
                 override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
                     progress.visibility = View.VISIBLE
+                    val uri = url?.let(Uri::parse) ?: return
+                    if (!isTrustedDashboardOrigin(uri)) {
+                        // Also contain cross-origin server redirects that may bypass
+                        // shouldOverrideUrlLoading in some WebView navigation paths.
+                        view?.stopLoading()
+                        if (uri.scheme == "https") {
+                            try {
+                                startActivity(Intent(Intent.ACTION_VIEW, uri))
+                            } catch (_: ActivityNotFoundException) {
+                                // No external browser is available.
+                            } catch (_: SecurityException) {
+                                // The external handler is unavailable or disallowed.
+                            }
+                        }
+                    }
                 }
 
                 override fun onPageFinished(view: WebView?, url: String?) {
@@ -206,7 +221,21 @@ class DashboardActivity : ComponentActivity() {
 
                 override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                     val uri = request?.url ?: return true
-                    return uri.scheme != "https"
+                    if (isTrustedDashboardOrigin(uri)) return false
+
+                    // Never render an unrelated HTTPS site inside the authenticated app WebView.
+                    // Main-frame links may open in the user's external browser; subframes and
+                    // non-HTTPS navigation are blocked without leaving the dashboard.
+                    if (request.isForMainFrame && uri.scheme == "https") {
+                        try {
+                            startActivity(Intent(Intent.ACTION_VIEW, uri))
+                        } catch (_: ActivityNotFoundException) {
+                            // No browser is available; keep the user inside the dashboard.
+                        } catch (_: SecurityException) {
+                            // The external handler is unavailable or disallowed.
+                        }
+                    }
+                    return true
                 }
             }
         }
@@ -275,7 +304,9 @@ class DashboardActivity : ComponentActivity() {
     }
 
     private fun isTrustedDashboardOrigin(origin: Uri): Boolean =
-        origin.scheme == "https" && origin.host == DASHBOARD_HOST
+        origin.scheme == "https" &&
+            origin.host == DASHBOARD_HOST &&
+            (origin.port == -1 || origin.port == 443)
 
     private companion object {
         const val DASHBOARD_URL = "https://fm5aczcvvj5jgkhpxwqtcr.streamlit.app/"

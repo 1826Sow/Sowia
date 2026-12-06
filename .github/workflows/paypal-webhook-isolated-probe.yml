@@ -1,0 +1,122 @@
+name: PayPal webhook isolated SQL regression probe
+
+on:
+  push:
+    branches:
+      - feature/privacy-account-rights
+
+permissions:
+  contents: read
+
+jobs:
+  historical-webhook-constraint-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: harness-only-password
+          POSTGRES_DB: sowia_privacy_harness
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d sowia_privacy_harness"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Check out isolated review branch
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Run pure account-closure and personal-data export unit tests
+        run: |
+          python -m pip install --disable-pip-version-check pytest pypdf
+          python -m pytest -q tests/test_privacy_account_closure_state.py
+          python -m unittest discover -s tests -p 'test_personal_data_export.py' -v
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+      - name: Run historical constraint and claim lifecycle probe
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: harness-only-password
+          PGDATABASE: sowia_privacy_harness
+        run: psql --set ON_ERROR_STOP=1 --file tests/integration/paypal_webhook_historical_constraint_probe.sql
+      - name: Run 20 simultaneous claims for one synthetic event
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: harness-only-password
+          PGDATABASE: sowia_privacy_harness
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/webhook-claims
+          seq 1 20 | xargs -P 20 -I{} bash -c '
+            psql --no-psqlrc --tuples-only --no-align --set=ON_ERROR_STOP=1 \
+              --command="UPDATE public.sowia_paypal_webhook_events
+                SET processing_status=\$q\$processing\$q\$, processing_started_at=now()
+                WHERE event_id=\$q\$synthetic-concurrent-claim-0001\$q\$
+                  AND (processing_status=\$q\$received\$q\$
+                    OR (processing_status=\$q\$processing\$q\$
+                      AND processing_started_at < now() - interval \$q\$10 minutes\$q\$))
+                RETURNING event_id;" > "/tmp/webhook-claims/claim-{}.txt"
+          '
+          wins=$(grep -hc 'synthetic-concurrent-claim-0001' /tmp/webhook-claims/*.txt | awk '{s+=$1} END {print s+0}')
+          losses=$((20 - wins))
+          echo "Concurrent claim wins: $wins; rejected duplicates: $losses"
+          test "$wins" -eq 1
+          test "$losses" -eq 19
+          status=$(psql --no-psqlrc --tuples-only --no-align --set=ON_ERROR_STOP=1 \
+            --command="SELECT processing_status FROM public.sowia_paypal_webhook_events WHERE event_id=\$q\$synthetic-concurrent-claim-0001\$q\$;")
+          test "$status" = "processing"
+          echo "PASS: exactly one of 20 concurrent conditional PATCH-equivalent claims won; event remains processing"
+
+      - name: Run synthetic two-account RLS isolation harness
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: harness-only-password
+          PGDATABASE: sowia_privacy_harness
+        run: psql --set ON_ERROR_STOP=1 --file tests/integration/rls_two_account_isolation_harness.sql
+
+      - name: Run trigger function ACL isolation probe
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: harness-only-password
+          PGDATABASE: sowia_privacy_harness
+        run: psql --set ON_ERROR_STOP=1 --file tests/integration/trigger_function_acl_isolation_probe.sql
+
+      - name: Run synthetic shared-data FK behavior probe
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: harness-only-password
+          PGDATABASE: sowia_privacy_harness
+        run: psql --set ON_ERROR_STOP=1 --file tests/integration/shared_data_fk_behavior_probe.sql
+
+      - name: Run immutable audit FK SET NULL interaction probe
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: harness-only-password
+          PGDATABASE: sowia_privacy_harness
+        run: psql --set ON_ERROR_STOP=1 --file tests/integration/immutable_event_fk_set_null_probe.sql
+
+      - name: Run SECURITY DEFINER hardening regression probe
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: harness-only-password
+          PGDATABASE: sowia_privacy_harness
+        run: psql --set ON_ERROR_STOP=1 --file tests/integration/paypal_webhook_security_definer_probe.sql

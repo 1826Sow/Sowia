@@ -6,6 +6,7 @@ on:
     branches:
       - android/fix-login-pdf-navigation-20261121
       - fix/post-login-language-main-20261122
+      - feature/privacy-account-rights
     paths:
       - '.github/workflows/android-maintenance-debug.yml'
       - 'android/**'

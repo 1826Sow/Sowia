@@ -6,6 +6,7 @@ on:
   push:
     branches:
       - main
+      - 'feature/**'
   pull_request:
     branches:
       - main
@@ -44,39 +45,98 @@ jobs:
           page.on("requestfailed", r => errors.failedRequests.push({ url: r.url(), error: r.failure()?.errorText || "unknown" }));
           page.on("response", r => { if (r.status() >= 400) errors.badResponses.push({ status: r.status(), url: r.url() }); });
           let navigationError = null;
+          const transientRootFailures = [];
           try {
-            await page.goto("https://sowia.onrender.com/", { waitUntil: "domcontentloaded", timeout: 120000 });
-            await page.getByText("Connexion à SOW IA", { exact: false }).first().waitFor({ state: "visible", timeout: 90000 });
-            await page.waitForTimeout(3000);
+            let response = null;
+            for (let attempt = 0; attempt < 3; attempt++) {
+              response = attempt === 0
+                ? await page.goto("https://sowia.onrender.com/", { waitUntil: "domcontentloaded", timeout: 120000 })
+                : await page.reload({ waitUntil: "domcontentloaded", timeout: 120000 });
+              if (!response || response.status() < 500) break;
+              transientRootFailures.push({ attempt: attempt + 1, status: response.status() });
+              if (attempt < 2) await page.waitForTimeout(15000);
+            }
+            if (response && response.status() >= 500) {
+              navigationError = `Render returned HTTP ${response.status()} after 3 attempts`;
+            } else {
+              await page.getByText("Connexion à SOW IA", { exact: false }).first().waitFor({ state: "visible", timeout: 90000 });
+              await page.waitForTimeout(3000);
+              // A recovered transient 5xx is retained separately, not treated as a
+              // persistent outage. A final 5xx remains a hard failure above.
+              errors.badResponses = errors.badResponses.filter(
+                item => !(item.url === "https://sowia.onrender.com/" && item.status >= 500)
+              );
+            }
           } catch (e) { navigationError = String(e); }
           const languageChecks = [];
           let languageCheckError = null;
           if (!navigationError) {
             const languageCases = [
-              { language: "English", optionIndex: 1, expectedText: "Your secure personal space." },
-              { language: "Español", optionIndex: 2, expectedText: "Tu espacio personal seguro." },
-              { language: "中文", optionIndex: 3, expectedText: "您的安全个人空间。" },
-              { language: "Deutsch", optionIndex: 4, expectedText: "Ihr sicherer persönlicher Bereich." },
-              { language: "العربية", optionIndex: 5, expectedText: "مساحتك الشخصية الآمنة." }
+              { index: 1, language: "English", expectedText: "Your secure personal space." },
+              { index: 2, language: "Español", expectedText: "Tu espacio personal seguro." },
+              { index: 3, language: "中文", expectedText: "您的安全个人空间。" },
+              { index: 4, language: "Deutsch", expectedText: "Ihr sicherer persönlicher Bereich." },
+              { index: 5, language: "العربية", expectedText: "مساحتك الشخصية الآمنة." }
             ];
+            const waitForStreamlitIdle = async () => {
+              // A matching heading can appear before Streamlit has finished
+              // updating every widget. Allow the full script rerun to settle
+              // before checking labels, fields, and recovery controls.
+              await page.waitForTimeout(5000);
+            };
+            const chooseLanguageByStableOrder = async index => {
+              const selector = page.getByRole("combobox").first();
+              await selector.click();
+              // Streamlit's BaseWeb menu does not expose option roles consistently.
+              // The language catalogue order is defined in i18n.LANGUAGES; use its
+              // stable keyboard order instead of translated visible option labels.
+              await page.keyboard.press("Home");
+              for (let step = 0; step < index; step++) await page.keyboard.press("ArrowDown");
+              await page.keyboard.press("Enter");
+              await waitForStreamlitIdle();
+            };
             try {
               for (const item of languageCases) {
-                await page.getByRole("combobox").first().click();
-                // Streamlit translates option labels after each switch. Their order
-                // is stable, so select by position rather than translated text.
-                await page.getByRole("option").nth(item.optionIndex).click();
+                await chooseLanguageByStableOrder(item.index);
                 await page.getByText(item.expectedText, { exact: true }).waitFor({ state: "visible", timeout: 15000 });
                 languageChecks.push({ language: item.language, passed: true, expectedText: item.expectedText });
               }
-              await page.getByRole("combobox").first().click();
-              await page.getByRole("option").nth(0).click();
-              await page.getByText("Votre espace personnel sécurisé.", { exact: true }).waitFor({ state: "visible", timeout: 15000 });
-              languageChecks.push({ language: "Français", passed: true, expectedText: "Votre espace personnel sécurisé." });
             } catch (e) {
               languageCheckError = String(e);
+            } finally {
+              // Always restore French so the independent login-screen assertion
+              // is not accidentally evaluated while another language is active.
+              try {
+                await chooseLanguageByStableOrder(0);
+                await page.getByText("Votre espace personnel sécurisé.", { exact: true }).waitFor({ state: "visible", timeout: 15000 });
+                languageChecks.push({ language: "Français", passed: true, expectedText: "Votre espace personnel sécurisé." });
+              } catch (restoreError) {
+                languageCheckError = [languageCheckError, `French restore failed: ${String(restoreError)}`].filter(Boolean).join("; ");
+              }
             }
           }
           const body = await page.locator("body").innerText().catch(() => "");
+          const frenchAuthExpected = [
+            "Connexion avec mot de passe",
+            "Adresse e-mail",
+            "Mot de passe",
+            "VALIDER",
+            "Mot de passe oublié ?"
+          ];
+          const frenchAuthUnexpected = [
+            "Sign in with password",
+            "Email address",
+            "Password",
+            "SIGN IN",
+            "Forgot your password?",
+            "Passwort"
+          ];
+          const frenchAuthChecks = {
+            expected: frenchAuthExpected.map(text => ({ text, visible: body.includes(text) })),
+            unexpected: frenchAuthUnexpected.map(text => ({ text, visible: body.includes(text) }))
+          };
+          const frenchAuthLocalized = frenchAuthChecks.expected.every(x => x.visible)
+            && frenchAuthChecks.unexpected.every(x => !x.visible);
           const state = await page.evaluate(() => {
             const measure = s => {
               const e=document.querySelector(s); if(!e)return null;
@@ -85,11 +145,11 @@ jobs:
             };
             return {body:measure("body"),root:measure("#root"),stApp:measure(".stApp"),appView:measure('[data-testid="stAppViewContainer"]'),main:measure('[data-testid="stMain"]'),visibleInputs:[...document.querySelectorAll("input")].filter(e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0).length};
           }).catch(e=>({error:String(e)}));
-          const result={url:"https://sowia.onrender.com/",title:await page.title().catch(()=>""),navigationError,languageCheckError,languageChecks,loginTextVisible:body.includes("Connexion à SOW IA"),bodyPreview:body.slice(0,2500),state,errors};
+          const result={url:"https://sowia.onrender.com/",title:await page.title().catch(()=>""),navigationError,transientRootFailures,languageCheckError,languageChecks,frenchAuthChecks,frenchAuthLocalized,loginTextVisible:body.includes("SOW IA") && state.visibleInputs>=2,bodyPreview:body.slice(0,2500),state,errors};
           await page.screenshot({path:"artifacts/sowia-render-live.png",fullPage:true}).catch(()=>{});
           await fs.writeFile("artifacts/sowia-render-live.json",JSON.stringify(result,null,2));
           console.log("SOWIA_LIVE_RESULT="+JSON.stringify(result,null,2));
-          const ok=result.loginTextVisible && !languageCheckError && languageChecks.length===6 && languageChecks.every(x=>x.passed) && state.root?.height>0 && state.stApp?.height>0 && state.visibleInputs>=2 && errors.badResponses.every(x=>x.status<500);
+          const ok=result.loginTextVisible && frenchAuthLocalized && !languageCheckError && languageChecks.length===6 && languageChecks.every(x=>x.passed) && state.root?.height>0 && state.stApp?.height>0 && state.visibleInputs>=2 && errors.badResponses.every(x=>x.status<500);
           if(!ok){console.error("ÉCHEC: le rendu réel de SOW IA reste incomplet.");process.exitCode=1;}
           else console.log("SUCCÈS: SOW IA affiche son écran de connexion et ses champs dans un navigateur réel, sans correctif injecté.");
           await browser.close();
