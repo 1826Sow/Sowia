@@ -81,7 +81,7 @@ class PersonalDataExportTests(unittest.TestCase):
 
         self.assertEqual(result["workspace"], "personal")
         self.assertEqual(result["profile"]["id"], "user-123")
-        self.assertEqual(len(client.calls), 10)
+        self.assertEqual(len(client.calls), 14)
         self.assertEqual(client.asserted_bucket, "sowia-files")
         self.assertEqual(len(result["data"]["private_documents"]), 1)
         pdf = result["data"]["private_documents"][0]
@@ -89,14 +89,25 @@ class PersonalDataExportTests(unittest.TestCase):
         self.assertEqual(base64.b64decode(pdf["content_base64"]), b"%PDF-1.7\ncontenu")
         self.assertEqual(client.bucket.downloaded, ["user-123/personal/" + "a" * 32 + "_rapport.pdf"])
         for table, columns, filters, start, end in client.calls:
-            self.assertIn(("user_id", "user-123"), filters)
-            if table != "sowia_user_preferences":
+            owner_filter = ("owner_id", "user-123") if table == "sowia_global_projects" else ("user_id", "user-123")
+            self.assertIn(owner_filter, filters)
+            if table not in {"sowia_user_preferences", "sowia_global_profiles", "sowia_global_projects"}:
                 self.assertIn(("workspace_id", "personal"), filters)
             self.assertEqual(start, 0)
             self.assertEqual(end, 499)
-        self.assertNotIn("sowia_paypal_webhook_events", {
-            call[0] for call in client.calls
-        })
+        self.assertEqual(
+            {call[0] for call in client.calls} - {
+                "sowia_conversations", "sowia_messages", "sowia_memory_items",
+                "sowia_projects", "sowia_agents", "sowia_agent_memory_items",
+                "sowia_agent_conversations", "sowia_agent_messages",
+                "sowia_growth_leads", "sowia_user_preferences",
+            },
+            {
+                "sowia_global_profiles", "sowia_global_projects",
+                "sowia_night_exchange_apps", "sowia_night_exchange_events",
+            },
+        )
+        self.assertNotIn("sowia_paypal_webhook_events", {call[0] for call in client.calls})
 
     def test_rejects_missing_identity(self):
         with self.assertRaises(PermissionError):
