@@ -4,18 +4,21 @@
 -- Only successful outbound attempts are counted; transaction rollback removes the event if
 -- the protected business operation later fails.
 
-CREATE SCHEMA IF NOT EXISTS sowia_private;
+-- Fail closed if this schema already exists; inspect ownership and ACLs before reuse.
+CREATE SCHEMA sowia_private;
 REVOKE ALL ON SCHEMA sowia_private FROM PUBLIC, anon, authenticated;
 
-CREATE TABLE IF NOT EXISTS sowia_private.global_outbound_rate_events (
+CREATE TABLE sowia_private.global_outbound_rate_events (
     id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     actor_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
     action_key text NOT NULL CHECK (action_key IN ('global_connect_request', 'global_project_invite')),
     created_at timestamptz NOT NULL DEFAULT pg_catalog.clock_timestamp()
 );
 
-CREATE INDEX IF NOT EXISTS global_outbound_rate_events_actor_action_time_idx
+CREATE INDEX global_outbound_rate_events_actor_action_time_idx
     ON sowia_private.global_outbound_rate_events (actor_id, action_key, created_at DESC);
+CREATE INDEX global_outbound_rate_events_created_at_idx
+    ON sowia_private.global_outbound_rate_events (created_at);
 
 ALTER TABLE sowia_private.global_outbound_rate_events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE sowia_private.global_outbound_rate_events FORCE ROW LEVEL SECURITY;
@@ -77,16 +80,45 @@ BEGIN
     INSERT INTO sowia_private.global_outbound_rate_events (actor_id, action_key, created_at)
     VALUES (v_actor, p_action, v_now);
 
-    -- Opportunistic bounded-retention cleanup; no client-accessible purge endpoint.
-    DELETE FROM sowia_private.global_outbound_rate_events
-     WHERE created_at < v_now - interval '30 days';
 END;
 $function$;
 
 REVOKE ALL ON FUNCTION sowia_private.enforce_global_outbound_rate_limit(text)
     FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION sowia_private.enforce_global_outbound_rate_limit(text)
-    TO service_role;
+
+-- Retention cleanup is separated from user-facing RPCs to avoid unbounded DELETE work.
+CREATE OR REPLACE FUNCTION sowia_private.purge_global_outbound_rate_events(p_batch_size integer DEFAULT 500)
+RETURNS integer
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO ''
+AS $function$
+DECLARE
+    v_deleted integer;
+BEGIN
+    IF p_batch_size < 1 OR p_batch_size > 5000 THEN
+        RAISE EXCEPTION 'Invalid purge batch size';
+    END IF;
+
+    WITH expired AS (
+        SELECT id
+          FROM sowia_private.global_outbound_rate_events
+         WHERE created_at < pg_catalog.clock_timestamp() - interval '30 days'
+         ORDER BY created_at
+         LIMIT p_batch_size
+         FOR UPDATE SKIP LOCKED
+    )
+    DELETE FROM sowia_private.global_outbound_rate_events e
+     USING expired
+     WHERE e.id = expired.id;
+
+    GET DIAGNOSTICS v_deleted = ROW_COUNT;
+    RETURN v_deleted;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION sowia_private.purge_global_outbound_rate_events(integer)
+    FROM PUBLIC, anon, authenticated, service_role;
 
 -- Preserve existing validation/authorization logic and add only the atomic quota gate.
 CREATE OR REPLACE FUNCTION public.sowia_global_connect_request(p_public_id text, p_message text)
