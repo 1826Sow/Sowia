@@ -49,3 +49,24 @@ The later migrations `20261114000200_paypal_webhook_idempotency.sql`, `202611140
 - No production project inspected.
 - No PR merge, deployment, or change to `main`.
 - Account-deletion implementation remains blocked pending authoritative schema reconciliation and a complete deletion/retention design.
+
+
+## Follow-up — 2026-12-06 audit branch
+
+The audit branch now contains an additive migration:
+`20261109000300_paypal_webhook_foundation.sql`
+which creates the two tables consumed by the Edge Function:
+- `sowia_paypal_webhook_events` (server-only event receipts, including the `processing` state);
+- `sowia_paypal_subscription_blocks` (server-only subscription blocks).
+
+This closes the missing-source-migration gap on the audit branch only. It does **not** establish that the migration is applied to Supabase TEST or Production. The TEST migration history must be checked after a separately approved application; Production remains untouched.
+
+The webhook implementation was also hardened on the audit branch:
+- a first activation or update without an existing subscription row stays blocked;
+- only a verified `PAYMENT.SALE.COMPLETED` event whose latest PayPal payment matches the catalog amount and EUR currency can establish or restore access;
+- activation status alone cannot remove a subscription block;
+- Live catalog registration now requires the existing PayPal product ID because `sowia_paypal_catalog.paypal_product_id` is non-null.
+
+The browser-return path in `paypal_subscriptions.py` now performs read-only reconciliation and returns `awaiting_verified_webhook`; it does not persist an active subscription.
+
+Validation on the audit branch: the PayPal-specific Python suite and Deno format/type-check passed on commit `0b119c5d98d6c498b22ab437acacf2783f15683d` before the final schema-migration/test addition. The full CI for the latest branch commit is still being checked. No hosted migration, Edge Function deployment, payment, merge, or production change was performed.
