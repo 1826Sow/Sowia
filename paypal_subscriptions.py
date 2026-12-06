@@ -210,10 +210,11 @@ def ensure_premium_plan(admin_client):
 
 
 def reconcile_returned_subscription(subscription_id: str, user_id: str):
-    """Validate PayPal's browser return server-side and persist an ACTIVE subscription.
+    """Validate a browser return, but never grant access or persist entitlement.
 
     The query parameter is only an identifier; ownership, plan and status are
-    re-fetched from PayPal using the server credentials before Premium is granted.
+    re-fetched from PayPal. A signed, verified webhook must separately confirm
+    the billing event before any subscription state can be persisted.
     """
     config = paypal_subscription_configuration()
     if not config:
@@ -248,20 +249,6 @@ def reconcile_returned_subscription(subscription_id: str, user_id: str):
     if status != "ACTIVE":
         raise RuntimeError("PayPal n'a pas encore confirmé un abonnement actif.")
 
-    billing = details.get("billing_info") or {}
-    last_payment = billing.get("last_payment") or {}
-    amount = (last_payment.get("amount") or {})
-    payload = {
-        "user_id": normalized_user_id,
-        "provider": "paypal",
-        "paypal_subscription_id": normalized_subscription_id,
-        "paypal_plan_id": expected_plan_id,
-        "status": "active",
-        "currency": amount.get("currency_code") or "EUR",
-        "amount": amount.get("value") or PREMIUM_PRICE,
-        "next_billing_time": billing.get("next_billing_time"),
-        "last_payment_at": last_payment.get("time"),
-    }
     # A browser return and an ACTIVE subscription status are not proof that
     # a billing payment has been settled. Do not write an entitlement here:
     # only a separately verified PayPal webhook may persist subscription state.
