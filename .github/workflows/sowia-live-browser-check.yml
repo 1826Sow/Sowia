@@ -98,7 +98,12 @@ jobs:
             try {
               for (const item of languageCases) {
                 await chooseLanguageByStableOrder(item.index);
-                await page.getByText(item.expectedText, { exact: true }).waitFor({ state: "visible", timeout: 15000 });
+                const normalizedExpected = item.expectedText.normalize("NFC").replace(/[\\u061C\\u200E\\u200F\\u202A-\\u202E\\u2066-\\u2069]/g, "");
+                await page.waitForFunction(expected => {
+                  const actual = (document.body?.innerText || "").normalize("NFC")
+                    .replace(/[\\u061C\\u200E\\u200F\\u202A-\\u202E\\u2066-\\u2069]/g, "");
+                  return actual.includes(expected);
+                }, normalizedExpected, { timeout: 15000 });
                 languageChecks.push({ language: item.language, passed: true, expectedText: item.expectedText });
               }
             } catch (e) {
