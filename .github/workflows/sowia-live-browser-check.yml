@@ -44,10 +44,28 @@ jobs:
           page.on("requestfailed", r => errors.failedRequests.push({ url: r.url(), error: r.failure()?.errorText || "unknown" }));
           page.on("response", r => { if (r.status() >= 400) errors.badResponses.push({ status: r.status(), url: r.url() }); });
           let navigationError = null;
+          const transientRootFailures = [];
           try {
-            await page.goto("https://sowia.onrender.com/", { waitUntil: "domcontentloaded", timeout: 120000 });
-            await page.getByText("Connexion à SOW IA", { exact: false }).first().waitFor({ state: "visible", timeout: 90000 });
-            await page.waitForTimeout(3000);
+            let response = null;
+            for (let attempt = 0; attempt < 3; attempt++) {
+              response = attempt === 0
+                ? await page.goto("https://sowia.onrender.com/", { waitUntil: "domcontentloaded", timeout: 120000 })
+                : await page.reload({ waitUntil: "domcontentloaded", timeout: 120000 });
+              if (!response || response.status() < 500) break;
+              transientRootFailures.push({ attempt: attempt + 1, status: response.status() });
+              if (attempt < 2) await page.waitForTimeout(15000);
+            }
+            if (response && response.status() >= 500) {
+              navigationError = `Render returned HTTP ${response.status()} after 3 attempts`;
+            } else {
+              await page.getByText("Connexion à SOW IA", { exact: false }).first().waitFor({ state: "visible", timeout: 90000 });
+              await page.waitForTimeout(3000);
+              // A recovered transient 5xx is retained separately, not treated as a
+              // persistent outage. A final 5xx remains a hard failure above.
+              errors.badResponses = errors.badResponses.filter(
+                item => !(item.url === "https://sowia.onrender.com/" && item.status >= 500)
+              );
+            }
           } catch (e) { navigationError = String(e); }
           const languageChecks = [];
           let languageCheckError = null;
@@ -62,18 +80,24 @@ jobs:
             try {
               for (const item of languageCases) {
                 await page.getByRole("combobox").first().click();
-                // The app keeps language option values canonical (Français, English, etc.).
-                // Select by accessible name so the test is independent of option order.
+                // Select canonical option names, never translated ordinal positions.
                 await page.getByRole("option", { name: item.language, exact: true }).click();
                 await page.getByText(item.expectedText, { exact: true }).waitFor({ state: "visible", timeout: 15000 });
                 languageChecks.push({ language: item.language, passed: true, expectedText: item.expectedText });
               }
-              await page.getByRole("combobox").first().click();
-              await page.getByRole("option", { name: "Français", exact: true }).click();
-              await page.getByText("Votre espace personnel sécurisé.", { exact: true }).waitFor({ state: "visible", timeout: 15000 });
-              languageChecks.push({ language: "Français", passed: true, expectedText: "Votre espace personnel sécurisé." });
             } catch (e) {
               languageCheckError = String(e);
+            } finally {
+              // Always restore French so the independent login-screen assertion
+              // is not accidentally evaluated while another language is active.
+              try {
+                await page.getByRole("combobox").first().click();
+                await page.getByRole("option", { name: "Français", exact: true }).click();
+                await page.getByText("Votre espace personnel sécurisé.", { exact: true }).waitFor({ state: "visible", timeout: 15000 });
+                languageChecks.push({ language: "Français", passed: true, expectedText: "Votre espace personnel sécurisé." });
+              } catch (restoreError) {
+                languageCheckError = [languageCheckError, `French restore failed: ${String(restoreError)}`].filter(Boolean).join("; ");
+              }
             }
           }
           const body = await page.locator("body").innerText().catch(() => "");
