@@ -22,7 +22,6 @@ ALLOWED_TRANSITIONS = {
         "private_cleanup_pending",
         "shared_data_review",
         "retention_hold",
-        "auth_deletion_ready",
         "manual_review_required",
         "failed_retryable",
     },
@@ -36,7 +35,6 @@ ALLOWED_TRANSITIONS = {
     "private_cleanup_pending": {
         "shared_data_review",
         "retention_hold",
-        "auth_deletion_ready",
         "failed_retryable",
         "manual_review_required",
     },
@@ -70,7 +68,6 @@ ALLOWED_TRANSITIONS = {
         "review_pending",
         "shared_data_review",
         "retention_hold",
-        "auth_deletion_ready",
         "cancelled",
     },
 }
