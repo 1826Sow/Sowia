@@ -307,3 +307,19 @@ def test_webhook_requires_completed_sale_and_exact_catalog_price():
     assert '(!hasExistingSubscription && !recoveryEvent && !cancellationStillPaid)' in source
     assert 'else if (paymentConfirmed && !accessBlocked)' in source
     assert 'eventType === "BILLING.SUBSCRIPTION.ACTIVATED"' not in source.split("const recoveryEvent", 1)[1].split(";", 1)[0]
+
+
+def test_webhook_foundation_migration_creates_server_only_tables():
+    from pathlib import Path
+
+    migration = Path(
+        "supabase/migrations/20261109000300_paypal_webhook_foundation.sql"
+    ).read_text(encoding="utf-8")
+    assert "create table if not exists public.sowia_paypal_webhook_events" in migration
+    assert "create table if not exists public.sowia_paypal_subscription_blocks" in migration
+    assert "processing_status in ('received', 'processing', 'processed', 'ignored', 'failed')" in migration
+    assert "enable row level security" in migration
+    assert "revoke all on public.sowia_paypal_webhook_events from public, anon, authenticated" in migration
+    assert "revoke all on public.sowia_paypal_subscription_blocks from public, anon, authenticated" in migration
+    assert "grant all on public.sowia_paypal_webhook_events to service_role" in migration
+    assert "grant all on public.sowia_paypal_subscription_blocks to service_role" in migration
