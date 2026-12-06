@@ -981,7 +981,10 @@ if cloud_mode and current_user is not None:
             paypal_subscriptions.reconcile_returned_subscription(
                 returned_subscription_id, str(current_user.id)
             )
-            st.session_state["paypal_subscription_returned"] = "confirmed"
+            # Browser return is not a payment notification. Keep access pending
+            # until a signed PayPal webhook is verified and persisted server-side.
+            st.session_state["paypal_subscription_returned"] = "pending"
+            st.session_state["paypal_subscription_return_error"] = "WebhookConfirmationRequired"
         except Exception as exc:
             st.session_state["paypal_subscription_returned"] = "pending"
             st.session_state["paypal_subscription_return_error"] = type(exc).__name__
@@ -4866,8 +4869,9 @@ elif page == "Abonnement":
                     elif returned_state == "pending":
                         error_code = st.session_state.pop("paypal_subscription_return_error", "ValidationPending")
                         st.warning(
-                            "PayPal a renvoyé SOW IA, mais l'abonnement n'a pas pu être confirmé comme actif. "
-                            "Aucun accès Premium n'a été accordé. Code : " + str(error_code)
+                            "PayPal a renvoyé SOW IA. L'accès Premium reste en attente d'une confirmation "
+                            "par webhook signé et vérifié côté serveur. Aucun accès Premium n'a été accordé. "
+                            "Code : " + str(error_code)
                         )
 
 # Messages de diagnostic protégés conservés pour les autres parcours :
