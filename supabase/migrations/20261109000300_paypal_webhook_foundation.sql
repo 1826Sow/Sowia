@@ -9,8 +9,13 @@ create table if not exists public.sowia_paypal_webhook_events (
     received_at timestamptz not null default now(),
     processed_at timestamptz,
     processing_status text not null default 'received'
-        check (processing_status in ('received', 'processing', 'processed', 'ignored', 'failed'))
+        check (processing_status in ('received', 'processing', 'processed', 'ignored', 'failed')),
+    processing_started_at timestamptz
 );
+
+-- Also repairs an earlier partial installation without replacing existing rows.
+alter table public.sowia_paypal_webhook_events
+    add column if not exists processing_started_at timestamptz;
 
 alter table public.sowia_paypal_webhook_events enable row level security;
 revoke all on public.sowia_paypal_webhook_events from public, anon, authenticated;
