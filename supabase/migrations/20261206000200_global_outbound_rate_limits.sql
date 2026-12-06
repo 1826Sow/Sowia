@@ -4,7 +4,7 @@
 -- Only successful outbound attempts are counted; transaction rollback removes the event if
 -- the protected business operation later fails.
 
--- Fail closed if the schema already exists; review ownership/ACLs instead of reusing it.
+-- Fail closed if this schema already exists; inspect ownership and ACLs before reuse.
 CREATE SCHEMA sowia_private;
 REVOKE ALL ON SCHEMA sowia_private FROM PUBLIC, anon, authenticated;
 
@@ -36,7 +36,7 @@ DECLARE
     v_day_count integer;
     v_hour_limit integer;
     v_day_limit integer;
-    v_now timestamptz := pg_catalog.clock_timestamp();
+    v_now timestamptz;
 BEGIN
     IF v_actor IS NULL THEN
         RAISE EXCEPTION 'Authentication required' USING ERRCODE = '28000';
@@ -56,6 +56,9 @@ BEGIN
     PERFORM pg_catalog.pg_advisory_xact_lock(
         pg_catalog.hashtextextended(v_actor::text || ':' || p_action, 0)
     );
+
+    -- Timestamp only after acquiring the lock, so queue wait time cannot stale the window.
+    v_now := pg_catalog.clock_timestamp();
 
     SELECT pg_catalog.count(*)::integer
       INTO v_hour_count
@@ -85,8 +88,40 @@ $function$;
 
 REVOKE ALL ON FUNCTION sowia_private.enforce_global_outbound_rate_limit(text)
     FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION sowia_private.enforce_global_outbound_rate_limit(text)
-    TO service_role;
+
+-- Retention cleanup is separated from user-facing RPCs to avoid unbounded DELETE work.
+CREATE OR REPLACE FUNCTION sowia_private.purge_global_outbound_rate_events(p_batch_size integer DEFAULT 500)
+RETURNS integer
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO ''
+AS $function$
+DECLARE
+    v_deleted integer;
+BEGIN
+    IF p_batch_size < 1 OR p_batch_size > 5000 THEN
+        RAISE EXCEPTION 'Invalid purge batch size';
+    END IF;
+
+    WITH expired AS (
+        SELECT id
+          FROM sowia_private.global_outbound_rate_events
+         WHERE created_at < pg_catalog.clock_timestamp() - interval '30 days'
+         ORDER BY created_at
+         LIMIT p_batch_size
+         FOR UPDATE SKIP LOCKED
+    )
+    DELETE FROM sowia_private.global_outbound_rate_events e
+     USING expired
+     WHERE e.id = expired.id;
+
+    GET DIAGNOSTICS v_deleted = ROW_COUNT;
+    RETURN v_deleted;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION sowia_private.purge_global_outbound_rate_events(integer)
+    FROM PUBLIC, anon, authenticated, service_role;
 
 -- Preserve existing validation/authorization logic and add only the atomic quota gate.
 CREATE OR REPLACE FUNCTION public.sowia_global_connect_request(p_public_id text, p_message text)
@@ -208,41 +243,6 @@ BEGIN
     RETURN v_member;
 END;
 $function$;
-
--- Retention cleanup is deliberately separated from user-facing RPCs to avoid
--- unbounded DELETE work and lock contention during normal requests.
-CREATE OR REPLACE FUNCTION sowia_private.purge_global_outbound_rate_events(p_batch_size integer DEFAULT 500)
-RETURNS integer
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path TO ''
-AS $function$
-DECLARE
-    v_deleted integer;
-BEGIN
-    IF p_batch_size < 1 OR p_batch_size > 5000 THEN
-        RAISE EXCEPTION 'Invalid purge batch size';
-    END IF;
-
-    WITH expired AS (
-        SELECT id
-          FROM sowia_private.global_outbound_rate_events
-         WHERE created_at < pg_catalog.clock_timestamp() - interval '30 days'
-         ORDER BY created_at
-         LIMIT p_batch_size
-         FOR UPDATE SKIP LOCKED
-    )
-    DELETE FROM sowia_private.global_outbound_rate_events e
-     USING expired
-     WHERE e.id = expired.id;
-
-    GET DIAGNOSTICS v_deleted = ROW_COUNT;
-    RETURN v_deleted;
-END;
-$function$;
-
-REVOKE ALL ON FUNCTION sowia_private.purge_global_outbound_rate_events(integer)
-    FROM PUBLIC, anon, authenticated, service_role;
 
 -- No direct table or helper grants are given to client roles or service_role.
 -- Existing authenticated RPC grants and all RLS policies remain unchanged.

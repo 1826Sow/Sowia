@@ -10,6 +10,7 @@ Dans les Secrets de l'application Streamlit, après validation de la mise en pro
 SOWIA_PAYMENTS_ENABLED = "true"
 PAYPAL_MODE = "live"
 PAYPAL_PREMIUM_PRICE = "9.90"
+PAYPAL_PREMIUM_PRODUCT_ID = "PROD-..."
 ```
 
 Conserver également les paramètres Supabase déjà utilisés par l'application. Ne pas y copier le secret PayPal Live.
@@ -38,6 +39,7 @@ Les secrets Sandbox existants (`PAYPAL_CLIENT_ID` et `PAYPAL_CLIENT_SECRET`) res
 
 - Ne jamais transmettre un Client Secret ou une clé service-role dans cette conversation, dans GitHub, ni dans les Secrets Streamlit.
 - Le montant reste fixé à 9,90 EUR et est vérifié côté serveur lors de la capture.
+- Le produit PayPal Live existant doit être renseigné via `PAYPAL_PREMIUM_PRODUCT_ID`; l'application n'en crée pas automatiquement.
 - L'accès Premium n'est enregistré qu'après confirmation PayPal d'une capture terminée.
 - Le diagnostic de l'application ne réalise aucun paiement et ne prouve pas une capture.
 - Tant que les secrets Live ne sont pas configurés et vérifiés, les paiements réels ne sont pas actifs.

@@ -267,3 +267,6 @@ grant execute on function public.sowia_global_milestone_transition(uuid,text) to
 drop trigger if exists sowia_project_milestone_update_audit on public.sowia_global_project_milestones;
 create trigger sowia_project_milestone_update_audit after update of status on public.sowia_global_project_milestones
 for each row execute function public.sowia_project_audit_insert('milestone_status_changed');
+
+-- Trigger-only helper: remove direct API execution grants after triggers exist.
+REVOKE ALL ON FUNCTION public.sowia_project_audit_insert() FROM PUBLIC, anon, authenticated;

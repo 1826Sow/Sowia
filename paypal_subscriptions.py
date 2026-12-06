@@ -183,12 +183,17 @@ def ensure_premium_plan(admin_client):
     mode = config["mode"]
     if mode == "live":
         plan_id = str(config.get("plan_id") or "").strip()
+        product_id = _setting("PAYPAL_PREMIUM_PRODUCT_ID")
         if not re.fullmatch(r"P-[A-Z0-9]+", plan_id):
             raise RuntimeError("PAYPAL_PREMIUM_PLAN_ID doit contenir le forfait PayPal Live existant.")
+        if not re.fullmatch(r"PROD-[A-Z0-9]+", product_id):
+            raise RuntimeError("PAYPAL_PREMIUM_PRODUCT_ID doit contenir le produit PayPal Live existant.")
+        # The catalog schema requires a non-null product ID for every mode.
+        # Never write NULL here: that would make Live checkout fail at the DB.
         admin_client.table("sowia_paypal_catalog").upsert(
             {
                 "mode": "live",
-                "paypal_product_id": None,
+                "paypal_product_id": product_id,
                 "paypal_plan_id": plan_id,
                 "amount": PREMIUM_PRICE,
                 "currency": PREMIUM_CURRENCY,
@@ -210,10 +215,11 @@ def ensure_premium_plan(admin_client):
 
 
 def reconcile_returned_subscription(subscription_id: str, user_id: str):
-    """Validate PayPal's browser return server-side and persist an ACTIVE subscription.
+    """Validate a browser return, but never grant access or persist entitlement.
 
     The query parameter is only an identifier; ownership, plan and status are
-    re-fetched from PayPal using the server credentials before Premium is granted.
+    re-fetched from PayPal. A signed, verified webhook must separately confirm
+    the billing event before any subscription state can be persisted.
     """
     config = paypal_subscription_configuration()
     if not config:
@@ -248,24 +254,16 @@ def reconcile_returned_subscription(subscription_id: str, user_id: str):
     if status != "ACTIVE":
         raise RuntimeError("PayPal n'a pas encore confirmé un abonnement actif.")
 
-    billing = details.get("billing_info") or {}
-    last_payment = billing.get("last_payment") or {}
-    amount = (last_payment.get("amount") or {})
-    payload = {
+    # A browser return and an ACTIVE subscription status are not proof that
+    # a billing payment has been settled. Do not write an entitlement here:
+    # only a separately verified PayPal webhook may persist subscription state.
+    return {
         "user_id": normalized_user_id,
         "provider": "paypal",
         "paypal_subscription_id": normalized_subscription_id,
         "paypal_plan_id": expected_plan_id,
-        "status": "active",
-        "currency": amount.get("currency_code") or "EUR",
-        "amount": amount.get("value") or PREMIUM_PRICE,
-        "next_billing_time": billing.get("next_billing_time"),
-        "last_payment_at": last_payment.get("time"),
+        "status": "awaiting_verified_webhook",
     }
-    admin_client.table("sowia_subscriptions").upsert(
-        payload, on_conflict="paypal_subscription_id"
-    ).execute()
-    return payload
 
 def create_premium_subscription(user_id: str, plan_id: str | None = None):
     """Create an approval-pending monthly subscription for the signed-in user."""

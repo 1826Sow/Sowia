@@ -114,5 +114,83 @@ class PersonalDataExportTests(unittest.TestCase):
         self.assertEqual(decoded["items"][0]["content"], "été")
 
 
+    def test_export_stops_instead_of_truncating_at_storage_listing_limit(self):
+        client = FakeClient()
+        client.bucket.list = lambda prefix, options=None: [
+            {"name": f"{index}.pdf"} for index in range(1000)
+        ]
+        with self.assertRaisesRegex(RuntimeError, "1 000 fichiers"):
+            build_personal_data_export(client, User(), "personal")
+
+    def test_export_rejects_storage_path_outside_authenticated_owner(self):
+        from unittest.mock import patch
+        from personal_data_export import _export_private_documents
+
+        client = FakeClient()
+        foreign = {
+            "name": "document.pdf",
+            "path": "user-999/personal/document.pdf",
+        }
+        with patch("personal_data_export._list_private_pdf_objects", return_value=[foreign]):
+            with self.assertRaises(PermissionError):
+                _export_private_documents(client, User(), "personal")
+        self.assertEqual(client.bucket.downloaded, [])
+
+    def test_export_rejects_non_pdf_storage_payload(self):
+        from unittest.mock import patch
+        from personal_data_export import _export_private_documents
+
+        client = FakeClient()
+        client.bucket.download = lambda path: b"not a PDF"
+        owned = {
+            "name": "rapport.pdf",
+            "path": "user-123/personal/rapport.pdf",
+        }
+        with patch("personal_data_export._list_private_pdf_objects", return_value=[owned]):
+            with self.assertRaisesRegex(RuntimeError, "pas un PDF lisible"):
+                _export_private_documents(client, User(), "personal")
+
+
+    def test_export_paginates_without_skipping_rows(self):
+        from personal_data_export import _fetch_owned_rows
+
+        class PageQuery:
+            def __init__(self):
+                self.bounds = None
+                self.filters = []
+
+            def select(self, columns):
+                return self
+
+            def eq(self, key, value):
+                self.filters.append((key, value))
+                return self
+
+            def order(self, *args, **kwargs):
+                return self
+
+            def range(self, start, end):
+                self.bounds = (start, end)
+                requested_ranges.append(self.bounds)
+                return self
+
+            def execute(self):
+                start, end = self.bounds
+                count = 500 if start == 0 else 1
+                return FakeResponse([{"row": start + index} for index in range(count)])
+
+        class PageClient:
+            def table(self, name):
+                return PageQuery()
+
+        requested_ranges = []
+        rows = _fetch_owned_rows(
+            PageClient(), "sowia_messages", "id, content",
+            "user-123", "personal"
+        )
+        self.assertEqual(len(rows), 501)
+        self.assertEqual(requested_ranges, [(0, 499), (500, 999)])
+
+
 if __name__ == "__main__":
     unittest.main()
