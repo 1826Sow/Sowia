@@ -2,7 +2,7 @@ name: PayPal subscription safety checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/privacy-account-rights]
   pull_request:
     branches: [main]
     paths:
