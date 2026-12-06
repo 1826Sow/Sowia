@@ -80,19 +80,13 @@ jobs:
             ];
             const waitForStreamlitIdle = async () => {
               // Streamlit can render the previous page while a widget-triggered
-              // rerun is still executing. The visible Stop control is its running
-              // indicator; wait for it to disappear before asserting page copy.
-              await page.waitForFunction(() => {
-                const visible = element => {
-                  const rect = element.getBoundingClientRect();
-                  const style = getComputedStyle(element);
-                  return rect.width > 0 && rect.height > 0 && style.visibility !== "hidden" && style.display !== "none";
-                };
-                return ![...document.querySelectorAll("button")].some(
-                  button => button.innerText.trim() === "Stop" && visible(button)
-                );
-              }, { timeout: 60000 });
-              await page.waitForTimeout(300);
+              // rerun is still executing. Its visible Stop control is not exposed
+              // as a native button in every Streamlit build, so wait on visible text.
+              await page.getByText("Stop", { exact: true }).waitFor({
+                state: "hidden",
+                timeout: 60000
+              });
+              await page.waitForTimeout(500);
             };
             const chooseLanguageByStableOrder = async index => {
               const selector = page.getByRole("combobox").first();
@@ -130,13 +124,16 @@ jobs:
             "Connexion avec mot de passe",
             "Adresse e-mail",
             "Mot de passe",
-            "VALIDER"
+            "VALIDER",
+            "Mot de passe oublié ?"
           ];
           const frenchAuthUnexpected = [
             "Sign in with password",
             "Email address",
             "Password",
-            "SIGN IN"
+            "SIGN IN",
+            "Forgot your password?",
+            "Passwort"
           ];
           const frenchAuthChecks = {
             expected: frenchAuthExpected.map(text => ({ text, visible: body.includes(text) })),
