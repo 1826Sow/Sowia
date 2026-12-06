@@ -59,8 +59,6 @@ ALLOWED_TRANSITIONS = {
         "private_cleanup_pending",
         "shared_data_review",
         "retention_hold",
-        "auth_deletion_ready",
-        "auth_deletion_pending",
         "manual_review_required",
         "cancelled",
     },
