@@ -9272,10 +9272,10 @@ elif page == "Paramètres":
                 use_container_width=True,
             )
         st.caption(
-            "Cet export couvre les catégories actuellement intégrées et les PDF privés de l’espace sélectionné "
-            "(dans la limite technique de 50 Mo au total). Il n’est pas encore exhaustif : les données "
-            "GLOBAL, Business Club, Night Exchange, abonnements/paiements et certains journaux ne sont "
-            "pas encore intégrés. Les données de prestataires et celles de tiers sont également exclues."
+            "Cet export couvre les catégories intégrées, les PDF privés de l’espace sélectionné (50 Mo maximum) "
+            "et certaines données GLOBAL et Night Exchange directement rattachées à votre compte. "
+            "Il n’est pas exhaustif : les messages partagés, les audits, Business Club, abonnements/paiements, "
+            "certains journaux, les données de prestataires et celles de tiers restent exclus."
         )
     else:
         st.info("Connectez-vous à votre compte SOW IA pour préparer un export de vos données.")
