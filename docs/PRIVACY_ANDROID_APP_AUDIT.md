@@ -32,7 +32,7 @@ La revue doit encore confirmer précisément l'implémentation cryptographique e
 
 ## 3. WebView : cookies et stockage navigateur
 
-Le tableau de bord est ouvert dans une WebView Android avec JavaScript et DOM storage activés. Les cookies sont acceptés et synchronisés après chargement. Les liens non HTTPS sont bloqués.
+Le tableau de bord est ouvert dans une WebView Android avec JavaScript et DOM storage activés. Les cookies sont acceptés et synchronisés après chargement. La navigation interne est limitée à l'origine HTTPS exacte du tableau de bord (port standard 443). Les liens HTTPS vers un autre domaine sont ouverts dans le navigateur externe du téléphone lorsqu'ils proviennent du cadre principal ; les sous-pages externes intégrées et les navigations non HTTPS sont bloquées. Le contrôle d'origine utilisé pour autoriser le microphone applique la même restriction de domaine et de port.
 
 Le code Python d'authentification utilise un identifiant de navigateur aléatoire dans `localStorage` pour retrouver une session stockée côté serveur. Les jetons d'accès et de renouvellement Supabase ne sont pas écrits dans ce `localStorage` par ce mécanisme.
 
@@ -75,11 +75,12 @@ Les PDF peuvent contenir des données personnelles ou des informations de tiers.
 
 ## 8. Garde-fous
 
-- Aucun fichier applicatif modifié.
-- Aucun changement des permissions Android.
+- Un seul fichier applicatif Android a été modifié : `DashboardActivity.kt`, pour limiter la navigation de la WebView à l'origine officielle et isoler les liens externes dans le navigateur du téléphone.
+- Aucune permission Android n'a été ajoutée ou élargie.
 - Aucun changement du sélecteur PDF ni du parcours d'import.
-- Aucun secret consulté ou copié.
+- Aucun secret consulté, copié ou modifié.
 - Aucun compte utilisateur ni contenu personnel interrogé.
-- Aucun déploiement, migration ou modification de production.
+- Aucun déploiement, aucune migration et aucune modification de production.
+- Le build Android de maintenance a réussi sur la branche d'audit ; l'identifiant du package `com.sowkeys.sowia` et la signature de debug ont été vérifiés. Cet APK de debug n'est pas signé avec la clé de production et ne doit pas être présenté comme une mise à jour Play Store.
 
-Cet audit est un relevé de code ; il ne constitue pas une preuve d'exécution ni une validation juridique.
+Cet audit est un relevé de code et de vérifications CI ; il ne constitue ni un test fonctionnel complet sur appareil physique, ni une validation juridique.
