@@ -37,8 +37,9 @@ now passes. A fresh workflow run is still required to verify it.
 
 Workflow run: https://github.com/1826Sow/Sowia/actions/runs/47531893917
 
-The ordinary test job passed. The separate real-account integration job failed
-four cases because Supabase Auth returned HTTP 400
+The ordinary quality-test job passed: **1,609 tests passed and 4 were skipped**
+in 8.08 seconds. The separate real-account integration job failed four cases
+because Supabase Auth returned HTTP 400
 `invalid_credentials` for the configured TEST user credentials:
 - private message isolation;
 - memory-item isolation;
