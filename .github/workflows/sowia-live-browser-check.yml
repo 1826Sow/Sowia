@@ -109,6 +109,24 @@ jobs:
             }
           }
           const body = await page.locator("body").innerText().catch(() => "");
+          const frenchAuthExpected = [
+            "Connexion avec mot de passe",
+            "Adresse e-mail",
+            "Mot de passe",
+            "VALIDER"
+          ];
+          const frenchAuthUnexpected = [
+            "Sign in with password",
+            "Email address",
+            "Password",
+            "SIGN IN"
+          ];
+          const frenchAuthChecks = {
+            expected: frenchAuthExpected.map(text => ({ text, visible: body.includes(text) })),
+            unexpected: frenchAuthUnexpected.map(text => ({ text, visible: body.includes(text) }))
+          };
+          const frenchAuthLocalized = frenchAuthChecks.expected.every(x => x.visible)
+            && frenchAuthChecks.unexpected.every(x => !x.visible);
           const state = await page.evaluate(() => {
             const measure = s => {
               const e=document.querySelector(s); if(!e)return null;
@@ -117,11 +135,11 @@ jobs:
             };
             return {body:measure("body"),root:measure("#root"),stApp:measure(".stApp"),appView:measure('[data-testid="stAppViewContainer"]'),main:measure('[data-testid="stMain"]'),visibleInputs:[...document.querySelectorAll("input")].filter(e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0).length};
           }).catch(e=>({error:String(e)}));
-          const result={url:"https://sowia.onrender.com/",title:await page.title().catch(()=>""),navigationError,transientRootFailures,languageCheckError,languageChecks,loginTextVisible:body.includes("SOW IA") && state.visibleInputs>=2,bodyPreview:body.slice(0,2500),state,errors};
+          const result={url:"https://sowia.onrender.com/",title:await page.title().catch(()=>""),navigationError,transientRootFailures,languageCheckError,languageChecks,frenchAuthChecks,frenchAuthLocalized,loginTextVisible:body.includes("SOW IA") && state.visibleInputs>=2,bodyPreview:body.slice(0,2500),state,errors};
           await page.screenshot({path:"artifacts/sowia-render-live.png",fullPage:true}).catch(()=>{});
           await fs.writeFile("artifacts/sowia-render-live.json",JSON.stringify(result,null,2));
           console.log("SOWIA_LIVE_RESULT="+JSON.stringify(result,null,2));
-          const ok=result.loginTextVisible && !languageCheckError && languageChecks.length===6 && languageChecks.every(x=>x.passed) && state.root?.height>0 && state.stApp?.height>0 && state.visibleInputs>=2 && errors.badResponses.every(x=>x.status<500);
+          const ok=result.loginTextVisible && frenchAuthLocalized && !languageCheckError && languageChecks.length===6 && languageChecks.every(x=>x.passed) && state.root?.height>0 && state.stApp?.height>0 && state.visibleInputs>=2 && errors.badResponses.every(x=>x.status<500);
           if(!ok){console.error("ÉCHEC: le rendu réel de SOW IA reste incomplet.");process.exitCode=1;}
           else console.log("SUCCÈS: SOW IA affiche son écran de connexion et ses champs dans un navigateur réel, sans correctif injecté.");
           await browser.close();
