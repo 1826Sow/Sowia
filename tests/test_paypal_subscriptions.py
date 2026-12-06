@@ -124,9 +124,13 @@ def test_live_plan_is_registered_from_existing_config_without_creating_a_plan(mo
     monkeypatch.setattr(paypal, "paypal_subscription_configuration", lambda: {
         "mode": "live", "plan_id": "P-LIVE123"
     })
+    monkeypatch.setattr(paypal, "_setting", lambda name, default="": {
+        "PAYPAL_PREMIUM_PRODUCT_ID": "PROD-LIVE123"
+    }.get(name, default))
     admin = Admin()
     assert paypal.ensure_premium_plan(admin) == "P-LIVE123"
     assert admin.query.payload["mode"] == "live"
+    assert admin.query.payload["paypal_product_id"] == "PROD-LIVE123"
     assert admin.query.payload["paypal_plan_id"] == "P-LIVE123"
     assert admin.query.payload["amount"] == "9.90"
 
@@ -279,3 +283,27 @@ def test_browser_return_never_persists_subscription_entitlement(monkeypatch):
     assert result["status"] == "awaiting_verified_webhook"
     assert result["user_id"] == "user-123"
     assert admin.writes == []
+
+
+def test_live_plan_requires_existing_product_id_for_catalog_schema(monkeypatch):
+    monkeypatch.setattr(paypal, "paypal_subscription_configuration", lambda: {
+        "mode": "live", "plan_id": "P-LIVE123"
+    })
+    monkeypatch.setattr(paypal, "_setting", lambda name, default="": default)
+    try:
+        paypal.ensure_premium_plan(object())
+    except RuntimeError as exc:
+        assert "PAYPAL_PREMIUM_PRODUCT_ID" in str(exc)
+    else:
+        raise AssertionError("Live catalog must not write a NULL product ID")
+
+
+def test_webhook_requires_completed_sale_and_exact_catalog_price():
+    from pathlib import Path
+
+    source = Path("supabase/functions/paypal-webhook/index.ts").read_text(encoding="utf-8")
+    assert '"&select=paypal_plan_id,amount,currency&limit=1"' in source
+    assert 'eventType === "PAYMENT.SALE.COMPLETED" && paymentAmountMatches' in source
+    assert '(!hasExistingSubscription && !recoveryEvent && !cancellationStillPaid)' in source
+    assert 'else if (paymentConfirmed && !accessBlocked)' in source
+    assert 'eventType === "BILLING.SUBSCRIPTION.ACTIVATED"' not in source.split("const recoveryEvent", 1)[1].split(";", 1)[0]
