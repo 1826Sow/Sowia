@@ -78,6 +78,22 @@ jobs:
               { index: 4, language: "Deutsch", expectedText: "Ihr sicherer persönlicher Bereich." },
               { index: 5, language: "العربية", expectedText: "مساحتك الشخصية الآمنة." }
             ];
+            const waitForStreamlitIdle = async () => {
+              // Streamlit can render the previous page while a widget-triggered
+              // rerun is still executing. The visible Stop control is its running
+              // indicator; wait for it to disappear before asserting page copy.
+              await page.waitForFunction(() => {
+                const visible = element => {
+                  const rect = element.getBoundingClientRect();
+                  const style = getComputedStyle(element);
+                  return rect.width > 0 && rect.height > 0 && style.visibility !== "hidden" && style.display !== "none";
+                };
+                return ![...document.querySelectorAll("button")].some(
+                  button => button.innerText.trim() === "Stop" && visible(button)
+                );
+              }, { timeout: 60000 });
+              await page.waitForTimeout(300);
+            };
             const chooseLanguageByStableOrder = async index => {
               const selector = page.getByRole("combobox").first();
               await selector.click();
@@ -87,6 +103,7 @@ jobs:
               await page.keyboard.press("Home");
               for (let step = 0; step < index; step++) await page.keyboard.press("ArrowDown");
               await page.keyboard.press("Enter");
+              await waitForStreamlitIdle();
             };
             try {
               for (const item of languageCases) {
