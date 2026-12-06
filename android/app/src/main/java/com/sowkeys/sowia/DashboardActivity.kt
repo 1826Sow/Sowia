@@ -197,6 +197,21 @@ class DashboardActivity : ComponentActivity() {
             webViewClient = object : WebViewClient() {
                 override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
                     progress.visibility = View.VISIBLE
+                    val uri = url?.let(Uri::parse) ?: return
+                    if (!isTrustedDashboardOrigin(uri)) {
+                        // Also contain cross-origin server redirects that may bypass
+                        // shouldOverrideUrlLoading in some WebView navigation paths.
+                        view?.stopLoading()
+                        if (uri.scheme == "https") {
+                            try {
+                                startActivity(Intent(Intent.ACTION_VIEW, uri))
+                            } catch (_: ActivityNotFoundException) {
+                                // No external browser is available.
+                            } catch (_: SecurityException) {
+                                // The external handler is unavailable or disallowed.
+                            }
+                        }
+                    }
                 }
 
                 override fun onPageFinished(view: WebView?, url: String?) {
