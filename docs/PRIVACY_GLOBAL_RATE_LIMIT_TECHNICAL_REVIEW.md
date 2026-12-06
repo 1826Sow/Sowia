@@ -41,3 +41,13 @@ No migration was applied. No production project was accessed or changed.
 7. Only then request separate explicit authorization to apply the migration to Supabase TEST.
 
 Production, `main`, Render, secrets, and live user data remain out of scope.
+
+## Divergence warning: same migration path differs on main
+
+The file `supabase/migrations/20261206000200_global_outbound_rate_limits.sql` also exists on `main`, but its contents are not equivalent to this audit-branch proposal. A read-only comparison on 2026-12-06 found these material differences:
+
+- The `main` version captures `v_now` before acquiring the advisory transaction lock. Under contention, the timestamp can become stale while waiting; the audit-branch version captures it after the lock.
+- The `main` version grants EXECUTE on the private helper to `service_role`; the audit-branch version revokes that privilege and relies on the owning SECURITY DEFINER RPCs.
+- The `main` version does not include the bounded, privileged retention-purge function present in the audit-branch version.
+
+Therefore, do not cherry-pick the missing `main` migration commit or merge the two migration files by path/name alone. Reconcile the SQL and repeat the disposable-database, ACL, concurrency, and rollback tests before any rollout. The audit-branch version remains unapplied.
