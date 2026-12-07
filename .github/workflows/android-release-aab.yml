@@ -48,6 +48,7 @@ jobs:
           set -euo pipefail
           python3 - <<'PY'
           import base64
+import hashlib
           import os
           import re
           import subprocess
@@ -113,18 +114,22 @@ jobs:
               if not raw:
                   continue
               decoded_count += 1
+              print(f"Signing diagnostics: {label} encoded_chars={len(value)} decoded_bytes={len(raw)} sha256={hashlib.sha256(raw).hexdigest()}")
               keystore = root / ("sowia-existing-upload-" + str(decoded_count))
               keystore.write_bytes(raw)
 
               for store_type in ("JKS", "PKCS12"):
-                  for store_password in store_passwords:
+                  opened = False
+                  for password_index, store_password in enumerate(store_passwords, start=1):
                       listing = run([
                           "keytool", "-list", "-v", "-storetype", store_type,
                           "-keystore", str(keystore), "-storepass", store_password
                       ])
                       if listing.returncode != 0:
                           continue
+                      opened = True
                       found_aliases = re.findall(r"^Alias name: (.+)$", listing.stdout, re.M)
+                      print(f"Signing diagnostics: keystore opened as {store_type} with password candidate {password_index}; aliases={found_aliases}")
                       candidates = list(dict.fromkeys(aliases + found_aliases))
                       for alias in candidates:
                           cert = run([
@@ -136,6 +141,7 @@ jobs:
                               continue
                           match = re.search(r"SHA256:\s*([0-9A-Fa-f:]+)", cert.stdout)
                           actual = re.sub(r":", "", match.group(1)).upper() if match else ""
+                          print(f"Signing diagnostics: alias={alias} fingerprint={actual or 'unavailable'} expected_match={actual == expected}")
                           if actual != expected:
                               continue
 
@@ -152,10 +158,14 @@ jobs:
                                   selected = (keystore, store_type, store_password, alias, key_password, label)
                                   break
                           probe.unlink(missing_ok=True)
+                          if not selected:
+                              print(f"Signing diagnostics: certificate matched, but no configured private-key password candidate unlocked alias {alias}")
                           if selected:
                               break
                       if selected:
                           break
+                  if not opened:
+                      print(f"Signing diagnostics: could not open decoded keystore as {store_type} with any configured store-password candidate")
                   if selected:
                       break
               if selected:
