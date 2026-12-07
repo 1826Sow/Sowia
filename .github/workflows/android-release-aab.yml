@@ -41,6 +41,8 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          SOWKEYS08: ${{ secrets.SOWKEYS08 }}
+          THIERNO2013: ${{ secrets.THIERNO2013 }}
         shell: bash
         run: |
           set -euo pipefail
@@ -64,6 +66,7 @@ jobs:
                   os.environ.get("ANDROID_KEYSTORE_PASSWORD", ""),
                   os.environ.get("SOWIA_UPLOAD_KEY_PASSWORD", ""),
                   os.environ.get("ANDROID_KEY_PASSWORD", ""),
+                  os.environ.get("THIERNO2013", ""),
               ) if x
           ))
           key_passwords = list(dict.fromkeys(
@@ -72,12 +75,14 @@ jobs:
                   os.environ.get("ANDROID_KEY_PASSWORD", ""),
                   os.environ.get("SOWIA_UPLOAD_KEYSTORE_PASSWORD", ""),
                   os.environ.get("ANDROID_KEYSTORE_PASSWORD", ""),
+                  os.environ.get("THIERNO2013", ""),
               ) if x
           ))
           aliases = list(dict.fromkeys(
               x for x in (
                   os.environ.get("SOWIA_UPLOAD_KEY_ALIAS", ""),
                   os.environ.get("ANDROID_KEY_ALIAS", ""),
+                  os.environ.get("SOWKEYS08", ""),
               ) if x
           ))
           if not any(value.strip() for _, value in key_candidates):
