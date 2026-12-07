@@ -222,3 +222,5 @@ jobs:
           path: android/app/build/outputs/apk/*/debug/*.apk
           if-no-files-found: error
           retention-days: 3
+
+# Manual build trigger: regenerate the signed Google Play Android App Bundle without changing app code or signing secrets.
