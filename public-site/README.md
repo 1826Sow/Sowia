@@ -2,6 +2,8 @@
 
 This directory contains a standalone, static discovery page. It does not import the Streamlit application, access Supabase, collect credentials, or weaken authentication.
 
+It also contains `privacy.html` (privacy notice draft; not yet approved for publication) and `delete-account.html` (public instructions to submit a manual account-deletion request by email; it does not delete accounts automatically).
+
 ## Preview locally
 
 Open `index.html` in a browser. The language selector supports French, English and Spanish. The primary call to action points to the existing Streamlit application.
