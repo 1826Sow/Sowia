@@ -1,5 +1,5 @@
-# Existing current-listing AAB workflow; this comment-only commit requests a fresh run.
-# Publication preparation requested on 2026-12-05.
+# Google Play upload-key reset confirmed by the owner on 2026-12-07.
+# Build verifies the reset upload certificate before producing the Play AAB.
 name: SOW IA Android release AAB
 
 on:
@@ -52,7 +52,7 @@ jobs:
           import zipfile
           from pathlib import Path
 
-          expected = "A967AA50C0257BFF7D7EFA0D102035A61AAE4A0A085717702152BECCADF304F4"
+          expected = "169A9AB2F115D5608D80091317034BBC2B55560623B22AA600A4ACB87561973F"
           root = Path(os.environ["RUNNER_TEMP"])
           key_candidates = [
               ("SOWIA_UPLOAD_KEYSTORE_BASE64", os.environ.get("SOWIA_UPLOAD_KEYSTORE_BASE64", "")),
