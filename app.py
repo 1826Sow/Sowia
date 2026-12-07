@@ -9228,6 +9228,25 @@ elif page == "Paramètres":
     st.write("Clé API :", "Configurée" if API_KEY else "Non configurée")
     st.write("Stockage :", "Supabase privé" if cloud_mode else "SQLite local")
 
+    st.markdown("#### 🗑️ Suppression de mon compte")
+    st.write(
+        "Vous pouvez demander la fermeture de votre compte SOW IA et l’effacement "
+        "des données personnelles qui peuvent être supprimées. Votre identité sera "
+        "vérifiée avant tout traitement. Ne transmettez jamais votre mot de passe, "
+        "vos jetons ou vos clés de sécurité par e-mail."
+    )
+    st.link_button(
+        "Demander la suppression de mon compte par e-mail",
+        "mailto:sowkeys7@gmail.com?subject=Demande%20de%20suppression%20de%20mon%20compte%20SOW%20IA&body=Bonjour%2C%0A%0AJe%20souhaite%20demander%20la%20suppression%20de%20mon%20compte%20SOW%20IA.%0AAdresse%20e-mail%20du%20compte%20concern%C3%A9%20%3A%20%5B%C3%A0%20compl%C3%A9ter%5D.%0A%0AMerci%20de%20m%E2%80%99indiquer%20la%20proc%C3%A9dure%20de%20v%C3%A9rification%20et%20les%20%C3%A9ventuelles%20donn%C3%A9es%20devant%20%C3%AAtre%20conserv%C3%A9es%20pour%20une%20obligation%20l%C3%A9gale.%0A",
+        use_container_width=True,
+    )
+    st.caption(
+        "La demande est examinée après vérification de l’identité. Certaines traces "
+        "peuvent devoir être conservées lorsqu’une obligation légale le justifie ; "
+        "les catégories et motifs doivent être communiqués au demandeur. "
+        "Ce bouton envoie une demande, il ne supprime pas automatiquement le compte."
+    )
+
     st.markdown("#### 🔐 Mes données personnelles")
     if cloud_mode and current_user is not None and supabase_client is not None:
         export_workspace = st.session_state.get("workspace_id", "personal")
