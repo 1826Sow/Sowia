@@ -5,6 +5,8 @@ Ce guide prépare l'hébergement de la page publique sans toucher au déploiemen
 ## État
 
 - Page statique : `public-site/index.html`.
+- Politique de confidentialité : `public-site/privacy.html` (brouillon, non publiable tant que les validations signalées ne sont pas closes).
+- Demande de suppression : `public-site/delete-account.html` (demande par e-mail, traitement manuel ; aucune suppression automatique).
 - Projet Cloudflare Pages : **à créer**.
 - Domaine public : **à choisir / rattacher**.
 - Web Analytics : direction approuvée, **pas encore activée**.
