@@ -2691,9 +2691,119 @@ elif page == "Assistant IA":
     st.caption("Démarrez le micro pour afficher les paroles détectées en direct. Copiez ensuite le texte et collez-le dans le chat. Cette fonction dépend de la prise en charge du navigateur.")
     st.components.v1.html(live_transcription_component(language), height=265, scrolling=False)
     st.caption("Confidentialité : la reconnaissance vocale est fournie par le navigateur et peut transmettre l’audio à son service de reconnaissance. N’utilisez pas cette option pour des échanges confidentiels. SOW IA ne stocke pas cette transcription.")
+    st.session_state["sowia_ai_report_render_index"] = 0
     def render_accessible_message(role, message):
         with st.chat_message(role):
             st.markdown(message)
+            if role == "assistant" and cloud_mode and current_user is not None:
+                # Android renders this same authenticated dashboard inside its WebView.
+                import hashlib
+                report_index = int(st.session_state.get("sowia_ai_report_render_index", 0)) + 1
+                st.session_state["sowia_ai_report_render_index"] = report_index
+                report_key = hashlib.sha256(
+                    (str(st.session_state.get("session_id", "")) + "|" + str(report_index) + "|" + str(message)).encode("utf-8")
+                ).hexdigest()[:16]
+                report_ui = {
+                    "Français": {
+                        "toggle": "⚑ Signaler cette réponse",
+                        "notice": "Le texte signalé (jusqu'à 8 000 caractères) et le motif seront enregistrés pour un examen ultérieur. Le traitement par l'équipe n'est pas automatisé à ce stade. N'ajoutez pas de données personnelles.",
+                        "reason": "Motif du signalement",
+                        "details": "Précision facultative",
+                        "send": "Envoyer le signalement",
+                        "failed": "Le signalement n'a pas été enregistré. Réessayez plus tard. Diagnostic : ",
+                        "success": "Signalement enregistré. Son examen par l'équipe n'est pas encore automatisé. Merci de nous avoir alertés.",
+                        "reasons": ["Contenu dangereux ou instructions à risque", "Contenu sexuel inapproprié", "Haine, discrimination ou harcèlement", "Violence ou automutilation", "Atteinte à la vie privée ou données personnelles", "Autre problème"],
+                    },
+                    "English": {
+                        "toggle": "⚑ Report this response",
+                        "notice": "The reported text (up to 8,000 characters) and reason will be stored for possible later review. Team review is not automated at this stage. Do not add personal data.",
+                        "reason": "Report reason",
+                        "details": "Optional details",
+                        "send": "Submit report",
+                        "failed": "The report could not be saved. Please try again later. Diagnostic: ",
+                        "success": "Report saved. Team review is not automated yet. Thank you for letting us know.",
+                        "reasons": ["Dangerous content or risky instructions", "Inappropriate sexual content", "Hate, discrimination or harassment", "Violence or self-harm", "Privacy violation or personal data", "Other issue"],
+                    },
+                    "Español": {
+                        "toggle": "⚑ Informar de esta respuesta",
+                        "notice": "El texto denunciado (hasta 8.000 caracteres) y el motivo se guardarán para una posible revisión posterior. La revisión del equipo aún no está automatizada. No añadas datos personales.",
+                        "reason": "Motivo del informe",
+                        "details": "Detalles opcionales",
+                        "send": "Enviar informe",
+                        "failed": "No se pudo guardar el informe. Inténtalo más tarde. Diagnóstico: ",
+                        "success": "Informe guardado. La revisión del equipo aún no está automatizada. Gracias por avisarnos.",
+                        "reasons": ["Contenido peligroso o instrucciones de riesgo", "Contenido sexual inapropiado", "Odio, discriminación o acoso", "Violencia o autolesiones", "Violación de la privacidad o datos personales", "Otro problema"],
+                    },
+                    "Deutsch": {
+                        "toggle": "⚑ Diese Antwort melden",
+                        "notice": "Der gemeldete Text (bis zu 8.000 Zeichen) und der Grund werden für eine mögliche spätere Prüfung gespeichert. Die Prüfung durch das Team ist derzeit nicht automatisiert. Füge keine persönlichen Daten hinzu.",
+                        "reason": "Meldegrund",
+                        "details": "Optionale Angaben",
+                        "send": "Meldung senden",
+                        "failed": "Die Meldung konnte nicht gespeichert werden. Bitte später erneut versuchen. Diagnose: ",
+                        "success": "Meldung gespeichert. Die Prüfung durch das Team ist noch nicht automatisiert. Danke für den Hinweis.",
+                        "reasons": ["Gefährliche Inhalte oder riskante Anweisungen", "Unangemessene sexuelle Inhalte", "Hass, Diskriminierung oder Belästigung", "Gewalt oder Selbstverletzung", "Verletzung der Privatsphäre oder personenbezogene Daten", "Anderes Problem"],
+                    },
+                    "中文": {
+                        "toggle": "⚑ 举报此回答",
+                        "notice": "被举报的文本（最多 8,000 个字符）和原因将保存，以供日后可能的审核。目前尚未实现团队自动审核。请勿添加个人数据。",
+                        "reason": "举报原因",
+                        "details": "补充说明（可选）",
+                        "send": "提交举报",
+                        "failed": "举报未能保存，请稍后重试。诊断：",
+                        "success": "举报已保存。目前尚未实现团队自动审核。感谢您的反馈。",
+                        "reasons": ["危险内容或高风险指示", "不当性内容", "仇恨、歧视或骚扰", "暴力或自残", "侵犯隐私或个人数据", "其他问题"],
+                    },
+                    "العربية": {
+                        "toggle": "⚑ الإبلاغ عن هذه الإجابة",
+                        "notice": "سيُحفظ النص المُبلّغ عنه (حتى 8,000 حرف) والسبب لاحتمال مراجعته لاحقًا. مراجعة الفريق ليست مؤتمتة في الوقت الحالي. لا تضف بيانات شخصية.",
+                        "reason": "سبب الإبلاغ",
+                        "details": "تفاصيل اختيارية",
+                        "send": "إرسال البلاغ",
+                        "failed": "تعذّر حفظ البلاغ. حاول مرة أخرى لاحقًا. التشخيص: ",
+                        "success": "تم حفظ البلاغ. مراجعة الفريق ليست مؤتمتة بعد. شكرًا لتنبيهنا.",
+                        "reasons": ["محتوى خطير أو تعليمات تنطوي على مخاطر", "محتوى جنسي غير مناسب", "كراهية أو تمييز أو مضايقة", "عنف أو إيذاء النفس", "انتهاك الخصوصية أو بيانات شخصية", "مشكلة أخرى"],
+                    },
+                }
+                report_copy = report_ui.get(language, report_ui["Français"])
+                reason_codes = [
+                    "unsafe_content", "sexual_content", "hate_or_harassment",
+                    "violence_or_self_harm", "privacy_violation", "other",
+                ]
+                reason_labels = dict(zip(reason_codes, report_copy["reasons"]))
+                with st.expander(report_copy["toggle"], expanded=False):
+                    st.caption(report_copy["notice"])
+                    with st.form(key=f"sowia_ai_report_form_{report_key}"):
+                        selected_reason = st.selectbox(
+                            report_copy["reason"],
+                            options=reason_codes,
+                            format_func=lambda value: reason_labels[value],
+                            key=f"sowia_ai_report_reason_{report_key}",
+                        )
+                        report_details = st.text_area(
+                            report_copy["details"],
+                            max_chars=1000,
+                            key=f"sowia_ai_report_details_{report_key}",
+                        )
+                        report_submitted = st.form_submit_button(
+                            report_copy["send"],
+                            use_container_width=True,
+                        )
+                    if report_submitted:
+                        try:
+                            from sowia_moderation import redact_suspected_csam_for_report
+                            supabase_client.table("sowia_ai_response_reports").insert({
+                                "user_id": str(current_user.id),
+                                "workspace_id": str(workspace_id),
+                                "session_id": str(st.session_state.session_id),
+                                "reason": selected_reason,
+                                "details": redact_suspected_csam_for_report(report_details, max_chars=1000) or None,
+                                "reported_content": redact_suspected_csam_for_report(message),
+                            }).execute()
+                        except Exception as report_error:
+                            st.error(report_copy["failed"] + type(report_error).__name__)
+                        else:
+                            st.success(report_copy["success"])
             if role == "assistant" and voice_readout:
                 safe_message = html.escape(str(message), quote=True)
                 st.components.v1.html(
@@ -6635,7 +6745,7 @@ elif page == "SOWIA GLOBAL ADMIN & MODERATION":
     elif not is_sowia_admin:
         st.error("Accès refusé. Cette section est réservée aux administrateurs SOW IA.")
     else:
-        admin_tabs = st.tabs(["🚩 Signalements", "🪪 Profils & vérification", "📜 Journal d'audit"])
+        admin_tabs = st.tabs(["🚩 Signalements", "🧠 Signalements IA", "🪪 Profils & vérification", "📜 Journal d'audit"])
         with admin_tabs[0]:
             st.markdown("#### File des signalements confidentiels")
             try:
@@ -6677,6 +6787,65 @@ elif page == "SOWIA GLOBAL ADMIN & MODERATION":
                 st.caption("Vérifiez que les migrations GLOBAL TRUST et GLOBAL MODERATION sont appliquées et que le compte possède les droits administrateur.")
 
         with admin_tabs[1]:
+            st.markdown("#### Signalements de réponses du service IA")
+            st.caption("Cette file regroupe les signalements envoyés par les utilisateurs et les sorties bloquées automatiquement. Le texte peut contenir des données personnelles : accès réservé aux administrateurs.")
+            try:
+                ai_report_result = (
+                    supabase_client.table("sowia_ai_response_reports")
+                    .select("id, created_at, user_id, workspace_id, session_id, reason, details, reported_content, status")
+                    .order("created_at", desc=False)
+                    .limit(150)
+                    .execute()
+                )
+                ai_reports = getattr(ai_report_result, "data", None) or []
+                pending_ai_reports = [item for item in ai_reports if item.get("status") == "pending"]
+                st.metric("Signalements en attente", len(pending_ai_reports))
+                if not ai_reports:
+                    st.success("Aucun signalement IA enregistré.")
+                for ai_report in ai_reports:
+                    report_id = ai_report.get("id")
+                    report_status_value = ai_report.get("status") or "pending"
+                    title = f"Signalement IA #{report_id} · {report_status_value} · {ai_report.get('created_at', '')}"
+                    with st.expander(title, expanded=report_status_value == "pending"):
+                        st.write("Motif :", ai_report.get("reason", ""))
+                        st.caption(
+                            "Compte : " + str(ai_report.get("user_id", ""))
+                            + " · Espace : " + str(ai_report.get("workspace_id", ""))
+                            + " · Session : " + str(ai_report.get("session_id", ""))
+                        )
+                        if ai_report.get("details"):
+                            st.caption("Détails : " + str(ai_report.get("details")))
+                        st.text_area(
+                            "Réponse signalée (confidentiel)",
+                            value=str(ai_report.get("reported_content") or ""),
+                            height=180,
+                            disabled=True,
+                            key=f"sowia_ai_report_content_{report_id}",
+                        )
+                        with st.form(f"sowia_ai_report_review_{report_id}"):
+                            next_status = st.selectbox(
+                                "Décision de traitement",
+                                ["pending", "reviewing", "resolved", "dismissed"],
+                                index=["pending", "reviewing", "resolved", "dismissed"].index(report_status_value),
+                                key=f"sowia_ai_report_status_{report_id}",
+                            )
+                            if st.form_submit_button("Enregistrer le statut"):
+                                try:
+                                    (
+                                        supabase_client.table("sowia_ai_response_reports")
+                                        .update({"status": next_status})
+                                        .eq("id", report_id)
+                                        .execute()
+                                    )
+                                    st.success("Statut du signalement mis à jour.")
+                                    st.rerun()
+                                except Exception as update_error:
+                                    st.error("Mise à jour refusée : " + type(update_error).__name__)
+            except Exception:
+                st.error("La file des signalements IA n'est pas accessible.")
+                st.caption("Vérifiez que la migration de signalements IA est appliquée et que le compte porte le rôle administrateur SOW IA dans app_metadata.")
+
+        with admin_tabs[2]:
             st.markdown("#### Registre des profils SOW IA GLOBAL ID")
             st.caption("Vérifiez les justificatifs dans un processus sécurisé séparé. Ne téléversez pas de pièces d'identité dans une note interne.")
             try:
@@ -6728,7 +6897,7 @@ elif page == "SOWIA GLOBAL ADMIN & MODERATION":
                 st.error("Le registre des profils n'est pas disponible.")
                 st.caption("Vérifiez la migration GLOBAL ID et les droits administrateur.")
 
-        with admin_tabs[2]:
+        with admin_tabs[3]:
             st.markdown("#### Historique des décisions administratives")
             try:
                 audit_rows = cloud_storage.list_global_moderation_audit(

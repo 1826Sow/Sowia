@@ -124,6 +124,19 @@ jobs:
               languageCheckError = [languageCheckError, `Fresh French page failed: ${String(restoreError)}`].filter(Boolean).join("; ");
             }
           }
+          // The password form is intentionally inside a collapsed Streamlit expander.
+          // Open it before asserting its localized labels and visible input fields.
+          if (!navigationError && !languageCheckError) {
+            try {
+              const loginExpander = verificationPage.getByText("Connexion à mon compte SOW IA", { exact: true });
+              await loginExpander.waitFor({ state: "visible", timeout: 15000 });
+              await loginExpander.click();
+              await verificationPage.locator("input").first().waitFor({ state: "visible", timeout: 15000 });
+              await verificationPage.waitForTimeout(1000);
+            } catch (expandError) {
+              languageCheckError = [languageCheckError, `Could not open password login expander: ${String(expandError)}`].filter(Boolean).join("; ");
+            }
+          }
           const body = await verificationPage.locator("body").innerText().catch(() => "");
           const frenchAuthExpected = [
             "Connexion avec mot de passe",
