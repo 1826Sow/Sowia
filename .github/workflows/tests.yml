@@ -216,3 +216,38 @@ jobs:
           PGPASSWORD: postgres
         run: |
           psql -h 127.0.0.1 -U postgres -d sowia_rls_test -v ON_ERROR_STOP=1 -f tests/integration/rls_two_account_isolation_harness.sql
+
+  cloudflare-free-validation:
+    name: Cloudflare Worker and static preview (free validation)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+      - name: Bundle Worker without deploying
+        run: npx --yes wrangler@4 deploy --dry-run --outdir=/tmp/sowia-worker-dry-run
+      - name: Start a local Pages preview and verify the landing page
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx --yes wrangler@4 pages dev public-site --ip 127.0.0.1 --port 8788 > /tmp/sowia-pages-preview.log 2>&1 &
+          preview_pid=$!
+          cleanup() {
+            kill "$preview_pid" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8788/ -o /tmp/sowia-preview.html; then
+              break
+            fi
+            sleep 2
+          done
+          test -s /tmp/sowia-preview.html
+          grep -q '<title>SOW IA' /tmp/sowia-preview.html
+          grep -q 'Découvrir SOW IA' /tmp/sowia-preview.html
+          echo "Local Pages preview served the SOW IA landing page successfully."
+
