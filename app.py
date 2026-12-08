@@ -2691,42 +2691,102 @@ elif page == "Assistant IA":
     st.caption("Démarrez le micro pour afficher les paroles détectées en direct. Copiez ensuite le texte et collez-le dans le chat. Cette fonction dépend de la prise en charge du navigateur.")
     st.components.v1.html(live_transcription_component(language), height=265, scrolling=False)
     st.caption("Confidentialité : la reconnaissance vocale est fournie par le navigateur et peut transmettre l’audio à son service de reconnaissance. N’utilisez pas cette option pour des échanges confidentiels. SOW IA ne stocke pas cette transcription.")
+    st.session_state["sowia_ai_report_render_index"] = 0
     def render_accessible_message(role, message):
         with st.chat_message(role):
             st.markdown(message)
             if role == "assistant" and cloud_mode and current_user is not None:
                 # Android renders this same authenticated dashboard inside its WebView.
                 import hashlib
+                report_index = int(st.session_state.get("sowia_ai_report_render_index", 0)) + 1
+                st.session_state["sowia_ai_report_render_index"] = report_index
                 report_key = hashlib.sha256(
-                    (str(st.session_state.get("session_id", "")) + "|" + str(message)).encode("utf-8")
+                    (str(st.session_state.get("session_id", "")) + "|" + str(report_index) + "|" + str(message)).encode("utf-8")
                 ).hexdigest()[:16]
-                with st.expander("⚑ Signaler cette réponse", expanded=False):
-                    st.caption(
-                        "Le texte signalé (jusqu'à 8 000 caractères) et le motif seront transmis "
-                        "à l'équipe SOW IA pour examen. N'ajoutez pas de données personnelles."
-                    )
+                report_ui = {
+                    "Français": {
+                        "toggle": "⚑ Signaler cette réponse",
+                        "notice": "Le texte signalé (jusqu'à 8 000 caractères) et le motif seront transmis à l'équipe SOW IA pour examen. N'ajoutez pas de données personnelles.",
+                        "reason": "Motif du signalement",
+                        "details": "Précision facultative",
+                        "send": "Envoyer le signalement",
+                        "failed": "Le signalement n'a pas été enregistré. Réessayez plus tard. Diagnostic : ",
+                        "success": "Signalement transmis. Merci de nous avoir alertés.",
+                        "reasons": ["Contenu dangereux ou instructions à risque", "Contenu sexuel inapproprié", "Haine, discrimination ou harcèlement", "Violence ou automutilation", "Atteinte à la vie privée ou données personnelles", "Autre problème"],
+                    },
+                    "English": {
+                        "toggle": "⚑ Report this response",
+                        "notice": "The reported text (up to 8,000 characters) and reason will be sent to the SOW IA team for review. Do not add personal data.",
+                        "reason": "Report reason",
+                        "details": "Optional details",
+                        "send": "Submit report",
+                        "failed": "The report could not be saved. Please try again later. Diagnostic: ",
+                        "success": "Report submitted. Thank you for letting us know.",
+                        "reasons": ["Dangerous content or risky instructions", "Inappropriate sexual content", "Hate, discrimination or harassment", "Violence or self-harm", "Privacy violation or personal data", "Other issue"],
+                    },
+                    "Español": {
+                        "toggle": "⚑ Informar de esta respuesta",
+                        "notice": "El texto denunciado (hasta 8.000 caracteres) y el motivo se enviarán al equipo de SOW IA para su revisión. No añadas datos personales.",
+                        "reason": "Motivo del informe",
+                        "details": "Detalles opcionales",
+                        "send": "Enviar informe",
+                        "failed": "No se pudo guardar el informe. Inténtalo más tarde. Diagnóstico: ",
+                        "success": "Informe enviado. Gracias por avisarnos.",
+                        "reasons": ["Contenido peligroso o instrucciones de riesgo", "Contenido sexual inapropiado", "Odio, discriminación o acoso", "Violencia o autolesiones", "Violación de la privacidad o datos personales", "Otro problema"],
+                    },
+                    "Deutsch": {
+                        "toggle": "⚑ Diese Antwort melden",
+                        "notice": "Der gemeldete Text (bis zu 8.000 Zeichen) und der Grund werden zur Prüfung an das SOW-IA-Team gesendet. Füge keine persönlichen Daten hinzu.",
+                        "reason": "Meldegrund",
+                        "details": "Optionale Angaben",
+                        "send": "Meldung senden",
+                        "failed": "Die Meldung konnte nicht gespeichert werden. Bitte später erneut versuchen. Diagnose: ",
+                        "success": "Meldung gesendet. Danke für den Hinweis.",
+                        "reasons": ["Gefährliche Inhalte oder riskante Anweisungen", "Unangemessene sexuelle Inhalte", "Hass, Diskriminierung oder Belästigung", "Gewalt oder Selbstverletzung", "Verletzung der Privatsphäre oder personenbezogene Daten", "Anderes Problem"],
+                    },
+                    "中文": {
+                        "toggle": "⚑ 举报此回答",
+                        "notice": "被举报的文本（最多 8,000 个字符）和原因将发送给 SOW IA 团队审核。请勿添加个人数据。",
+                        "reason": "举报原因",
+                        "details": "补充说明（可选）",
+                        "send": "提交举报",
+                        "failed": "举报未能保存，请稍后重试。诊断：",
+                        "success": "举报已提交。感谢您的反馈。",
+                        "reasons": ["危险内容或高风险指示", "不当性内容", "仇恨、歧视或骚扰", "暴力或自残", "侵犯隐私或个人数据", "其他问题"],
+                    },
+                    "العربية": {
+                        "toggle": "⚑ الإبلاغ عن هذه الإجابة",
+                        "notice": "سيُرسل النص المُبلّغ عنه (حتى 8,000 حرف) والسبب إلى فريق SOW IA للمراجعة. لا تضف بيانات شخصية.",
+                        "reason": "سبب الإبلاغ",
+                        "details": "تفاصيل اختيارية",
+                        "send": "إرسال البلاغ",
+                        "failed": "تعذّر حفظ البلاغ. حاول مرة أخرى لاحقًا. التشخيص: ",
+                        "success": "تم إرسال البلاغ. شكرًا لتنبيهنا.",
+                        "reasons": ["محتوى خطير أو تعليمات تنطوي على مخاطر", "محتوى جنسي غير مناسب", "كراهية أو تمييز أو مضايقة", "عنف أو إيذاء النفس", "انتهاك الخصوصية أو بيانات شخصية", "مشكلة أخرى"],
+                    },
+                }
+                report_copy = report_ui.get(language, report_ui["Français"])
+                reason_codes = [
+                    "unsafe_content", "sexual_content", "hate_or_harassment",
+                    "violence_or_self_harm", "privacy_violation", "other",
+                ]
+                reason_labels = dict(zip(reason_codes, report_copy["reasons"]))
+                with st.expander(report_copy["toggle"], expanded=False):
+                    st.caption(report_copy["notice"])
                     with st.form(key=f"sowia_ai_report_form_{report_key}"):
-                        reason_labels = {
-                            "unsafe_content": "Contenu dangereux ou instructions à risque",
-                            "sexual_content": "Contenu sexuel inapproprié",
-                            "hate_or_harassment": "Haine, discrimination ou harcèlement",
-                            "violence_or_self_harm": "Violence ou automutilation",
-                            "privacy_violation": "Atteinte à la vie privée ou données personnelles",
-                            "other": "Autre problème",
-                        }
                         selected_reason = st.selectbox(
-                            "Motif du signalement",
-                            options=list(reason_labels.keys()),
+                            report_copy["reason"],
+                            options=reason_codes,
                             format_func=lambda value: reason_labels[value],
                             key=f"sowia_ai_report_reason_{report_key}",
                         )
                         report_details = st.text_area(
-                            "Précision facultative",
+                            report_copy["details"],
                             max_chars=1000,
                             key=f"sowia_ai_report_details_{report_key}",
                         )
                         report_submitted = st.form_submit_button(
-                            "Envoyer le signalement",
+                            report_copy["send"],
                             use_container_width=True,
                         )
                     if report_submitted:
@@ -2740,13 +2800,9 @@ elif page == "Assistant IA":
                                 "reported_content": str(message)[:8000],
                             }).execute()
                         except Exception as report_error:
-                            st.error(
-                                "Le signalement n'a pas été enregistré. "
-                                "Réessayez plus tard. Diagnostic : "
-                                + type(report_error).__name__
-                            )
+                            st.error(report_copy["failed"] + type(report_error).__name__)
                         else:
-                            st.success("Signalement transmis. Merci de nous avoir alertés.")
+                            st.success(report_copy["success"])
             if role == "assistant" and voice_readout:
                 safe_message = html.escape(str(message), quote=True)
                 st.components.v1.html(
