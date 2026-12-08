@@ -181,8 +181,8 @@ def answer(messages, memories=None, document_context=None, language="Français",
                 allowed, _categories = moderate_generated_response(
                     messages[-1].get("content", "") if messages else "",
                     answer_text,
-                    groq_api_key=GROQ_API_KEY,
-                    openai_api_key=OPENAI_API_KEY,
+                    groq_api_key=provider["api_key"] if provider["api_key"] == GROQ_API_KEY else "",
+                    openai_api_key=provider["api_key"] if provider["api_key"] == OPENAI_API_KEY else "",
                 )
             except ModerationUnavailable as moderation_error:
                 raise RuntimeError(
