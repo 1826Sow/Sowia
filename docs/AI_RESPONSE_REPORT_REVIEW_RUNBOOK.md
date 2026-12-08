@@ -64,6 +64,18 @@ Ne pas clôturer un signalement sans l'avoir examiné. Documenter séparément t
 - Le plan gratuit Groq documente pour ce modèle une limite de base de 3 requêtes/minute, 1 000/jour et 2 000 jetons/minute. Une limite atteinte bloque temporairement les réponses non contrôlées ; aucun paiement ni mise à niveau automatique n'est demandé.
 - Le classifieur est un filtre indépendant, pas une garantie absolue. Il doit être testé par red-team et surveillé contre les faux positifs/négatifs.
 
+## Conséquence pour Google Play Data Safety
+
+La documentation Google Play classe les messages instantanés et le contenu de chat dans **Messages → Other in-app messages**. SOW IA conserve déjà l'historique de chat et la nouvelle table de signalements peut conserver une copie d'une réponse. La catégorie Messages ne doit donc pas rester déclarée comme non collectée si cette fonctionnalité est incluse dans l'APK publié.
+
+- Déclarer la collecte des messages/chat lorsque la version publiée conserve ces contenus dans Supabase.
+- Les identifiants de compte associés aux conversations et signalements relèvent aussi de la catégorie Personal info → User IDs si ces identifiants sont collectés.
+- Décrire le traitement par le fournisseur IA effectivement utilisé et vérifier la qualification « partage » selon les définitions Google et les contrats du fournisseur ; ne pas supposer qu'un transfert à un prestataire est automatiquement exempt.
+- La réponse candidate est contrôlée par le même fournisseur qui l'a générée ; aucun second fournisseur n'est appelé uniquement pour cette modération.
+- La durée de conservation des signalements n'étant pas définie, ne pas annoncer une suppression automatique ni une durée précise.
+
+Référence officielle : https://support.google.com/googleplay/android-developer/answer/10787469
+
 ## Contrôles avant ouverture au public
 
 - [ ] Désigner les personnes autorisées à examiner les signalements.
