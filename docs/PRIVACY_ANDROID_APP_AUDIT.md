@@ -1,6 +1,6 @@
 # SOW IA — Audit Android, navigateur et application principale
 
-Date : 2026-12-05
+Date : 2026-12-08
 Branche de référence : `feature/privacy-account-rights`
 Méthode : lecture du code et des fichiers de configuration uniquement. Aucun test sur un compte réel, aucune collecte réseau, aucune modification de production.
 
@@ -51,9 +51,12 @@ Le compte doit également confirmer son adresse e-mail avant connexion. La polit
 Les éléments de code et de configuration consultés montrent :
 - Supabase : authentification, base de données, stockage PDF, fonctions serveur.
 - Groq ou OpenAI : traitement de messages de l'Assistant selon les secrets configurés.
+- Modération indépendante : endpoint OpenAI Moderation si OPENAI_API_KEY est configurée ; sinon classifieur Groq Safeguard avec GROQ_API_KEY. La réponse candidate est contrôlée avant affichage ; en cas d'indisponibilité, elle n'est pas montrée.
 - Tavily : recherche Web optionnelle, activée si la clé correspondante est configurée.
 - PayPal : paiements ponctuels et abonnements.
 - Streamlit : hébergement de l'interface Web embarquée dans la WebView.
+
+La PR de sécurité ajoute la table sowia_ai_response_reports : un signalement volontaire ou une sortie mobile bloquée peut conserver le texte de la réponse, un motif, un identifiant utilisateur/espace/session et un statut. La file est consultable uniquement par les administrateurs autorisés dans SOWIA GLOBAL ADMIN & MODERATION. La durée de conservation et la purge automatique ne sont pas encore définies. Ces éléments doivent être repris dans la politique de confidentialité et la déclaration Data Safety avant publication.
 
 La liste des fournisseurs doit être finalisée à partir des secrets et contrats effectivement actifs en production, sans lire ni recopier les valeurs secrètes. La présence d'une intégration dans le dépôt ne prouve pas son activation réelle.
 
