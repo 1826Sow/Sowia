@@ -67,7 +67,7 @@ La migration `sowia_ai_response_reports` ajoute une table de signalements conten
 - motif du signalement, précision facultative et texte de la réponse signalée (jusqu'à 8 000 caractères) ;
 - statut de traitement et date de création.
 
-Un signalement peut être créé à la demande de l'utilisateur ou automatiquement lorsqu'une réponse mobile est bloquée par le contrôle indépendant. Le texte de la réponse candidate est également transmis au fournisseur de modération configuré : OpenAI Moderation si sa clé existante est disponible, sinon le modèle Groq Safeguard avec la clé Groq existante. Le classifieur Groq reçoit aussi un extrait limité de la demande récente. Aucun historique complet ni mémoire n'est transmis spécifiquement au classifieur.
+Un signalement peut être créé à la demande de l'utilisateur ou automatiquement lorsqu'une réponse mobile est bloquée par le contrôle indépendant. Le texte de la réponse candidate est transmis au même fournisseur IA qui l'a générée : Groq Safeguard lorsque Groq est utilisé, ou OpenAI Moderation lorsque OpenAI est utilisé. Le classifieur Groq reçoit aussi un extrait limité de la demande récente. Aucun historique complet ni mémoire n'est transmis spécifiquement au classifieur ; le texte n'est pas envoyé à un deuxième fournisseur uniquement pour la modération.
 
 Les utilisateurs authentifiés peuvent déposer leurs propres signalements. Seuls les comptes dont le JWT porte un claim administrateur géré côté serveur peuvent lire la file et modifier le statut. Le texte signalé peut contenir des données personnelles ou sensibles. La durée de conservation et l'automatisation de purge ne sont pas encore définies ; ne pas annoncer une durée de suppression.
 
