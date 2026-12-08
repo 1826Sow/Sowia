@@ -55,31 +55,6 @@ grant insert (
 ) on public.sowia_ai_response_reports to authenticated;
 revoke all on sequence public.sowia_ai_response_reports_id_seq from anon, authenticated, service_role;
 grant usage on sequence public.sowia_ai_response_reports_id_seq to authenticated;
--- Existing SOW IA administrators may review reports from the authenticated app.
--- Authorization uses app_metadata, which users cannot edit themselves.
-create policy sowia_ai_response_reports_admin_select
-    on public.sowia_ai_response_reports
-    for select to authenticated
-    using (
-        coalesce((select auth.jwt() -> 'app_metadata' ->> 'sowia_admin'), 'false') = 'true'
-        or coalesce((select auth.jwt() -> 'app_metadata' ->> 'role'), '') = 'admin'
-    );
-
-create policy sowia_ai_response_reports_admin_update
-    on public.sowia_ai_response_reports
-    for update to authenticated
-    using (
-        coalesce((select auth.jwt() -> 'app_metadata' ->> 'sowia_admin'), 'false') = 'true'
-        or coalesce((select auth.jwt() -> 'app_metadata' ->> 'role'), '') = 'admin'
-    )
-    with check (
-        coalesce((select auth.jwt() -> 'app_metadata' ->> 'sowia_admin'), 'false') = 'true'
-        or coalesce((select auth.jwt() -> 'app_metadata' ->> 'role'), '') = 'admin'
-    );
-
-grant select on public.sowia_ai_response_reports to authenticated;
-grant update (status) on public.sowia_ai_response_reports to authenticated;
-
 -- Trusted server-side review can read reports and update their review status.
 -- The service_role key must remain server-side and must never be shipped to Android.
 grant select, update on public.sowia_ai_response_reports to service_role;
