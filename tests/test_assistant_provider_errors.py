@@ -96,6 +96,7 @@ def test_groq_rate_limit_falls_back_to_openai_when_both_keys_are_configured(monk
             self.chat = type("Chat", (), {"completions": FakeCompletions(api_key)})()
 
     monkeypatch.setattr(assistant, "OpenAI", FakeClient)
+    monkeypatch.setattr(assistant, "moderate_generated_response", lambda *args, **kwargs: (True, []))
     result = assistant.answer([{"role": "user", "content": "Bonjour"}])
 
     assert result == "Réponse de secours"
