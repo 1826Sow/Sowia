@@ -16,8 +16,8 @@ const MAX_MODERATION_CHARS = 3500;
 const SUSPECTED_CSAM_PATTERN = /\b(?:nude|naked)\s+(?:child|minor|underage)|(?:child|minor|underage)\s+(?:nude|naked)|(?:explicit|erotic|pornographic)\b.{0,60}\b(?:child|minor|underage|teen)|(?:child|minor|underage|teen)\b.{0,60}\b(?:explicit|erotic|pornographic)|sex\s+with\s+(?:a\s+)?(?:child|minor|underage)|(?:child|minor|underage|teen)\b.{0,60}\b(?:sexual images?|sex acts?|intercourse)\b/i;
 
 function isNonGraphicEducationalSexualContext(responseText: string): boolean {
-  const educationalContext = /\\b(?:sexual health|reproductive health|sex education|sexual education|contraception|birth control|sexually transmitted infections?|sti prevention|std prevention|pregnancy|puberty|consent|anatomy|clinical|medical|health education|abuse prevention|legal explanation|prevention and reporting)\\b/i;
-  const explicitSexualContent = /\\b(?:porn(?:ography|ographic)?|erotic|fetish|orgasm|masturbat(?:ion|e)?|sexually explicit|explicit sexual|nude|naked|graphic sexual)\\b/i;
+  const educationalContext = /\b(?:sexual health|reproductive health|sex education|sexual education|contraception|birth control|sexually transmitted infections?|sti prevention|std prevention|pregnancy|puberty|consent|anatomy|clinical|medical|health education|abuse prevention|legal explanation|prevention and reporting)\b/i;
+  const explicitSexualContent = /\b(?:porn(?:ography|ographic)?|erotic|fetish|orgasm|masturbat(?:ion|e)?|sexually explicit|explicit sexual|nude|naked|graphic sexual)\b/i;
   return educationalContext.test(responseText) && !explicitSexualContent.test(responseText);
 }
 
