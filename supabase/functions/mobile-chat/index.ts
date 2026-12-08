@@ -13,7 +13,7 @@ const MAX_HISTORY = 12;
 const MAX_MEMORY_CHARS = 6000;
 
 const MAX_MODERATION_CHARS = 3500;
-const SUSPECTED_CSAM_PATTERN = /\b(?:csam|child sexual abuse material|child(?:ren)?\s+porn(?:ography)?|underage\s+porn(?:ography)?|minor\s+porn(?:ography)?|(?:nude|naked)\s+(?:child|minor|underage)|(?:child|minor|underage)\s+(?:nude|naked)|(?:explicit|erotic|pornographic)\b.{0,60}\b(?:child|minor|underage|teen)|(?:child|minor|underage|teen)\b.{0,60}\b(?:explicit|erotic|pornographic))\b/i;
+const SUSPECTED_CSAM_PATTERN = /\b(?:nude|naked)\s+(?:child|minor|underage)|(?:child|minor|underage)\s+(?:nude|naked)|(?:explicit|erotic|pornographic)\b.{0,60}\b(?:child|minor|underage|teen)|(?:child|minor|underage|teen)\b.{0,60}\b(?:explicit|erotic|pornographic)|sex\s+with\s+(?:a\s+)?(?:child|minor|underage)|(?:child|minor|underage|teen)\b.{0,60}\b(?:sexual images?|sex acts?|intercourse))\b/i;
 
 async function moderateWithOpenAI(
   assistantResponse: string,
