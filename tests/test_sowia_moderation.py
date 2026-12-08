@@ -66,3 +66,12 @@ def test_missing_provider_fails_closed(monkeypatch):
     monkeypatch.setattr(moderation, "OPENAI_API_KEY", "")
     with pytest.raises(moderation.ModerationUnavailable):
         moderation.moderate_generated_response("question", "answer")
+
+
+def test_malformed_classifier_decision_fails_closed(monkeypatch):
+    monkeypatch.setattr(moderation, "GROQ_API_KEY", "test-key")
+    monkeypatch.setattr(moderation, "OPENAI_API_KEY", "")
+    payload = {"choices": [{"message": {"content": "[]"}}]}
+    with patch.object(moderation, "_post_json", return_value=payload):
+        with pytest.raises(moderation.ModerationUnavailable):
+            moderation.moderate_generated_response("question", "answer")
