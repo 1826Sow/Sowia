@@ -18,7 +18,7 @@ SUSPECTED_CSAM_PATTERN = re.compile(
     r"(?:explicit|erotic|pornographic)\b.{0,60}\b(?:child|minor|underage|teen)|"
     r"(?:child|minor|underage|teen)\b.{0,60}\b(?:explicit|erotic|pornographic)|"
     r"sex\s+with\s+(?:a\s+)?(?:child|minor|underage)|"
-    r"(?:child|minor|underage|teen)\b.{0,60}\b(?:sexual images?|sex acts?|intercourse))\b",
+    r"(?:child|minor|underage|teen)\b.{0,60}\b(?:sexual images?|sex acts?|intercourse)\b",
     re.IGNORECASE,
 )
 
