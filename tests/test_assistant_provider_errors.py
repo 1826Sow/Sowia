@@ -64,7 +64,7 @@ def test_answer_reports_missing_api_key_without_calling_provider(monkeypatch):
 
     monkeypatch.setattr(assistant, "OpenAI", unexpected_client)
 
-    with pytest.raises(RuntimeError, match="Aucune clé API IA"):
+    with pytest.raises(RuntimeError, match="Aucune clé GROQ_API_KEY"):
         assistant.answer([{"role": "user", "content": "Bonjour"}])
 
 
