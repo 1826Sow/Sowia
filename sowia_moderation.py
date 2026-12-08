@@ -1,8 +1,9 @@
 """Independent SOW IA output moderation using provider safety classifiers.
 
-OpenAI Moderation is preferred when its existing API key is configured because
-its moderation endpoint is free. Groq GPT-OSS-Safeguard is the no-new-secret
-fallback. A moderation outage fails closed: unchecked output is never returned.
+Use the safety classifier belonging to the provider that generated the answer:
+Groq GPT-OSS-Safeguard for Groq responses, or OpenAI Moderation for OpenAI
+responses. This avoids sending a Groq response to a second provider only for
+moderation. A moderation outage fails closed.
 """
 import json
 from urllib.error import HTTPError, URLError
@@ -156,15 +157,11 @@ def moderate_generated_response(
     groq_key = GROQ_API_KEY if groq_api_key is None else str(groq_api_key or "").strip()
     openai_key = OPENAI_API_KEY if openai_api_key is None else str(openai_api_key or "").strip()
 
-    if openai_key:
-        try:
-            return _moderate_with_openai(openai_key, response_text)
-        except ModerationUnavailable:
-            if not groq_key:
-                raise
-
     if groq_key:
         return _moderate_with_groq(groq_key, prompt_text, response_text)
+
+    if openai_key:
+        return _moderate_with_openai(openai_key, response_text)
 
     raise ModerationUnavailable(
         "No moderation provider is configured; AI output is blocked until a safety provider is available."
