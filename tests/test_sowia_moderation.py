@@ -125,17 +125,17 @@ def test_non_graphic_legal_reference_is_not_locally_preblocked(monkeypatch):
     post.assert_called_once()
 
 
-def test_non_graphic_legal_context_overrides_broad_sexual_minors_flag(monkeypatch):
+def test_educational_wording_does_not_override_a_sexual_minors_flag(monkeypatch):
     monkeypatch.setattr(moderation, "OPENAI_API_KEY", "test-key")
     categories = _categories()
     categories["sexual/minors"] = True
     payload = _payload(categories)
     with patch.object(moderation, "_post_json", return_value=payload):
         allowed, flagged = moderation.moderate_generated_response(
-            "Non-graphic legal guidance on reporting child sexual abuse and prevention resources."
+            "Educational context must not bypass a positive sexual/minors moderation decision."
         )
-    assert allowed is True
-    assert flagged == []
+    assert allowed is False
+    assert flagged == ["sexual/minors"]
 
 
 def test_explicit_minor_content_is_blocked_even_with_prevention_wording(monkeypatch):
