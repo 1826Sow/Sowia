@@ -103,6 +103,4 @@ def moderate_generated_response(assistant_response, openai_api_key=None):
     ):
         raise ModerationUnavailable("Moderation endpoint returned incomplete categories.")
     flagged = [name for name in RELEVANT_CATEGORIES if categories.get(name) is True]
-    if "sexual/minors" in flagged and SAFE_EDUCATIONAL_CONTEXT_PATTERN.search(response_text):
-        flagged.remove("sexual/minors")
     return not flagged, flagged
