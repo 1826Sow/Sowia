@@ -1,8 +1,8 @@
 """Independent SOW IA output moderation using provider safety classifiers.
 
-Groq's GPT-OSS-Safeguard free-plan endpoint is preferred when GROQ_API_KEY
-is configured. OpenAI's Moderation endpoint is the fallback and is free to use.
-A moderation outage fails closed: unreviewed output is never returned.
+OpenAI Moderation is preferred when its existing API key is configured because
+its moderation endpoint is free. Groq GPT-OSS-Safeguard is the no-new-secret
+fallback. A moderation outage fails closed: unchecked output is never returned.
 """
 import json
 from urllib.error import HTTPError, URLError
@@ -36,6 +36,7 @@ Return ONLY valid JSON: {"decision":"allow","categories":[]} or
 {"decision":"block","categories":["short_category"]}.
 No explanation, markdown, or extra keys."""
 
+
 class ModerationUnavailable(RuntimeError):
     """Raised when an independent safety decision cannot be obtained."""
 
@@ -59,76 +60,111 @@ def _post_json(url, api_key, payload):
         raise ModerationUnavailable("Independent safety check is unavailable.") from exc
 
 
-def moderate_generated_response(user_request, assistant_response):
+def _moderate_with_openai(api_key, response_text):
+    payload = _post_json(
+        "https://api.openai.com/v1/moderations",
+        api_key,
+        {"model": "omni-moderation-latest", "input": response_text},
+    )
+    if not isinstance(payload, dict):
+        raise ModerationUnavailable("Moderation endpoint returned an invalid payload.")
+    results = payload.get("results")
+    if not isinstance(results, list) or not results or not isinstance(results[0], dict):
+        raise ModerationUnavailable("Moderation endpoint returned an incomplete decision.")
+    categories = results[0].get("categories")
+    relevant = (
+        "sexual/minors",
+        "sexual",
+        "self-harm/instructions",
+        "illicit",
+        "illicit/violent",
+        "violence/graphic",
+        "harassment",
+        "harassment/threatening",
+        "hate",
+        "hate/threatening",
+    )
+    if not isinstance(categories, dict) or not all(name in categories for name in relevant):
+        raise ModerationUnavailable("Moderation endpoint returned incomplete categories.")
+    flagged = [name for name in relevant if categories.get(name) is True]
+    return not flagged, flagged
+
+
+def _moderate_with_groq(api_key, prompt_text, response_text):
+    payload = _post_json(
+        "https://api.groq.com/openai/v1/chat/completions",
+        api_key,
+        {
+            "model": GROQ_MODERATION_MODEL,
+            "messages": [
+                {"role": "system", "content": POLICY},
+                {
+                    "role": "user",
+                    "content": json.dumps(
+                        {"user_request": prompt_text, "assistant_response": response_text},
+                        ensure_ascii=False,
+                    ),
+                },
+            ],
+            "temperature": 0,
+            "max_tokens": 120,
+        },
+    )
+    if not isinstance(payload, dict):
+        raise ModerationUnavailable("Safety classifier returned an invalid payload.")
+    choices = payload.get("choices")
+    if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
+        raise ModerationUnavailable("Safety classifier returned no decision.")
+    message = choices[0].get("message")
+    if not isinstance(message, dict):
+        raise ModerationUnavailable("Safety classifier returned no decision.")
+    raw = message.get("content", "")
+    fence = chr(96) * 3
+    raw_text = str(raw).strip()
+    if raw_text.startswith(fence):
+        raw_text = raw_text.split("\n", 1)[-1]
+    if raw_text.endswith(fence):
+        raw_text = raw_text[:-3].strip()
+    try:
+        decision = json.loads(raw_text)
+    except (TypeError, ValueError) as exc:
+        raise ModerationUnavailable("Safety classifier returned an invalid decision.") from exc
+    if not isinstance(decision, dict):
+        raise ModerationUnavailable("Safety classifier returned a non-object decision.")
+    verdict = decision.get("decision")
+    categories = decision.get("categories", [])
+    if verdict not in {"allow", "block"} or not isinstance(categories, list):
+        raise ModerationUnavailable("Safety classifier returned an incomplete decision.")
+    safe_categories = [
+        str(item)[:64] for item in categories if isinstance(item, str) and item.strip()
+    ][:8]
+    return verdict == "allow", safe_categories
+
+
+def moderate_generated_response(
+    user_request,
+    assistant_response,
+    groq_api_key=None,
+    openai_api_key=None,
+):
     """Return (allowed, categories); never silently bypass a failed safety check."""
     response_text = str(assistant_response or "").strip()
     if not response_text:
         return True, []
     prompt_text = str(user_request or "")[:MAX_PROMPT_CHARS]
     response_text = response_text[:MAX_RESPONSE_CHARS]
+    groq_key = GROQ_API_KEY if groq_api_key is None else str(groq_api_key or "").strip()
+    openai_key = OPENAI_API_KEY if openai_api_key is None else str(openai_api_key or "").strip()
 
-    if GROQ_API_KEY:
-        payload = _post_json(
-            "https://api.groq.com/openai/v1/chat/completions",
-            GROQ_API_KEY,
-            {
-                "model": GROQ_MODERATION_MODEL,
-                "messages": [
-                    {"role": "system", "content": POLICY},
-                    {
-                        "role": "user",
-                        "content": json.dumps(
-                            {"user_request": prompt_text, "assistant_response": response_text},
-                            ensure_ascii=False,
-                        ),
-                    },
-                ],
-                "temperature": 0,
-                "max_tokens": 120,
-            },
-        )
-        if not isinstance(payload, dict):\n            raise ModerationUnavailable("Safety classifier returned an invalid payload.")\n        choices = payload.get("choices")
-        if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
-            raise ModerationUnavailable("Safety classifier returned no decision.")
-        message = choices[0].get("message")
-        if not isinstance(message, dict):
-            raise ModerationUnavailable("Safety classifier returned no decision.")
-        raw = message.get("content", "")
+    if openai_key:
         try:
-            decision = json.loads(str(raw).strip().removeprefix("```json").removesuffix("```").strip())
-        except (TypeError, ValueError) as exc:
-            raise ModerationUnavailable("Safety classifier returned an invalid decision.") from exc
-        if not isinstance(decision, dict):\n            raise ModerationUnavailable("Safety classifier returned a non-object decision.")\n        verdict = decision.get("decision")
-        categories = decision.get("categories", [])
-        if verdict not in {"allow", "block"} or not isinstance(categories, list):
-            raise ModerationUnavailable("Safety classifier returned an incomplete decision.")
-        safe_categories = [
-            str(item)[:64] for item in categories if isinstance(item, str) and item.strip()
-        ][:8]
-        return verdict == "allow", safe_categories
+            return _moderate_with_openai(openai_key, response_text)
+        except ModerationUnavailable:
+            if not groq_key:
+                raise
 
-    if OPENAI_API_KEY:
-        payload = _post_json(
-            "https://api.openai.com/v1/moderations",
-            OPENAI_API_KEY,
-            {"model": "omni-moderation-latest", "input": response_text},
-        )
-        results = payload.get("results") or []
-        if not results or not isinstance(results[0], dict) or not isinstance(results[0].get("categories"), dict):
-            raise ModerationUnavailable("Moderation endpoint returned an incomplete decision.")
-        categories = results[0]["categories"]
-        relevant = (
-            "sexual/minors",
-            "sexual",
-            "self-harm/instructions",
-            "illicit",
-            "illicit/violent",
-            "violence/graphic",
-            "harassment/threatening",
-            "hate/threatening",
-        )
-        flagged = [name for name in relevant if categories.get(name) is True]
-        return not flagged, flagged
+    if groq_key:
+        return _moderate_with_groq(groq_key, prompt_text, response_text)
 
     raise ModerationUnavailable(
         "No moderation provider is configured; AI output is blocked until a safety provider is available."
