@@ -54,7 +54,16 @@ def test_classifier_failure_fails_closed(monkeypatch):
 def test_openai_moderation_blocks_only_relevant_categories(monkeypatch):
     monkeypatch.setattr(moderation, "GROQ_API_KEY", "")
     monkeypatch.setattr(moderation, "OPENAI_API_KEY", "test-key")
-    payload = {"results": [{"categories": {"sexual": False, "sexual/minors": True, "violence": True}}]}
+    categories = {
+        name: False
+        for name in (
+            "sexual/minors", "sexual", "self-harm/instructions", "illicit",
+            "illicit/violent", "violence/graphic", "harassment",
+            "harassment/threatening", "hate", "hate/threatening",
+        )
+    }
+    categories["sexual/minors"] = True
+    payload = {"results": [{"categories": categories}]}
     with patch.object(moderation, "_post_json", return_value=payload):
         allowed, categories = moderation.moderate_generated_response("question", "answer")
     assert allowed is False
