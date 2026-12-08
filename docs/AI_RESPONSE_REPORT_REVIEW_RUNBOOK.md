@@ -2,7 +2,7 @@
 
 ## Statut et périmètre
 
-La migration `20261208000100_sowia_ai_response_reports.sql` crée la table `public.sowia_ai_response_reports`.
+La migration `20261208105825_sowia_ai_response_reports.sql` crée la table `public.sowia_ai_response_reports`.
 
 - Les utilisateurs authentifiés peuvent uniquement déposer un signalement pour leur propre compte.
 - Les utilisateurs ordinaires ne peuvent ni lire les signalements ni modifier leur statut.
@@ -70,7 +70,7 @@ La documentation Google Play classe les messages instantanés et le contenu de c
 - Déclarer la collecte des messages/chat lorsque la version publiée conserve ces contenus dans Supabase.
 - Les identifiants de compte associés aux conversations et signalements relèvent aussi de la catégorie Personal info → User IDs si ces identifiants sont collectés.
 - Décrire le traitement par le fournisseur IA effectivement utilisé et vérifier la qualification « partage » selon les définitions Google et les contrats du fournisseur ; ne pas supposer qu'un transfert à un prestataire est automatiquement exempt.
-- La réponse candidate est contrôlée par le même fournisseur qui l'a générée ; aucun second fournisseur n'est appelé uniquement pour cette modération.
+- La réponse candidate est transmise à OpenAI pour modération même si elle a été générée par Groq. Cette transmission supplémentaire doit être divulguée et évaluée comme traitement par un autre fournisseur.
 - La durée de conservation des signalements n'étant pas définie, ne pas annoncer une suppression automatique ni une durée précise.
 
 Référence officielle : https://support.google.com/googleplay/android-developer/answer/10787469
