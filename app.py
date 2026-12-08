@@ -6744,7 +6744,7 @@ elif page == "SOWIA GLOBAL ADMIN & MODERATION":
     elif not is_sowia_admin:
         st.error("Accès refusé. Cette section est réservée aux administrateurs SOW IA.")
     else:
-        admin_tabs = st.tabs(["🚩 Signalements", "🪪 Profils & vérification", "📜 Journal d'audit"])
+        admin_tabs = st.tabs(["🧠 Signalements IA", "🚩 Signalements", "🪪 Profils & vérification", "📜 Journal d'audit"])
         with admin_tabs[0]:
             st.markdown("#### File des signalements confidentiels")
             try:
@@ -6786,6 +6786,65 @@ elif page == "SOWIA GLOBAL ADMIN & MODERATION":
                 st.caption("Vérifiez que les migrations GLOBAL TRUST et GLOBAL MODERATION sont appliquées et que le compte possède les droits administrateur.")
 
         with admin_tabs[1]:
+            st.markdown("#### Signalements de réponses du service IA")
+            st.caption("Cette file regroupe les signalements envoyés par les utilisateurs et les sorties bloquées automatiquement. Le texte peut contenir des données personnelles : accès réservé aux administrateurs.")
+            try:
+                ai_report_result = (
+                    supabase_client.table("sowia_ai_response_reports")
+                    .select("id, created_at, user_id, workspace_id, session_id, reason, details, reported_content, status")
+                    .order("created_at", desc=False)
+                    .limit(150)
+                    .execute()
+                )
+                ai_reports = getattr(ai_report_result, "data", None) or []
+                pending_ai_reports = [item for item in ai_reports if item.get("status") == "pending"]
+                st.metric("Signalements en attente", len(pending_ai_reports))
+                if not ai_reports:
+                    st.success("Aucun signalement IA enregistré.")
+                for ai_report in ai_reports:
+                    report_id = ai_report.get("id")
+                    report_status_value = ai_report.get("status") or "pending"
+                    title = f"Signalement IA #{report_id} · {report_status_value} · {ai_report.get('created_at', '')}"
+                    with st.expander(title, expanded=report_status_value == "pending"):
+                        st.write("Motif :", ai_report.get("reason", ""))
+                        st.caption(
+                            "Compte : " + str(ai_report.get("user_id", ""))
+                            + " · Espace : " + str(ai_report.get("workspace_id", ""))
+                            + " · Session : " + str(ai_report.get("session_id", ""))
+                        )
+                        if ai_report.get("details"):
+                            st.caption("Détails : " + str(ai_report.get("details")))
+                        st.text_area(
+                            "Réponse signalée (confidentiel)",
+                            value=str(ai_report.get("reported_content") or ""),
+                            height=180,
+                            disabled=True,
+                            key=f"sowia_ai_report_content_{report_id}",
+                        )
+                        with st.form(f"sowia_ai_report_review_{report_id}"):
+                            next_status = st.selectbox(
+                                "Décision de traitement",
+                                ["pending", "reviewing", "resolved", "dismissed"],
+                                index=["pending", "reviewing", "resolved", "dismissed"].index(report_status_value),
+                                key=f"sowia_ai_report_status_{report_id}",
+                            )
+                            if st.form_submit_button("Enregistrer le statut"):
+                                try:
+                                    (
+                                        supabase_client.table("sowia_ai_response_reports")
+                                        .update({"status": next_status})
+                                        .eq("id", report_id)
+                                        .execute()
+                                    )
+                                    st.success("Statut du signalement mis à jour.")
+                                    st.rerun()
+                                except Exception as update_error:
+                                    st.error("Mise à jour refusée : " + type(update_error).__name__)
+            except Exception:
+                st.error("La file des signalements IA n'est pas accessible.")
+                st.caption("Vérifiez que la migration de signalements IA est appliquée et que le compte porte le rôle administrateur SOW IA dans app_metadata.")
+
+        with admin_tabs[2]:
             st.markdown("#### Registre des profils SOW IA GLOBAL ID")
             st.caption("Vérifiez les justificatifs dans un processus sécurisé séparé. Ne téléversez pas de pièces d'identité dans une note interne.")
             try:
