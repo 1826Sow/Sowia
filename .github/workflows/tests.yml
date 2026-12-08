@@ -2,7 +2,7 @@ name: SOW IA quality checks
 
 on:
   push:
-    branches: [main, "feat/**", "feature/**", "fix/**", "security/**"]
+    branches: [main, "feat/**", "feature/**", "fix/**", "security/**", "safety/**"]
   pull_request:
     branches: [main]
 
