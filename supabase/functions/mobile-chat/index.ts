@@ -364,7 +364,7 @@ async function handleMobileChat(req: Request): Promise<Response> {
     return json(502, { ok: false, code: "EMPTY_AI_RESPONSE" });
   }
 
-  let safeAnswer = answer.trim();
+  let safeAnswer = answer.trim().slice(0, MAX_MODERATION_CHARS);
   let moderationBlocked = false;
   try {
     const moderation = await moderateGeneratedResponse(message, safeAnswer, groqKey, openAiKey);
