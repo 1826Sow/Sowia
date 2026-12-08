@@ -87,12 +87,12 @@ def moderate_generated_response(user_request, assistant_response):
                 "max_tokens": 120,
             },
         )
-        raw = payload.get("choices", [{}])[0].get("message", {}).get("content", "")
+        if not isinstance(payload, dict):\n            raise ModerationUnavailable("Safety classifier returned an invalid payload.")\n        raw = payload.get("choices", [{}])[0].get("message", {}).get("content", "")
         try:
             decision = json.loads(str(raw).strip().removeprefix("```json").removesuffix("```").strip())
         except (TypeError, ValueError) as exc:
             raise ModerationUnavailable("Safety classifier returned an invalid decision.") from exc
-        verdict = decision.get("decision")
+        if not isinstance(decision, dict):\n            raise ModerationUnavailable("Safety classifier returned a non-object decision.")\n        verdict = decision.get("decision")
         categories = decision.get("categories", [])
         if verdict not in {"allow", "block"} or not isinstance(categories, list):
             raise ModerationUnavailable("Safety classifier returned an incomplete decision.")
@@ -108,7 +108,7 @@ def moderate_generated_response(user_request, assistant_response):
             {"model": "omni-moderation-latest", "input": response_text},
         )
         results = payload.get("results") or []
-        if not results or not isinstance(results[0].get("categories"), dict):
+        if not results or not isinstance(results[0], dict) or not isinstance(results[0].get("categories"), dict):
             raise ModerationUnavailable("Moderation endpoint returned an incomplete decision.")
         categories = results[0]["categories"]
         relevant = (
