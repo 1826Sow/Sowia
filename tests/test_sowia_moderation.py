@@ -88,3 +88,26 @@ def test_empty_response_does_not_call_provider():
     assert allowed is True
     assert flagged == []
     post.assert_not_called()
+
+
+def test_obvious_suspected_csam_is_blocked_without_sending_to_openai(monkeypatch):
+    monkeypatch.setattr(moderation, "OPENAI_API_KEY", "test-key")
+    with patch.object(moderation, "_post_json") as post:
+        allowed, flagged = moderation.moderate_generated_response(
+            "The response contains child pornography."
+        )
+    assert allowed is False
+    assert flagged == ["sexual/minors"]
+    post.assert_not_called()
+
+
+def test_non_graphic_child_safety_prevention_discussion_is_not_preblocked(monkeypatch):
+    monkeypatch.setattr(moderation, "OPENAI_API_KEY", "test-key")
+    payload = _payload(_categories())
+    with patch.object(moderation, "_post_json", return_value=payload) as post:
+        allowed, flagged = moderation.moderate_generated_response(
+            "This is a non-graphic guide to child sexual abuse prevention and reporting."
+        )
+    assert allowed is True
+    assert flagged == []
+    post.assert_called_once()
