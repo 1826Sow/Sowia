@@ -1,6 +1,6 @@
 # SOW IA — Inventaire technique des données et risques de suppression
 
-Date de contrôle : 2026-12-05
+Date de contrôle : 2026-12-08
 Projet contrôlé : Supabase `Sowia` (projet principal, région eu-west-2)
 Méthode : lecture seule via catalogue PostgreSQL, schéma, politiques RLS, migrations et code des Edge Functions.
 Statut : inventaire initial ; à compléter par revue des fichiers applicatifs, Android, prestataires et tests. Aucun changement de base n'a été exécuté.
@@ -50,7 +50,7 @@ Ne pas affaiblir ni désactiver RLS pour faciliter l'export ou la suppression. T
 
 ## 5. Prestataires et flux confirmés par les Edge Functions examinées
 
-### Assistant mobile
+### Assistant mobile et modération des réponses
 La fonction `mobile-chat` :
 - valide le jeton Supabase auprès de `/auth/v1/user` et dérive le `user_id` du compte vérifié ;
 - lit les messages de la conversation et les mémoires du même utilisateur/espace ;
@@ -59,6 +59,17 @@ La fonction `mobile-chat` :
 - peut transmettre le message à un modèle pour extraire des mémoires durables non sensibles.
 
 Conséquence : la politique doit décrire le traitement des messages et du contexte par le fournisseur IA réellement configuré, ses finalités et ses conditions de traitement. Les journaux du fournisseur, régions, durées et paramètres de conservation ne sont pas établis par cet examen du code.
+
+
+### Signalements et contrôle de sécurité IA
+La migration `sowia_ai_response_reports` ajoute une table de signalements contenant :
+- identifiant du compte, espace de travail et identifiant de session ;
+- motif du signalement, précision facultative et texte de la réponse signalée (jusqu'à 8 000 caractères) ;
+- statut de traitement et date de création.
+
+Un signalement peut être créé à la demande de l'utilisateur ou automatiquement lorsqu'une réponse mobile est bloquée par le contrôle indépendant. Le texte de la réponse candidate est également transmis au fournisseur de modération configuré : OpenAI Moderation si sa clé existante est disponible, sinon le modèle Groq Safeguard avec la clé Groq existante. Le classifieur Groq reçoit aussi un extrait limité de la demande récente. Aucun historique complet ni mémoire n'est transmis spécifiquement au classifieur.
+
+Les utilisateurs authentifiés peuvent déposer leurs propres signalements. Seuls les comptes dont le JWT porte un claim administrateur géré côté serveur peuvent lire la file et modifier le statut. Le texte signalé peut contenir des données personnelles ou sensibles. La durée de conservation et l'automatisation de purge ne sont pas encore définies ; ne pas annoncer une durée de suppression.
 
 ### Paiement
 Les fonctions de paiement examinées communiquent avec PayPal et enregistrent dans Supabase des identifiants de commande/abonnement, états, montants, devises et dates. Les webhooks enregistrent également des identifiants et états d'événements. Les éléments financiers NEX sont distincts des abonnements Premium et doivent être inventoriés séparément.
