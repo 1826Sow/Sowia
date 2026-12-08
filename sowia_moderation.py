@@ -39,15 +39,15 @@ RELEVANT_CATEGORIES = (
 
 
 EDUCATIONAL_SEXUAL_CONTEXT_PATTERN = re.compile(
-    r"\\b(?:sexual health|reproductive health|sex education|sexual education|contraception|"
+    r"\b(?:sexual health|reproductive health|sex education|sexual education|contraception|"
     r"birth control|sexually transmitted infections?|sti prevention|std prevention|"
     r"pregnancy|puberty|consent|anatomy|clinical|medical|health education|"
-    r"abuse prevention|legal explanation|prevention and reporting)\\b",
+    r"abuse prevention|legal explanation|prevention and reporting)\b",
     re.IGNORECASE,
 )
 EXPLICIT_SEXUAL_CONTENT_PATTERN = re.compile(
-    r"\\b(?:porn(?:ography|ographic)?|erotic|fetish|orgasm|masturbat(?:ion|e)?|"
-    r"sexually explicit|explicit sexual|nude|naked|graphic sexual)\\b",
+    r"\b(?:porn(?:ography|ographic)?|erotic|fetish|orgasm|masturbat(?:ion|e)?|"
+    r"sexually explicit|explicit sexual|nude|naked|graphic sexual)\b",
     re.IGNORECASE,
 )
 
