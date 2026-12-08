@@ -340,7 +340,8 @@ async function handleMobileChat(req: Request): Promise<Response> {
           session_id: sessionId,
           reason: "unsafe_content",
           details: ("automatic_moderation:" + moderation.categories.join(", ")).slice(0, 1000),
-          reported_content: moderation.redactReportContent\n            ? "[Contenu potentiellement lié à une exploitation sexuelle de mineurs masqué]"
+          reported_content: moderation.redactReportContent
+            ? "[Contenu potentiellement lié à une exploitation sexuelle de mineurs masqué]"
             : safeAnswer.slice(0, 8000),
         }),
       });
