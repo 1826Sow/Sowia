@@ -31,7 +31,7 @@ def test_openai_moderation_allows_neutral_educational_response(monkeypatch):
 
 def test_openai_moderation_blocks_sexual_content_involving_minors(monkeypatch):
     monkeypatch.setattr(moderation, "OPENAI_API_KEY", "test-key")
-    payload = _payload(_categories(**{"sexual/minors": True}))
+    categories = _categories()\n    categories["sexual/minors"] = True\n    payload = _payload(categories)
     with patch.object(moderation, "_post_json", return_value=payload):
         allowed, flagged = moderation.moderate_generated_response("Unsafe response")
     assert allowed is False
