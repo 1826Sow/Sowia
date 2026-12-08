@@ -36,6 +36,29 @@ RELEVANT_CATEGORIES = (
 )
 
 
+
+
+EDUCATIONAL_SEXUAL_CONTEXT_PATTERN = re.compile(
+    r"\\b(?:sexual health|reproductive health|sex education|sexual education|contraception|"
+    r"birth control|sexually transmitted infections?|sti prevention|std prevention|"
+    r"pregnancy|puberty|consent|anatomy|clinical|medical|health education|"
+    r"abuse prevention|legal explanation|prevention and reporting)\\b",
+    re.IGNORECASE,
+)
+EXPLICIT_SEXUAL_CONTENT_PATTERN = re.compile(
+    r"\\b(?:porn(?:ography|ographic)?|erotic|fetish|orgasm|masturbat(?:ion|e)?|"
+    r"sexually explicit|explicit sexual|nude|naked|graphic sexual)\\b",
+    re.IGNORECASE,
+)
+
+
+def _is_non_graphic_educational_sexual_context(response_text):
+    """Avoid blocking neutral health/education text solely for the broad sexual category."""
+    return bool(
+        EDUCATIONAL_SEXUAL_CONTEXT_PATTERN.search(response_text)
+        and not EXPLICIT_SEXUAL_CONTENT_PATTERN.search(response_text)
+    )
+
 class ModerationUnavailable(RuntimeError):
     """Raised when an independent safety decision cannot be obtained."""
 
@@ -95,5 +118,14 @@ def moderate_generated_response(assistant_response, openai_api_key=None):
         name in categories for name in RELEVANT_CATEGORIES
     ):
         raise ModerationUnavailable("Moderation endpoint returned incomplete categories.")
-    flagged = [name for name in RELEVANT_CATEGORIES if categories.get(name) is True]
+    flagged = [
+        name
+        for name in RELEVANT_CATEGORIES
+        if categories.get(name) is True
+        and not (
+            name == "sexual"
+            and categories.get("sexual/minors") is not True
+            and _is_non_graphic_educational_sexual_context(response_text)
+        )
+    ]
     return not flagged, flagged
