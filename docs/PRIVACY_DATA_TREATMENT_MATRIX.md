@@ -2,7 +2,7 @@
 
 Date : 2026-12-05
 Branche : `feature/privacy-account-rights`
-Statut : matrice de conception préliminaire, fondée sur l'inventaire Supabase et les audits du dépôt.
+Statut : matrice de conception préliminaire, fondée sur l'inventaire Supabase et les audits du dépôt. La ligne signalements IA décrit la PR 582 en brouillon ; elle n'est pas encore déployée en production.
 Important : cette matrice ne déclenche aucune suppression et ne fixe pas de durée légale sans validation.
 
 ## Principes non négociables
