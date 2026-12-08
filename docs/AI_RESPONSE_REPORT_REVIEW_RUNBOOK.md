@@ -83,6 +83,7 @@ Référence officielle : https://support.google.com/googleplay/android-developer
 - [ ] Vérifier qu'un autre compte ne peut pas lire, modifier ou supprimer les signalements.
 - [ ] Tester la procédure opérateur sur des données fictives dans `SOWIA - TEST`.
 - [ ] Définir une durée de conservation et un processus de purge approuvés avant d'activer le flux en production.
+- [ ] Vérifier que le secret `OPENAI_API_KEY` est présent dans l'environnement Supabase Edge Functions ; la variable Render ne configure pas automatiquement Supabase. Si elle manque, le parcours mobile bloque volontairement les réponses non contrôlées.
 - [ ] Vérifier le classifieur avec un jeu de tests multilingue et des scénarios adversariaux ; contrôler aussi les faux positifs sur les demandes éducatives, médicales, historiques et de prévention.
 - [ ] Confirmer que le compte administrateur voit l'onglet « Signalements IA » et peut passer un signalement fictif de pending à reviewing puis resolved dans SOWIA - TEST.
 - [ ] Définir une cadence de revue humaine et une durée de conservation avant ouverture publique.
