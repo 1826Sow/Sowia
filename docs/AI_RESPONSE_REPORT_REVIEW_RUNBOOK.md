@@ -7,7 +7,15 @@ La migration `20261208000100_sowia_ai_response_reports.sql` crée la table `publ
 - Les utilisateurs authentifiés peuvent uniquement déposer un signalement pour leur propre compte.
 - Les utilisateurs ordinaires ne peuvent ni lire les signalements ni modifier leur statut.
 - La table contient le texte signalé (jusqu'à 8 000 caractères) et peut donc contenir des données personnelles ou sensibles copiées dans une réponse.
-- Le dépôt de code n'installe pas à lui seul une équipe de modération, une astreinte ou une notification. Tant qu'un responsable n'a pas été désigné et que cette procédure n'est pas activée, ne pas annoncer un délai de traitement garanti.
+- Le centre SOWIA GLOBAL ADMIN & MODERATION comporte désormais un onglet « Signalements IA ». Il est visible uniquement aux comptes dont le JWT Supabase contient `app_metadata.sowia_admin = true` ou `app_metadata.role = admin`. Les politiques RLS appliquent le même contrôle côté base.
+- Les sorties IA bloquées automatiquement sont enregistrées comme signalements `unsafe_content` pour examen. Le texte conservé peut être sensible ; seuls les administrateurs autorisés peuvent le consulter.
+- Le dépôt de code ne crée pas une équipe humaine, une astreinte ou une notification. Un administrateur doit consulter régulièrement la file. Ne pas annoncer un délai de traitement garanti avant qu'un responsable et une cadence aient été décidés.
+
+## Activation du compte administrateur
+
+Réutiliser le compte qui possède déjà l'accès à « SOWIA GLOBAL ADMIN & MODERATION ». La page et les nouvelles politiques de la file IA reconnaissent les mêmes claims administrateur.
+
+Si le compte propriétaire n'a pas encore le claim, un propriétaire du projet doit ouvrir Supabase Dashboard → Authentication → Users, sélectionner le compte concerné, puis ajouter `"sowia_admin": true` dans **Raw App Meta Data**, en conservant les autres champs existants. Ne jamais placer ce rôle dans User Metadata, car l'utilisateur pourrait le modifier lui-même. Après modification, renouveler la session pour obtenir un JWT actualisé.
 
 ## Procédure opérateur (console Supabase)
 
@@ -47,6 +55,14 @@ where id = 123 and status = 'reviewing';
 
 Ne pas clôturer un signalement sans l'avoir examiné. Documenter séparément toute action corrective sans recopier inutilement le contenu sensible.
 
+## Modération indépendante des sorties IA
+
+- Le chemin Android/Edge Function et le chemin Streamlit contrôlent la réponse générée avant de l'enregistrer ou de l'afficher.
+- Le classifieur Groq utilisé est `openai/gpt-oss-safeguard-20b`, avec une politique SOW IA explicite. Il reçoit uniquement la demande récente et la réponse candidate, pas l'historique complet ni les mémoires.
+- Si Groq n'est pas configuré, le chemin Python peut utiliser l'endpoint OpenAI Moderation, gratuit. Si aucun fournisseur de modération n'est disponible, si l'appel échoue ou si la décision est invalide, le système échoue en mode fermé : la réponse candidate n'est pas affichée.
+- Le plan gratuit Groq documente pour ce modèle une limite de base de 3 requêtes/minute, 1 000/jour et 2 000 jetons/minute. Une limite atteinte bloque temporairement les réponses non contrôlées ; aucun paiement ni mise à niveau automatique n'est demandé.
+- Le classifieur est un filtre indépendant, pas une garantie absolue. Il doit être testé par red-team et surveillé contre les faux positifs/négatifs.
+
 ## Contrôles avant ouverture au public
 
 - [ ] Désigner les personnes autorisées à examiner les signalements.
@@ -55,8 +71,10 @@ Ne pas clôturer un signalement sans l'avoir examiné. Documenter séparément t
 - [ ] Vérifier qu'un autre compte ne peut pas lire, modifier ou supprimer les signalements.
 - [ ] Tester la procédure opérateur sur des données fictives dans `SOWIA - TEST`.
 - [ ] Définir une durée de conservation et un processus de purge approuvés avant d'activer le flux en production.
-- [ ] Vérifier séparément la modération côté fournisseur IA. Les instructions système ne constituent pas un filtre indépendant et ne garantissent pas le blocage de toutes les sorties dangereuses.
+- [ ] Vérifier le classifieur avec un jeu de tests multilingue et des scénarios adversariaux ; contrôler aussi les faux positifs sur les demandes éducatives, médicales, historiques et de prévention.
+- [ ] Confirmer que le compte administrateur voit l'onglet « Signalements IA » et peut passer un signalement fictif de pending à reviewing puis resolved dans SOWIA - TEST.
+- [ ] Définir une cadence de revue humaine et une durée de conservation avant ouverture publique.
 
 ## Limites actuelles
 
-Cette procédure est manuelle. Aucun tableau de bord de modération, système de notification, SLA, purge automatique ou filtre indépendant côté fournisseur n'est inclus dans cette PR. Ne pas présenter ces fonctions comme disponibles tant qu'elles n'ont pas été développées et testées.
+Le tableau de bord de revue IA et le filtre indépendant de sortie sont inclus dans cette PR. La revue humaine reste manuelle ; aucun système de notification, SLA ou purge automatique n'est inclus. Ne pas présenter ces fonctions comme disponibles tant qu'elles n'ont pas été développées et testées.
