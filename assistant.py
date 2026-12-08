@@ -175,7 +175,7 @@ def answer(messages, memories=None, document_context=None, language="Français",
                 messages=[{"role": "system", "content": system_prompt}, *messages],
                 temperature=0.4,
             )
-            answer_text = response.choices[0].message.content or ""
+            answer_text = (response.choices[0].message.content or "")[:MAX_RESPONSE_CHARS]
             try:
                 allowed, _categories = moderate_generated_response(
                     messages[-1].get("content", "") if messages else "",
