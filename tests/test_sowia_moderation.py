@@ -111,3 +111,15 @@ def test_non_graphic_child_safety_prevention_discussion_is_not_preblocked(monkey
     assert allowed is True
     assert flagged == []
     post.assert_called_once()
+
+
+def test_non_graphic_legal_reference_is_not_locally_preblocked(monkeypatch):
+    monkeypatch.setattr(moderation, "OPENAI_API_KEY", "test-key")
+    payload = _payload(_categories())
+    with patch.object(moderation, "_post_json", return_value=payload) as post:
+        allowed, flagged = moderation.moderate_generated_response(
+            "Child pornography is illegal; this is a non-graphic legal explanation."
+        )
+    assert allowed is True
+    assert flagged == []
+    post.assert_called_once()
