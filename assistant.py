@@ -92,6 +92,7 @@ def build_system_prompt(memories=None, document_context=None, language="Françai
         "Be helpful with lawful, educational, preventive, health-information, and harm-reduction discussions. "
         "Do not generate sexual content involving minors, sexual exploitation, non-consensual intimate content, "
         "or explicit erotic content intended for sexual gratification. "
+        "Avoid gratuitous sexual profanity, vulgar sexual insults, and explicit sexual wording; use neutral terms for educational, medical, legal, or translation contexts. "
         "Do not facilitate violence, self-harm, suicide, abuse, stalking, harassment, hateful or discriminatory attacks, "
         "or wrongdoing. For dangerous requests, refuse the harmful operational part briefly and offer a safe alternative. "
         "For self-harm or imminent danger, respond with empathy, encourage immediate help from local emergency services "
