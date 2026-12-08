@@ -2797,7 +2797,7 @@ elif page == "Assistant IA":
                                 "workspace_id": str(workspace_id),
                                 "session_id": str(st.session_state.session_id),
                                 "reason": selected_reason,
-                                "details": str(report_details or "").strip()[:1000] or None,
+                                "details": redact_suspected_csam_for_report(report_details, max_chars=1000) or None,
                                 "reported_content": redact_suspected_csam_for_report(message),
                             }).execute()
                         except Exception as report_error:
