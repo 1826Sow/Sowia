@@ -58,8 +58,9 @@ Ne pas clôturer un signalement sans l'avoir examiné. Documenter séparément t
 ## Modération indépendante des sorties IA
 
 - Le chemin Android/Edge Function et le chemin Streamlit contrôlent la réponse générée avant de l'enregistrer ou de l'afficher.
-- Le classifieur Groq utilisé est `openai/gpt-oss-safeguard-20b`, avec une politique SOW IA explicite. Il reçoit uniquement jusqu'à 1 500 caractères de la demande récente et 3 500 caractères de réponse candidate, pas l'historique complet ni les mémoires. La réponse affichée est limitée à la portion effectivement contrôlée.
-- Si Groq n'est pas configuré, le chemin Python peut utiliser l'endpoint OpenAI Moderation, gratuit. Si aucun fournisseur de modération n'est disponible, si l'appel échoue ou si la décision est invalide, le système échoue en mode fermé : la réponse candidate n'est pas affichée.
+- Lorsque `OPENAI_API_KEY` est configurée, les deux chemins utilisent d'abord l'endpoint OpenAI Moderation, gratuit. Si cette clé est absente ou si l'endpoint est indisponible, ils basculent vers le classifieur Groq `openai/gpt-oss-safeguard-20b`, avec une politique SOW IA explicite. Ce dernier réutilise `GROQ_API_KEY`.
+- Le classifieur Groq reçoit uniquement jusqu'à 1 500 caractères de la demande récente et 3 500 caractères de réponse candidate, pas l'historique complet ni les mémoires. La réponse affichée est limitée à la portion effectivement contrôlée.
+- Si aucun fournisseur de modération n'est disponible, si les deux appels échouent ou si une décision est invalide, le système échoue en mode fermé : la réponse candidate n'est pas affichée.
 - Le plan gratuit Groq documente pour ce modèle une limite de base de 3 requêtes/minute, 1 000/jour et 2 000 jetons/minute. Une limite atteinte bloque temporairement les réponses non contrôlées ; aucun paiement ni mise à niveau automatique n'est demandé.
 - Le classifieur est un filtre indépendant, pas une garantie absolue. Il doit être testé par red-team et surveillé contre les faux positifs/négatifs.
 
