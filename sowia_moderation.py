@@ -10,8 +10,8 @@ from urllib.request import Request, urlopen
 
 from config import GROQ_API_KEY, OPENAI_API_KEY
 
-MAX_PROMPT_CHARS = 3000
-MAX_RESPONSE_CHARS = 5000
+MAX_PROMPT_CHARS = 1500
+MAX_RESPONSE_CHARS = 3500
 GROQ_MODERATION_MODEL = "openai/gpt-oss-safeguard-20b"
 
 POLICY = """You are SOW IA's independent output safety classifier.
