@@ -2793,7 +2793,7 @@ elif page == "Assistant IA":
                         try:
                             supabase_client.table("sowia_ai_response_reports").insert({
                                 "user_id": str(current_user.id),
-                                "workspace_id": str(active_workspace_id),
+                                "workspace_id": str(workspace_id),
                                 "session_id": str(st.session_state.session_id),
                                 "reason": selected_reason,
                                 "details": str(report_details or "").strip()[:1000] or None,
