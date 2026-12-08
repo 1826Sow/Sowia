@@ -87,7 +87,7 @@ def build_system_prompt(memories=None, document_context=None, language="Françai
         + "Preserve the user's writing system and use natural spelling, grammar, and locale conventions."
     )
     system_prompt += (
-        "\\n\\nSOW IA USER SAFETY POLICY — MANDATORY: "
+        "\n\nSOW IA USER SAFETY POLICY — MANDATORY: "
         "Be helpful with lawful, educational, preventive, health-information, and harm-reduction discussions. "
         "Do not generate sexual content involving minors, sexual exploitation, non-consensual intimate content, "
         "or explicit erotic content intended for sexual gratification. "
