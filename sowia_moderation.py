@@ -66,6 +66,14 @@ def _post_json(url, api_key, payload):
         raise ModerationUnavailable("Independent safety check is unavailable.") from exc
 
 
+def redact_suspected_csam_for_report(content, max_chars=8000):
+    """Mask obvious explicit minor-sexual content before storing a user report."""
+    text = str(content or "")[:max_chars]
+    if SUSPECTED_CSAM_PATTERN.search(text):
+        return "[Contenu potentiellement lié à une exploitation sexuelle de mineurs masqué]"
+    return text
+
+
 def moderate_generated_response(assistant_response, openai_api_key=None):
     """Return (allowed, categories); never silently bypass a failed safety check."""
     response_text = str(assistant_response or "").strip()
