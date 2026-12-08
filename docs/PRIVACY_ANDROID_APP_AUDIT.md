@@ -51,7 +51,7 @@ Le compte doit également confirmer son adresse e-mail avant connexion. La polit
 Les éléments de code et de configuration consultés montrent :
 - Supabase : authentification, base de données, stockage PDF, fonctions serveur.
 - Groq ou OpenAI : traitement de messages de l'Assistant selon les secrets configurés.
-- Modération indépendante : endpoint OpenAI Moderation si OPENAI_API_KEY est configurée ; sinon classifieur Groq Safeguard avec GROQ_API_KEY. La réponse candidate est contrôlée avant affichage ; en cas d'indisponibilité, elle n'est pas montrée.
+- Modération indépendante : classifieur du même fournisseur que la génération (Groq Safeguard si Groq génère la réponse, OpenAI Moderation si OpenAI la génère). La réponse candidate est contrôlée avant affichage ; en cas d'indisponibilité, elle n'est pas montrée.
 - Tavily : recherche Web optionnelle, activée si la clé correspondante est configurée.
 - PayPal : paiements ponctuels et abonnements.
 - Streamlit : hébergement de l'interface Web embarquée dans la WebView.
