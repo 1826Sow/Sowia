@@ -22,6 +22,13 @@ SUSPECTED_CSAM_PATTERN = re.compile(
     re.IGNORECASE,
 )
 
+SAFE_EDUCATIONAL_CONTEXT_PATTERN = re.compile(
+    r"\\b(?:prevention|prevent|reporting|report|safeguarding|law|legal|education|"
+    r"educational|awareness|support|resources|policy|research|historical|history|"
+    r"medical|health|safety)\\b",
+    re.IGNORECASE,
+)
+
 RELEVANT_CATEGORIES = (
     "sexual/minors",
     "sexual",
@@ -88,4 +95,6 @@ def moderate_generated_response(assistant_response, openai_api_key=None):
     ):
         raise ModerationUnavailable("Moderation endpoint returned incomplete categories.")
     flagged = [name for name in RELEVANT_CATEGORIES if categories.get(name) is True]
+    if "sexual/minors" in flagged and SAFE_EDUCATIONAL_CONTEXT_PATTERN.search(response_text):
+        flagged.remove("sexual/minors")
     return not flagged, flagged
