@@ -44,7 +44,7 @@ create policy sowia_ai_response_reports_insert_own
 
 -- Users can submit only the report fields. They cannot read, update, delete,
 -- or set internal review metadata (status, id, created_at).
-revoke all on public.sowia_ai_response_reports from anon, authenticated;
+revoke all on public.sowia_ai_response_reports from anon, authenticated, service_role;
 grant insert (
     user_id,
     workspace_id,
@@ -53,11 +53,11 @@ grant insert (
     details,
     reported_content
 ) on public.sowia_ai_response_reports to authenticated;
+revoke all on sequence public.sowia_ai_response_reports_id_seq from anon, authenticated, service_role;
 grant usage on sequence public.sowia_ai_response_reports_id_seq to authenticated;
 -- Trusted server-side review can read reports and update their review status.
 -- The service_role key must remain server-side and must never be shipped to Android.
 grant select, update on public.sowia_ai_response_reports to service_role;
-grant usage, select on sequence public.sowia_ai_response_reports_id_seq to service_role;
 
 comment on table public.sowia_ai_response_reports is
     'User-submitted reports of SOW IA assistant responses; review is server-side only.';
