@@ -6896,7 +6896,7 @@ elif page == "SOWIA GLOBAL ADMIN & MODERATION":
                 st.error("Le registre des profils n'est pas disponible.")
                 st.caption("Vérifiez la migration GLOBAL ID et les droits administrateur.")
 
-        with admin_tabs[2]:
+        with admin_tabs[3]:
             st.markdown("#### Historique des décisions administratives")
             try:
                 audit_rows = cloud_storage.list_global_moderation_audit(
