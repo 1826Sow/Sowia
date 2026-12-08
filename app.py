@@ -6744,7 +6744,7 @@ elif page == "SOWIA GLOBAL ADMIN & MODERATION":
     elif not is_sowia_admin:
         st.error("Accès refusé. Cette section est réservée aux administrateurs SOW IA.")
     else:
-        admin_tabs = st.tabs(["🧠 Signalements IA", "🚩 Signalements", "🪪 Profils & vérification", "📜 Journal d'audit"])
+        admin_tabs = st.tabs(["🚩 Signalements", "🧠 Signalements IA", "🪪 Profils & vérification", "📜 Journal d'audit"])
         with admin_tabs[0]:
             st.markdown("#### File des signalements confidentiels")
             try:
