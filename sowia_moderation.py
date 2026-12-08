@@ -4,12 +4,23 @@ No paid moderation model is called. If the existing OpenAI API key is absent
 or the moderation endpoint fails, candidate AI output is blocked (fail closed).
 """
 import json
+import re
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 from config import OPENAI_API_KEY
 
 MAX_RESPONSE_CHARS = 3500
+
+SUSPECTED_CSAM_PATTERN = re.compile(
+    r"\\b(?:csam|child sexual abuse material|child(?:ren)?\\s+porn(?:ography)?|"
+    r"underage\\s+porn(?:ography)?|minor\\s+porn(?:ography)?|"
+    r"(?:nude|naked)\\s+(?:child|minor|underage)|"
+    r"(?:child|minor|underage)\\s+(?:nude|naked)|"
+    r"(?:explicit|erotic|pornographic)\\b.{0,60}\\b(?:child|minor|underage|teen)|"
+    r"(?:child|minor|underage|teen)\\b.{0,60}\\b(?:explicit|erotic|pornographic))\\b",
+    re.IGNORECASE,
+)
 
 RELEVANT_CATEGORIES = (
     "sexual/minors",
@@ -53,6 +64,8 @@ def moderate_generated_response(assistant_response, openai_api_key=None):
     response_text = str(assistant_response or "").strip()
     if not response_text:
         return True, []
+    if SUSPECTED_CSAM_PATTERN.search(response_text):
+        return False, ["sexual/minors"]
     api_key = OPENAI_API_KEY if openai_api_key is None else str(openai_api_key or "").strip()
     if not api_key:
         raise ModerationUnavailable(
