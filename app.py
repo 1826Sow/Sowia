@@ -2791,13 +2791,14 @@ elif page == "Assistant IA":
                         )
                     if report_submitted:
                         try:
+                            from sowia_moderation import redact_suspected_csam_for_report
                             supabase_client.table("sowia_ai_response_reports").insert({
                                 "user_id": str(current_user.id),
                                 "workspace_id": str(workspace_id),
                                 "session_id": str(st.session_state.session_id),
                                 "reason": selected_reason,
                                 "details": str(report_details or "").strip()[:1000] or None,
-                                "reported_content": str(message)[:8000],
+                                "reported_content": redact_suspected_csam_for_report(message),
                             }).execute()
                         except Exception as report_error:
                             st.error(report_copy["failed"] + type(report_error).__name__)
