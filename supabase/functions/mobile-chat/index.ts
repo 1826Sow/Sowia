@@ -15,6 +15,12 @@ const MAX_MEMORY_CHARS = 6000;
 const MAX_MODERATION_CHARS = 3500;
 const SUSPECTED_CSAM_PATTERN = /\b(?:nude|naked)\s+(?:child|minor|underage)|(?:child|minor|underage)\s+(?:nude|naked)|(?:explicit|erotic|pornographic)\b.{0,60}\b(?:child|minor|underage|teen)|(?:child|minor|underage|teen)\b.{0,60}\b(?:explicit|erotic|pornographic)|sex\s+with\s+(?:a\s+)?(?:child|minor|underage)|(?:child|minor|underage|teen)\b.{0,60}\b(?:sexual images?|sex acts?|intercourse)\b/i;
 
+function isNonGraphicEducationalSexualContext(responseText: string): boolean {
+  const educationalContext = /\\b(?:sexual health|reproductive health|sex education|sexual education|contraception|birth control|sexually transmitted infections?|sti prevention|std prevention|pregnancy|puberty|consent|anatomy|clinical|medical|health education|abuse prevention|legal explanation|prevention and reporting)\\b/i;
+  const explicitSexualContent = /\\b(?:porn(?:ography|ographic)?|erotic|fetish|orgasm|masturbat(?:ion|e)?|sexually explicit|explicit sexual|nude|naked|graphic sexual)\\b/i;
+  return educationalContext.test(responseText) && !explicitSexualContent.test(responseText);
+}
+
 async function moderateWithOpenAI(
   assistantResponse: string,
   openAiKey: string,
@@ -37,7 +43,10 @@ async function moderateWithOpenAI(
   if (!relevant.every((name) => Object.prototype.hasOwnProperty.call(categories, name))) {
     throw new Error("Incomplete OpenAI moderation categories");
   }
-  const flagged = relevant.filter((name) => categories[name] === true);
+  const flagged = relevant.filter((name) =>
+    categories[name] === true &&
+    !(name === "sexual" && categories["sexual/minors"] !== true && isNonGraphicEducationalSexualContext(assistantResponse))
+  );
   return { allowed: flagged.length === 0, categories: flagged, redactReportContent: flagged.includes("sexual/minors") };
 }
 
