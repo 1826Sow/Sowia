@@ -11,6 +11,7 @@ from config import (
     API_KEY, BASE_URL, MODEL, SYSTEM_PROMPT,
     GROQ_API_KEY, OPENAI_API_KEY, GROQ_MODEL, OPENAI_MODEL, OPENAI_BASE_URL,
 )
+from sowia_moderation import MAX_RESPONSE_CHARS, ModerationUnavailable, moderate_generated_response
 
 
 def _offline_reply(messages, language="Français"):
