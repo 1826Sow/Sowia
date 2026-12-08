@@ -123,7 +123,7 @@ async function rememberUsefulFacts(
     const saved = await fetch(`${supabaseUrl}/rest/v1/sowia_memory_items`, {
       method: "POST",
       headers: { ...restHeaders, Prefer: "return=minimal" },
-      body: JSON.stringify(memories.map((content) => ({
+      body: JSON.stringify(memories.map((content: string) => ({
         user_id: userId,
         workspace_id: workspaceId,
         content,
