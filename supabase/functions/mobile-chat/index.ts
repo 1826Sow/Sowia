@@ -182,16 +182,14 @@ async function handleMobileChat(req: Request): Promise<Response> {
   // The provider key stays in Edge Function secrets; it is never sent to Android.
   const groqKey = Deno.env.get("GROQ_API_KEY") ?? "";
   const openAiKey = Deno.env.get("OPENAI_API_KEY") ?? "";
-  if (!groqKey && !openAiKey) {
+  // Chat generation is Groq-only to prevent any paid OpenAI generation fallback.
+  // OPENAI_API_KEY is reserved exclusively for the moderation endpoint below.
+  if (!groqKey) {
     return json(503, { ok: false, code: "AI_PROVIDER_NOT_CONFIGURED" });
   }
-  const providerKey = groqKey || openAiKey;
-  const providerUrl = groqKey
-    ? "https://api.groq.com/openai/v1/chat/completions"
-    : (Deno.env.get("OPENAI_BASE_URL") ?? "https://api.openai.com/v1").replace(/\/$/, "") + "/chat/completions";
-  const model = groqKey
-    ? (Deno.env.get("GROQ_MODEL") ?? "openai/gpt-oss-20b")
-    : (Deno.env.get("OPENAI_MODEL") ?? "gpt-4o-mini");
+  const providerKey = groqKey;
+  const providerUrl = "https://api.groq.com/openai/v1/chat/completions";
+  const model = Deno.env.get("GROQ_MODEL") ?? "openai/gpt-oss-20b";
 
   const restHeaders = {
     apikey: anonKey,
