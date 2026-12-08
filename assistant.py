@@ -175,7 +175,24 @@ def answer(messages, memories=None, document_context=None, language="Français",
                 messages=[{"role": "system", "content": system_prompt}, *messages],
                 temperature=0.4,
             )
-            return response.choices[0].message.content or ""
+            answer_text = response.choices[0].message.content or ""
+            try:
+                allowed, _categories = moderate_generated_response(
+                    messages[-1].get("content", "") if messages else "",
+                    answer_text,
+                )
+            except ModerationUnavailable as moderation_error:
+                raise RuntimeError(
+                    "Le contrôle de sécurité indépendant est momentanément indisponible. "
+                    "La réponse IA n'a pas été affichée ; réessayez plus tard."
+                ) from moderation_error
+            if not allowed:
+                return (
+                    "Je ne peux pas afficher cette réponse, car le contrôle de sécurité "
+                    "indépendant l'a identifiée comme potentiellement dangereuse. "
+                    "Vous pouvez reformuler votre demande dans un cadre sûr, éducatif ou préventif."
+                )
+            return answer_text
         except (AuthenticationError, RateLimitError, APITimeoutError, APIConnectionError, APIStatusError) as exc:
             last_error = exc
             retryable = isinstance(exc, (AuthenticationError, RateLimitError, APITimeoutError, APIConnectionError))
