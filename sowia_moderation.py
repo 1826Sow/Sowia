@@ -87,7 +87,13 @@ def moderate_generated_response(user_request, assistant_response):
                 "max_tokens": 120,
             },
         )
-        if not isinstance(payload, dict):\n            raise ModerationUnavailable("Safety classifier returned an invalid payload.")\n        raw = payload.get("choices", [{}])[0].get("message", {}).get("content", "")
+        if not isinstance(payload, dict):\n            raise ModerationUnavailable("Safety classifier returned an invalid payload.")\n        choices = payload.get("choices")
+        if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
+            raise ModerationUnavailable("Safety classifier returned no decision.")
+        message = choices[0].get("message")
+        if not isinstance(message, dict):
+            raise ModerationUnavailable("Safety classifier returned no decision.")
+        raw = message.get("content", "")
         try:
             decision = json.loads(str(raw).strip().removeprefix("```json").removesuffix("```").strip())
         except (TypeError, ValueError) as exc:
