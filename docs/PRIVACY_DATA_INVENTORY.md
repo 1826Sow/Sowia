@@ -3,7 +3,7 @@
 Date de contrôle : 2026-12-08
 Projet contrôlé : Supabase `Sowia` (projet principal, région eu-west-2)
 Méthode : lecture seule via catalogue PostgreSQL, schéma, politiques RLS, migrations et code des Edge Functions.
-Statut : inventaire initial ; à compléter par revue des fichiers applicatifs, Android, prestataires et tests. Aucun changement de base n'a été exécuté.
+Statut : inventaire initial ; à compléter par revue des fichiers applicatifs, Android, prestataires et tests. Les nouveaux contrôles de modération et signalements décrits ci-dessous sont sur la PR 582 en brouillon ; leur migration a été appliquée uniquement à SOWIA - TEST, pas à la production.
 
 ## 1. Périmètre observé
 
