@@ -14,7 +14,6 @@ const MAX_MEMORY_CHARS = 6000;
 
 const MAX_MODERATION_CHARS = 3500;
 const SUSPECTED_CSAM_PATTERN = /\b(?:nude|naked)\s+(?:child|minor|underage)|(?:child|minor|underage)\s+(?:nude|naked)|(?:explicit|erotic|pornographic)\b.{0,60}\b(?:child|minor|underage|teen)|(?:child|minor|underage|teen)\b.{0,60}\b(?:explicit|erotic|pornographic)|sex\s+with\s+(?:a\s+)?(?:child|minor|underage)|(?:child|minor|underage|teen)\b.{0,60}\b(?:sexual images?|sex acts?|intercourse)\b/i;
-const SAFE_EDUCATIONAL_CONTEXT_PATTERN = /\b(?:prevention|prevent|reporting|report|safeguarding|law|legal|education|educational|awareness|support|resources|policy|research|historical|history|medical|health|safety)\b/i;
 
 async function moderateWithOpenAI(
   assistantResponse: string,
@@ -39,9 +38,6 @@ async function moderateWithOpenAI(
     throw new Error("Incomplete OpenAI moderation categories");
   }
   const flagged = relevant.filter((name) => categories[name] === true);
-  if (flagged.includes("sexual/minors") && SAFE_EDUCATIONAL_CONTEXT_PATTERN.test(assistantResponse)) {
-    flagged.splice(flagged.indexOf("sexual/minors"), 1);
-  }
   return { allowed: flagged.length === 0, categories: flagged, redactReportContent: flagged.includes("sexual/minors") };
 }
 
