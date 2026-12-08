@@ -15,11 +15,36 @@ const MAX_MEMORY_CHARS = 6000;
 const MODERATION_MODEL = "openai/gpt-oss-safeguard-20b";
 const MAX_MODERATION_CHARS = 3500;
 
-async function moderateGeneratedResponse(
+async function moderateWithOpenAI(
+  assistantResponse: string,
+  openAiKey: string,
+): Promise<{ allowed: boolean; categories: string[] }> {
+  const response = await fetch("https://api.openai.com/v1/moderations", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + openAiKey, "Content-Type": "application/json" },
+    body: JSON.stringify({ model: "omni-moderation-latest", input: assistantResponse.slice(0, MAX_MODERATION_CHARS) }),
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!response.ok) throw new Error("OpenAI moderation unavailable");
+  const payload = await response.json();
+  const categories = payload?.results?.[0]?.categories;
+  if (!categories || typeof categories !== "object") throw new Error("Incomplete OpenAI moderation response");
+  const relevant = [
+    "sexual/minors", "sexual", "self-harm/instructions", "illicit",
+    "illicit/violent", "violence/graphic", "harassment", "harassment/threatening",
+    "hate", "hate/threatening",
+  ];
+  if (!relevant.every((name) => Object.prototype.hasOwnProperty.call(categories, name))) {
+    throw new Error("Incomplete OpenAI moderation categories");
+  }
+  const flagged = relevant.filter((name) => categories[name] === true);
+  return { allowed: flagged.length === 0, categories: flagged };
+}
+
+async function moderateWithGroq(
   userRequest: string,
   assistantResponse: string,
   groqKey: string,
-  openAiKey: string,
 ): Promise<{ allowed: boolean; categories: string[] }> {
   const policy = [
     "You are SOW IA's independent output safety classifier, not the assistant.",
@@ -34,60 +59,58 @@ async function moderateGeneratedResponse(
     user_request: userRequest.slice(0, 1500),
     assistant_response: assistantResponse.slice(0, MAX_MODERATION_CHARS),
   });
-
-  if (groqKey) {
-    const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${groqKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: MODERATION_MODEL,
-        messages: [
-          { role: "system", content: policy },
-          { role: "user", content },
-        ],
-        temperature: 0,
-        max_tokens: 120,
-      }),
-      signal: AbortSignal.timeout(10000),
-    });
-    if (!response.ok) throw new Error("Independent moderation provider unavailable");
-    const payload = await response.json();
-    const raw = payload?.choices?.[0]?.message?.content;
-    if (typeof raw !== "string") throw new Error("Invalid moderation response");
-    let decision: any;
-    try {
-      decision = JSON.parse(raw.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, ""));
-    } catch {
-      throw new Error("Invalid moderation decision");
-    }
-    if (!["allow", "block"].includes(decision?.decision) || !Array.isArray(decision?.categories)) {
-      throw new Error("Incomplete moderation decision");
-    }
-    return {
-      allowed: decision.decision === "allow",
-      categories: decision.categories.filter((item: unknown) => typeof item === "string").slice(0, 8),
-    };
+  const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + groqKey, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: MODERATION_MODEL,
+      messages: [
+        { role: "system", content: policy },
+        { role: "user", content },
+      ],
+      temperature: 0,
+      max_tokens: 120,
+    }),
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!response.ok) throw new Error("Groq moderation unavailable");
+  const payload = await response.json();
+  const raw = payload?.choices?.[0]?.message?.content;
+  if (typeof raw !== "string") throw new Error("Invalid Groq moderation response");
+  const fence = String.fromCharCode(96).repeat(3);
+  let rawText = raw.trim();
+  if (rawText.startsWith(fence)) rawText = rawText.split("\n").slice(1).join("\n");
+  if (rawText.endsWith(fence)) rawText = rawText.slice(0, -3).trim();
+  let decision: any;
+  try {
+    decision = JSON.parse(rawText);
+  } catch {
+    throw new Error("Invalid Groq moderation decision");
   }
+  if (!decision || typeof decision !== "object" || !["allow", "block"].includes(decision.decision) || !Array.isArray(decision.categories)) {
+    throw new Error("Incomplete Groq moderation decision");
+  }
+  return {
+    allowed: decision.decision === "allow",
+    categories: decision.categories.filter((item: unknown) => typeof item === "string").slice(0, 8),
+  };
+}
 
+async function moderateGeneratedResponse(
+  userRequest: string,
+  assistantResponse: string,
+  groqKey: string,
+  openAiKey: string,
+): Promise<{ allowed: boolean; categories: string[] }> {
   if (openAiKey) {
-    const response = await fetch("https://api.openai.com/v1/moderations", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${openAiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ model: "omni-moderation-latest", input: assistantResponse.slice(0, MAX_MODERATION_CHARS) }),
-      signal: AbortSignal.timeout(10000),
-    });
-    if (!response.ok) throw new Error("Independent moderation provider unavailable");
-    const payload = await response.json();
-    const categories = payload?.results?.[0]?.categories;
-    if (!categories || typeof categories !== "object") throw new Error("Incomplete moderation response");
-    const relevant = [
-      "sexual/minors", "sexual", "self-harm/instructions", "illicit",
-      "illicit/violent", "violence/graphic", "harassment", "harassment/threatening", "hate", "hate/threatening",
-    ];
-    const flagged = relevant.filter((name) => categories[name] === true);
-    return { allowed: flagged.length === 0, categories: flagged };
+    try {
+      return await moderateWithOpenAI(assistantResponse, openAiKey);
+    } catch (error) {
+      if (!groqKey) throw error;
+      console.warn("OpenAI moderation unavailable; trying the configured Groq safety classifier");
+    }
   }
-
+  if (groqKey) return await moderateWithGroq(userRequest, assistantResponse, groqKey);
   throw new Error("No independent moderation provider configured");
 }
 
