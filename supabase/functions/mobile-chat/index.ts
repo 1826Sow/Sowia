@@ -12,7 +12,6 @@ const MAX_MESSAGE_CHARS = 6000;
 const MAX_HISTORY = 12;
 const MAX_MEMORY_CHARS = 6000;
 
-const MODERATION_MODEL = "openai/gpt-oss-safeguard-20b";
 const MAX_MODERATION_CHARS = 3500;
 
 async function moderateWithOpenAI(
