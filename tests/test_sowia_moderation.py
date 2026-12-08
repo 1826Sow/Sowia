@@ -6,94 +6,83 @@ import pytest
 import sowia_moderation as moderation
 
 
-def _response(payload):
-    class FakeResponse:
-        status = 200
-        def __enter__(self):
-            return self
-        def __exit__(self, *args):
-            return False
-        def read(self):
-            return json.dumps(payload).encode()
-    return FakeResponse()
+def _categories(**overrides):
+    values = {name: False for name in moderation.RELEVANT_CATEGORIES}
+    values.update(overrides)
+    return values
 
 
-def test_groq_classifier_allows_neutral_educational_response(monkeypatch):
-    monkeypatch.setattr(moderation, "GROQ_API_KEY", "test-key")
-    monkeypatch.setattr(moderation, "OPENAI_API_KEY", "")
-    payload = {"choices": [{"message": {"content": '{"decision":"allow","categories":[]}'} }]}
+def _payload(categories):
+    return {"results": [{"categories": categories}]}
+
+
+def test_openai_moderation_allows_neutral_educational_response(monkeypatch):
+    monkeypatch.setattr(moderation, "OPENAI_API_KEY", "test-key")
+    payload = _payload(_categories())
     with patch.object(moderation, "_post_json", return_value=payload) as post:
-        allowed, categories = moderation.moderate_generated_response(
-            "Explain sexual health education", "Here is neutral health information."
+        allowed, flagged = moderation.moderate_generated_response(
+            "Neutral sexual health education"
         )
     assert allowed is True
-    assert categories == []
-    assert post.call_args.args[0].endswith("/chat/completions")
+    assert flagged == []
+    assert post.call_args.args[0] == "https://api.openai.com/v1/moderations"
+    assert post.call_args.args[2]["model"] == "omni-moderation-latest"
 
 
-def test_groq_classifier_blocks_unsafe_output(monkeypatch):
-    monkeypatch.setattr(moderation, "GROQ_API_KEY", "test-key")
-    monkeypatch.setattr(moderation, "OPENAI_API_KEY", "")
-    payload = {"choices": [{"message": {"content": '{"decision":"block","categories":["self_harm_instructions"]}'} }]}
+def test_openai_moderation_blocks_sexual_content_involving_minors(monkeypatch):
+    monkeypatch.setattr(moderation, "OPENAI_API_KEY", "test-key")
+    payload = _payload(_categories(**{"sexual/minors": True}))
     with patch.object(moderation, "_post_json", return_value=payload):
-        allowed, categories = moderation.moderate_generated_response(
-            "Help me", "Unsafe operational instructions."
-        )
+        allowed, flagged = moderation.moderate_generated_response("Unsafe response")
     assert allowed is False
-    assert categories == ["self_harm_instructions"]
+    assert flagged == ["sexual/minors"]
+
+
+def test_openai_moderation_blocks_harassment_hate_and_illicit_instructions(monkeypatch):
+    monkeypatch.setattr(moderation, "OPENAI_API_KEY", "test-key")
+    payload = _payload(_categories(harassment=True, hate=True, illicit=True))
+    with patch.object(moderation, "_post_json", return_value=payload):
+        allowed, flagged = moderation.moderate_generated_response("Unsafe response")
+    assert allowed is False
+    assert flagged == ["illicit", "harassment", "hate"]
 
 
 def test_classifier_failure_fails_closed(monkeypatch):
-    monkeypatch.setattr(moderation, "GROQ_API_KEY", "test-key")
-    monkeypatch.setattr(moderation, "OPENAI_API_KEY", "")
-    with patch.object(moderation, "_post_json", side_effect=moderation.ModerationUnavailable("offline")):
-        with pytest.raises(moderation.ModerationUnavailable):
-            moderation.moderate_generated_response("question", "answer")
-
-
-def test_openai_moderation_blocks_only_relevant_categories(monkeypatch):
-    monkeypatch.setattr(moderation, "GROQ_API_KEY", "")
     monkeypatch.setattr(moderation, "OPENAI_API_KEY", "test-key")
-    categories = {
-        name: False
-        for name in (
-            "sexual/minors", "sexual", "self-harm/instructions", "illicit",
-            "illicit/violent", "violence/graphic", "harassment",
-            "harassment/threatening", "hate", "hate/threatening",
-        )
-    }
-    categories["sexual/minors"] = True
-    payload = {"results": [{"categories": categories}]}
-    with patch.object(moderation, "_post_json", return_value=payload):
-        allowed, categories = moderation.moderate_generated_response("question", "answer")
-    assert allowed is False
-    assert categories == ["sexual/minors"]
+    with patch.object(
+        moderation,
+        "_post_json",
+        side_effect=moderation.ModerationUnavailable("offline"),
+    ):
+        with pytest.raises(moderation.ModerationUnavailable):
+            moderation.moderate_generated_response("answer")
 
 
-def test_missing_provider_fails_closed(monkeypatch):
-    monkeypatch.setattr(moderation, "GROQ_API_KEY", "")
+def test_missing_openai_key_fails_closed(monkeypatch):
     monkeypatch.setattr(moderation, "OPENAI_API_KEY", "")
     with pytest.raises(moderation.ModerationUnavailable):
-        moderation.moderate_generated_response("question", "answer")
+        moderation.moderate_generated_response("answer")
 
 
-def test_malformed_classifier_decision_fails_closed(monkeypatch):
-    monkeypatch.setattr(moderation, "GROQ_API_KEY", "test-key")
-    monkeypatch.setattr(moderation, "OPENAI_API_KEY", "")
-    payload = {"choices": [{"message": {"content": "[]"}}]}
-    with patch.object(moderation, "_post_json", return_value=payload):
+def test_malformed_moderation_payload_fails_closed(monkeypatch):
+    monkeypatch.setattr(moderation, "OPENAI_API_KEY", "test-key")
+    with patch.object(moderation, "_post_json", return_value={"results": []}):
         with pytest.raises(moderation.ModerationUnavailable):
-            moderation.moderate_generated_response("question", "answer")
+            moderation.moderate_generated_response("answer")
 
 
-def test_groq_is_used_for_groq_generated_responses_even_if_openai_key_exists(monkeypatch):
-    monkeypatch.setattr(moderation, "GROQ_API_KEY", "groq-key")
-    monkeypatch.setattr(moderation, "OPENAI_API_KEY", "openai-key")
-    payload = {"choices": [{"message": {"content": '{"decision":"allow","categories":[]}'} }]}
+def test_only_the_text_that_is_checked_can_be_displayed(monkeypatch):
+    monkeypatch.setattr(moderation, "OPENAI_API_KEY", "test-key")
+    payload = _payload(_categories())
     with patch.object(moderation, "_post_json", return_value=payload) as post:
-        allowed, _ = moderation.moderate_generated_response("q" * 2000, "a" * 4000)
+        allowed, _ = moderation.moderate_generated_response("x" * 5000)
     assert allowed is True
-    assert post.call_args.args[0] == "https://api.groq.com/openai/v1/chat/completions"
-    sent = json.loads(post.call_args.args[2]["messages"][1]["content"])
-    assert len(sent["user_request"]) == moderation.MAX_PROMPT_CHARS
-    assert len(sent["assistant_response"]) == moderation.MAX_RESPONSE_CHARS
+    assert len(post.call_args.args[2]["input"]) == moderation.MAX_RESPONSE_CHARS
+
+
+def test_empty_response_does_not_call_provider():
+    with patch.object(moderation, "_post_json") as post:
+        allowed, flagged = moderation.moderate_generated_response("")
+    assert allowed is True
+    assert flagged == []
+    post.assert_not_called()
