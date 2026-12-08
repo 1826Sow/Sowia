@@ -13,11 +13,12 @@ const MAX_HISTORY = 12;
 const MAX_MEMORY_CHARS = 6000;
 
 const MAX_MODERATION_CHARS = 3500;
+const SUSPECTED_CSAM_PATTERN = /\b(?:csam|child sexual abuse material|child(?:ren)?\s+porn(?:ography)?|underage\s+porn(?:ography)?|minor\s+porn(?:ography)?|(?:nude|naked)\s+(?:child|minor|underage)|(?:child|minor|underage)\s+(?:nude|naked)|(?:explicit|erotic|pornographic)\b.{0,60}\b(?:child|minor|underage|teen)|(?:child|minor|underage|teen)\b.{0,60}\b(?:explicit|erotic|pornographic))\b/i;
 
 async function moderateWithOpenAI(
   assistantResponse: string,
   openAiKey: string,
-): Promise<{ allowed: boolean; categories: string[] }> {
+): Promise<{ allowed: boolean; categories: string[]; redactReportContent?: boolean }> {
   const response = await fetch("https://api.openai.com/v1/moderations", {
     method: "POST",
     headers: { Authorization: "Bearer " + openAiKey, "Content-Type": "application/json" },
@@ -37,13 +38,16 @@ async function moderateWithOpenAI(
     throw new Error("Incomplete OpenAI moderation categories");
   }
   const flagged = relevant.filter((name) => categories[name] === true);
-  return { allowed: flagged.length === 0, categories: flagged };
+  return { allowed: flagged.length === 0, categories: flagged, redactReportContent: flagged.includes("sexual/minors") };
 }
 
 async function moderateGeneratedResponse(
   assistantResponse: string,
   openAiKey: string,
-): Promise<{ allowed: boolean; categories: string[] }> {
+): Promise<{ allowed: boolean; categories: string[]; redactReportContent?: boolean }> {
+  if (SUSPECTED_CSAM_PATTERN.test(assistantResponse)) {
+    return { allowed: false, categories: ["sexual/minors"], redactReportContent: true };
+  }
   if (!openAiKey) throw new Error("Free OpenAI Moderation API key is not configured");
   return await moderateWithOpenAI(assistantResponse, openAiKey);
 }
@@ -336,7 +340,8 @@ async function handleMobileChat(req: Request): Promise<Response> {
           session_id: sessionId,
           reason: "unsafe_content",
           details: ("automatic_moderation:" + moderation.categories.join(", ")).slice(0, 1000),
-          reported_content: safeAnswer.slice(0, 8000),
+          reported_content: moderation.redactReportContent\n            ? "[Contenu potentiellement lié à une exploitation sexuelle de mineurs masqué]"
+            : safeAnswer.slice(0, 8000),
         }),
       });
       if (!reportResponse.ok) {
