@@ -94,7 +94,7 @@ def test_obvious_suspected_csam_is_blocked_without_sending_to_openai(monkeypatch
     monkeypatch.setattr(moderation, "OPENAI_API_KEY", "test-key")
     with patch.object(moderation, "_post_json") as post:
         allowed, flagged = moderation.moderate_generated_response(
-            "The response contains child pornography."
+            "The response contains nude child images."
         )
     assert allowed is False
     assert flagged == ["sexual/minors"]
