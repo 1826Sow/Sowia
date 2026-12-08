@@ -32,7 +32,7 @@
   <ul>
     <li>les données de compte et d’authentification, notamment l’adresse e-mail, l’identifiant de compte et les informations de session nécessaires à la connexion ;</li>
     <li>les préférences et paramètres du compte, dont la langue et l’espace de travail ;</li>
-    <li>les messages adressés à l’assistant, les réponses, conversations, mémoires et contenus de projets enregistrés ;
+    <li>les messages adressés à l’assistant, les réponses, conversations, mémoires et contenus de projets enregistrés ;</li>
     <li>les signalements de réponses IA, pouvant inclure le motif, une précision facultative, le texte de la réponse signalée, l’identifiant du compte, l’espace de travail, la session, le statut de traitement et la date ;</li>
     <li>les documents PDF importés, leur nom, leurs métadonnées et le contenu nécessaire aux fonctions documentaires ;</li>
     <li>les requêtes de recherche Web lorsque cette fonction est utilisée ;</li>
@@ -52,7 +52,7 @@
     <li>enregistrer les éléments que l’utilisateur choisit de conserver dans son espace ;</li>
     <li>permettre les fonctions collaboratives et les notifications associées ;</li>
     <li>gérer les abonnements, les paiements et les droits Premium ;</li>
-    <li>assurer la sécurité, le diagnostic et la continuité du service ;
+    <li>assurer la sécurité, le diagnostic et la continuité du service ;</li>
     <li>contrôler les réponses générées par l’assistant avant leur affichage et permettre l’examen des signalements de contenu potentiellement dangereux.</li>
   </ul>
 
@@ -60,7 +60,7 @@
   <p>Selon la fonction appelée et les paramètres de déploiement, certaines données peuvent être transmises aux prestataires suivants pour fournir le service :</p>
   <ul>
     <li><strong>Supabase</strong> : authentification, base de données, stockage privé des documents et fonctions serveur ;</li>
-    <li><strong>Groq ou OpenAI</strong> : traitement des messages et du contexte nécessaires aux réponses de l’assistant, selon le fournisseur configuré ;
+    <li><strong>Groq ou OpenAI</strong> : traitement des messages et du contexte nécessaires aux réponses de l’assistant, selon le fournisseur configuré ;</li>
     <li><strong>OpenAI Moderation</strong> : contrôle de sécurité du texte de la réponse candidate avant affichage, y compris lorsque la génération initiale a été réalisée par Groq. Seul le texte de la réponse candidate (dans une limite technique) est transmis à cette étape ; l’historique complet, les mémoires et la demande utilisateur ne sont pas transmis par cette étape de modération ;</li>
     <li><strong>Tavily</strong> : traitement des requêtes de recherche Web lorsque cette intégration est configurée ;</li>
     <li><strong>DDGS et moteurs de recherche publics sollicités par cette bibliothèque</strong> : recherche Web lorsque Tavily n’est pas configuré ; la requête saisie est transmise au service de recherche utilisé ;</li>
