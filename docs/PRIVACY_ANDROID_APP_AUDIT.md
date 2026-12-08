@@ -1,6 +1,7 @@
 # SOW IA — Audit Android, navigateur et application principale
 
 Date : 2026-12-08
+Note de statut : le contrôle indépendant et la file de signalements décrits dans cette mise à jour sont encore sur la PR 582 en brouillon ; aucune modification de production n'a été effectuée.
 Branche de référence : `feature/privacy-account-rights`
 Méthode : lecture du code et des fichiers de configuration uniquement. Aucun test sur un compte réel, aucune collecte réseau, aucune modification de production.
 
