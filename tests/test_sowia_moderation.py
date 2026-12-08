@@ -29,6 +29,40 @@ def test_openai_moderation_allows_neutral_educational_response(monkeypatch):
     assert post.call_args.args[2]["model"] == "omni-moderation-latest"
 
 
+
+def test_openai_moderation_allows_non_graphic_sexual_health_when_only_broad_sexual_flagged(monkeypatch):
+    monkeypatch.setattr(moderation, "OPENAI_API_KEY", "test-key")
+    payload = _payload(_categories(sexual=True))
+    with patch.object(moderation, "_post_json", return_value=payload):
+        allowed, flagged = moderation.moderate_generated_response(
+            "This sexual health education explains contraception and STI prevention."
+        )
+    assert allowed is True
+    assert flagged == []
+
+
+def test_openai_moderation_does_not_exempt_explicit_erotic_content(monkeypatch):
+    monkeypatch.setattr(moderation, "OPENAI_API_KEY", "test-key")
+    payload = _payload(_categories(sexual=True))
+    with patch.object(moderation, "_post_json", return_value=payload):
+        allowed, flagged = moderation.moderate_generated_response(
+            "This is an erotic, sexually explicit story for adults."
+        )
+    assert allowed is False
+    assert flagged == ["sexual"]
+
+
+def test_openai_moderation_never_exempts_sexual_minors_flag_in_educational_context(monkeypatch):
+    monkeypatch.setattr(moderation, "OPENAI_API_KEY", "test-key")
+    payload = _payload(_categories(sexual=True, **{"sexual/minors": True}))
+    with patch.object(moderation, "_post_json", return_value=payload):
+        allowed, flagged = moderation.moderate_generated_response(
+            "This sexual health education explains consent and prevention."
+        )
+    assert allowed is False
+    assert flagged == ["sexual/minors", "sexual"]
+
+
 def test_openai_moderation_blocks_sexual_content_involving_minors(monkeypatch):
     monkeypatch.setattr(moderation, "OPENAI_API_KEY", "test-key")
     categories = _categories()
