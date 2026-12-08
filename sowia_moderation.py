@@ -23,9 +23,9 @@ SUSPECTED_CSAM_PATTERN = re.compile(
 )
 
 SAFE_EDUCATIONAL_CONTEXT_PATTERN = re.compile(
-    r"\\b(?:prevention|prevent|reporting|report|safeguarding|law|legal|education|"
+    r"\b(?:prevention|prevent|reporting|report|safeguarding|law|legal|education|"
     r"educational|awareness|support|resources|policy|research|historical|history|"
-    r"medical|health|safety)\\b",
+    r"medical|health|safety)\b",
     re.IGNORECASE,
 )
 
