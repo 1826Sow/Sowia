@@ -2694,6 +2694,59 @@ elif page == "Assistant IA":
     def render_accessible_message(role, message):
         with st.chat_message(role):
             st.markdown(message)
+            if role == "assistant" and cloud_mode and current_user is not None:
+                # Android renders this same authenticated dashboard inside its WebView.
+                import hashlib
+                report_key = hashlib.sha256(
+                    (str(st.session_state.get("session_id", "")) + "|" + str(message)).encode("utf-8")
+                ).hexdigest()[:16]
+                with st.expander("⚑ Signaler cette réponse", expanded=False):
+                    st.caption(
+                        "Le texte signalé (jusqu'à 8 000 caractères) et le motif seront transmis "
+                        "à l'équipe SOW IA pour examen. N'ajoutez pas de données personnelles."
+                    )
+                    with st.form(key=f"sowia_ai_report_form_{report_key}"):
+                        reason_labels = {
+                            "unsafe_content": "Contenu dangereux ou instructions à risque",
+                            "sexual_content": "Contenu sexuel inapproprié",
+                            "hate_or_harassment": "Haine, discrimination ou harcèlement",
+                            "violence_or_self_harm": "Violence ou automutilation",
+                            "privacy_violation": "Atteinte à la vie privée ou données personnelles",
+                            "other": "Autre problème",
+                        }
+                        selected_reason = st.selectbox(
+                            "Motif du signalement",
+                            options=list(reason_labels.keys()),
+                            format_func=lambda value: reason_labels[value],
+                            key=f"sowia_ai_report_reason_{report_key}",
+                        )
+                        report_details = st.text_area(
+                            "Précision facultative",
+                            max_chars=1000,
+                            key=f"sowia_ai_report_details_{report_key}",
+                        )
+                        report_submitted = st.form_submit_button(
+                            "Envoyer le signalement",
+                            use_container_width=True,
+                        )
+                    if report_submitted:
+                        try:
+                            supabase_client.table("sowia_ai_response_reports").insert({
+                                "user_id": str(current_user.id),
+                                "workspace_id": str(active_workspace_id),
+                                "session_id": str(st.session_state.session_id),
+                                "reason": selected_reason,
+                                "details": str(report_details or "").strip()[:1000] or None,
+                                "reported_content": str(message)[:8000],
+                            }).execute()
+                        except Exception as report_error:
+                            st.error(
+                                "Le signalement n'a pas été enregistré. "
+                                "Réessayez plus tard. Diagnostic : "
+                                + type(report_error).__name__
+                            )
+                        else:
+                            st.success("Signalement transmis. Merci de nous avoir alertés.")
             if role == "assistant" and voice_readout:
                 safe_message = html.escape(str(message), quote=True)
                 st.components.v1.html(
