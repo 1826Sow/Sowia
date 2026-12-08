@@ -102,15 +102,8 @@ async function moderateGeneratedResponse(
   groqKey: string,
   openAiKey: string,
 ): Promise<{ allowed: boolean; categories: string[] }> {
-  if (openAiKey) {
-    try {
-      return await moderateWithOpenAI(assistantResponse, openAiKey);
-    } catch (error) {
-      if (!groqKey) throw error;
-      console.warn("OpenAI moderation unavailable; trying the configured Groq safety classifier");
-    }
-  }
   if (groqKey) return await moderateWithGroq(userRequest, assistantResponse, groqKey);
+  if (openAiKey) return await moderateWithOpenAI(assistantResponse, openAiKey);
   throw new Error("No independent moderation provider configured");
 }
 
