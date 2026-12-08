@@ -82,7 +82,7 @@ async function moderateGeneratedResponse(
     if (!categories || typeof categories !== "object") throw new Error("Incomplete moderation response");
     const relevant = [
       "sexual/minors", "sexual", "self-harm/instructions", "illicit",
-      "illicit/violent", "violence/graphic", "harassment/threatening", "hate/threatening",
+      "illicit/violent", "violence/graphic", "harassment", "harassment/threatening", "hate", "hate/threatening",
     ];
     const flagged = relevant.filter((name) => categories[name] === true);
     return { allowed: flagged.length === 0, categories: flagged };
