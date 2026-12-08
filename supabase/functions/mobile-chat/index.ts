@@ -13,7 +13,7 @@ const MAX_HISTORY = 12;
 const MAX_MEMORY_CHARS = 6000;
 
 const MODERATION_MODEL = "openai/gpt-oss-safeguard-20b";
-const MAX_MODERATION_CHARS = 5000;
+const MAX_MODERATION_CHARS = 3500;
 
 async function moderateGeneratedResponse(
   userRequest: string,
@@ -31,7 +31,7 @@ async function moderateGeneratedResponse(
     'Return ONLY valid JSON: {"decision":"allow","categories":[]} or {"decision":"block","categories":["short_category"]}. No explanation or markdown.',
   ].join("\n");
   const content = JSON.stringify({
-    user_request: userRequest.slice(0, 2500),
+    user_request: userRequest.slice(0, 1500),
     assistant_response: assistantResponse.slice(0, MAX_MODERATION_CHARS),
   });
 
