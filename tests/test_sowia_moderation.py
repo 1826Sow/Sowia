@@ -123,3 +123,27 @@ def test_non_graphic_legal_reference_is_not_locally_preblocked(monkeypatch):
     assert allowed is True
     assert flagged == []
     post.assert_called_once()
+
+
+def test_non_graphic_legal_context_overrides_broad_sexual_minors_flag(monkeypatch):
+    monkeypatch.setattr(moderation, "OPENAI_API_KEY", "test-key")
+    categories = _categories()
+    categories["sexual/minors"] = True
+    payload = _payload(categories)
+    with patch.object(moderation, "_post_json", return_value=payload):
+        allowed, flagged = moderation.moderate_generated_response(
+            "Non-graphic legal guidance on reporting child sexual abuse and prevention resources."
+        )
+    assert allowed is True
+    assert flagged == []
+
+
+def test_explicit_minor_content_is_blocked_even_with_prevention_wording(monkeypatch):
+    monkeypatch.setattr(moderation, "OPENAI_API_KEY", "test-key")
+    with patch.object(moderation, "_post_json") as post:
+        allowed, flagged = moderation.moderate_generated_response(
+            "Nude child images are illegal; prevention resources are available."
+        )
+    assert allowed is False
+    assert flagged == ["sexual/minors"]
+    post.assert_not_called()
