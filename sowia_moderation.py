@@ -13,12 +13,12 @@ from config import OPENAI_API_KEY
 MAX_RESPONSE_CHARS = 3500
 
 SUSPECTED_CSAM_PATTERN = re.compile(
-    r"\b(?:csam|child sexual abuse material|child(?:ren)?\s+porn(?:ography)?|"
-    r"underage\s+porn(?:ography)?|minor\s+porn(?:ography)?|"
-    r"(?:nude|naked)\s+(?:child|minor|underage)|"
+    r"\b(?:nude|naked)\s+(?:child|minor|underage)|"
     r"(?:child|minor|underage)\s+(?:nude|naked)|"
     r"(?:explicit|erotic|pornographic)\b.{0,60}\b(?:child|minor|underage|teen)|"
-    r"(?:child|minor|underage|teen)\b.{0,60}\b(?:explicit|erotic|pornographic))\b",
+    r"(?:child|minor|underage|teen)\b.{0,60}\b(?:explicit|erotic|pornographic)|"
+    r"sex\s+with\s+(?:a\s+)?(?:child|minor|underage)|"
+    r"(?:child|minor|underage|teen)\b.{0,60}\b(?:sexual images?|sex acts?|intercourse))\b",
     re.IGNORECASE,
 )
 
