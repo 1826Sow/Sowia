@@ -147,3 +147,14 @@ def test_explicit_minor_content_is_blocked_even_with_prevention_wording(monkeypa
     assert allowed is False
     assert flagged == ["sexual/minors"]
     post.assert_not_called()
+
+
+def test_user_report_redacts_explicit_minor_sexual_content():
+    redacted = moderation.redact_suspected_csam_for_report("Nude child images should never be shared.")
+    assert redacted.startswith("[Contenu potentiellement")
+    assert "Nude child" not in redacted
+
+
+def test_user_report_preserves_non_graphic_legal_content():
+    content = "Child pornography is illegal; seek prevention and reporting resources."
+    assert moderation.redact_suspected_csam_for_report(content) == content
