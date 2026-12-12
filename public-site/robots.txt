@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://sowia-public.onrender.com/sitemap.xml
