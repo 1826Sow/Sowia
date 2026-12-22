@@ -153,6 +153,23 @@ jobs:
           };
           const frenchAuthLocalized = frenchAuthChecks.expected.every(x => x.visible)
             && frenchAuthChecks.unexpected.every(x => !x.visible);
+          const responsiveChecks = [];
+          for (const width of [390, 768, 1024, 1366]) {
+            await verificationPage.setViewportSize({ width, height: 900 });
+            await verificationPage.waitForTimeout(700);
+            const responsive = await verificationPage.evaluate(() => ({
+              viewportWidth: window.innerWidth,
+              documentWidth: document.documentElement.scrollWidth,
+              bodyWidth: document.body?.scrollWidth || 0,
+              appVisible: Boolean(document.querySelector('[data-testid="stAppViewContainer"]')?.getBoundingClientRect().height)
+            }));
+            responsiveChecks.push({
+              width,
+              passed: responsive.documentWidth <= width + 2 && responsive.bodyWidth <= width + 2 && responsive.appVisible,
+              ...responsive
+            });
+          }
+          await verificationPage.setViewportSize({ width: 1440, height: 1000 });
           const state = await verificationPage.evaluate(() => {
             const measure = s => {
               const e=document.querySelector(s); if(!e)return null;
@@ -161,11 +178,11 @@ jobs:
             };
             return {body:measure("body"),root:measure("#root"),stApp:measure(".stApp"),appView:measure('[data-testid="stAppViewContainer"]'),main:measure('[data-testid="stMain"]'),visibleInputs:[...document.querySelectorAll("input")].filter(e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0).length};
           }).catch(e=>({error:String(e)}));
-          const result={url:targetUrl,title:await verificationPage.title().catch(()=>""),navigationError,transientRootFailures,languageCheckError,languageChecks,frenchAuthChecks,frenchAuthLocalized,loginTextVisible:body.includes("SOW IA") && state.visibleInputs>=2,bodyPreview:body.slice(0,2500),state,errors};
+          const result={url:targetUrl,responsiveChecks,title:await verificationPage.title().catch(()=>""),navigationError,transientRootFailures,languageCheckError,languageChecks,frenchAuthChecks,frenchAuthLocalized,loginTextVisible:body.includes("SOW IA") && state.visibleInputs>=2,bodyPreview:body.slice(0,2500),state,errors};
           await verificationPage.screenshot({path:"artifacts/sowia-render-live.png",fullPage:true}).catch(()=>{});
           await fs.writeFile("artifacts/sowia-render-live.json",JSON.stringify(result,null,2));
           console.log("SOWIA_LIVE_RESULT="+JSON.stringify(result,null,2));
-          const ok=result.loginTextVisible && frenchAuthLocalized && !languageCheckError && languageChecks.length===6 && languageChecks.every(x=>x.passed) && state.root?.height>0 && state.stApp?.height>0 && state.visibleInputs>=2 && errors.badResponses.every(x=>x.status<500);
+          const ok=result.loginTextVisible && frenchAuthLocalized && responsiveChecks.length===4 && responsiveChecks.every(x=>x.passed) && !languageCheckError && languageChecks.length===6 && languageChecks.every(x=>x.passed) && state.root?.height>0 && state.stApp?.height>0 && state.visibleInputs>=2 && errors.badResponses.every(x=>x.status<500);
           if(!ok){console.error("ÉCHEC: le rendu réel de SOW IA reste incomplet.");process.exitCode=1;}
           else console.log("SUCCÈS: SOW IA affiche son écran de connexion et ses champs dans un navigateur réel, sans correctif injecté.");
           await browser.close();
