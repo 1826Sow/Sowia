@@ -1,5 +1,5 @@
 # Reproducible Python dependency pins generated from requirements.txt
-# Resolved by pip-tools on Python 3.11; CI regenerates and compares the hashed lock.
+# Pillow is pinned to the immutable upstream security-fix commit until the stable PyPI release is published.
 altair==6.3.0
 annotated-types==0.8.0
 anyio==4.16.0
@@ -34,7 +34,7 @@ numpy==2.4.6
 openai==3.50.0
 packaging==26.3
 pandas==3.1.1
-pillow==13.1.0
+pillow @ git+https://github.com/python-pillow/Pillow.git@f1d7ae17507a9131ee5f7599dd045a6ef4d40e08
 pluggy==1.7.0
 postgrest==2.34.1
 primp==2.0.1
