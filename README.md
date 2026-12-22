@@ -4,7 +4,7 @@ Application web d'intelligence artificielle construite avec Streamlit.
 
 Consulter la [vision produit et feuille de route maîtresse](docs/VISION_ET_FEUILLE_DE_ROUTE.md) pour le périmètre complet : intelligence financière, marchés mondiaux, météo-économie, vérification de l'information, développement international, Club Privé et projet ultérieur de carte Gold.
 
-**Projet de distribution multi-plateforme :** consulter la [feuille de route mobile et internationale](docs/DISTRIBUTION_MOBILE_ET_INTERNATIONALE.md). Elle décrit les étapes envisagées pour le web, Android/Google Play et iOS/App Store. Il s'agit d'un plan de travail, pas d'une annonce de publication : aucun binaire Android/iOS ni validation de store n'est déclaré disponible à ce stade.
+**Projet de distribution multi-plateforme :** consulter la [feuille de route mobile et internationale](docs/DISTRIBUTION_MOBILE_ET_INTERNATIONALE.md). La [spécification de distribution multiplateforme](docs/MULTIPLATFORM_DISTRIBUTION_SPEC.md) fixe désormais les cibles ordinateur/tablette, les garde-fous et les critères de validation, en préservant l'application Android existante. Elle décrit les étapes envisagées pour le web, Android/Google Play et iOS/App Store. Il s'agit d'un plan de travail, pas d'une annonce de publication : aucun binaire Android/iOS ni validation de store n'est déclaré disponible à ce stade.
 
 ## Socle actuel
 
