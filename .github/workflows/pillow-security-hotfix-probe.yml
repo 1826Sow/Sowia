@@ -1,6 +1,11 @@
 name: SOW IA Pillow upstream security hotfix probe
 
 on:
+  push:
+    branches:
+      - "feature/**"
+    paths:
+      - ".github/workflows/pillow-security-hotfix-probe.yml"
   pull_request:
     branches: [main]
     paths:
