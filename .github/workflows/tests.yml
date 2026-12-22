@@ -112,6 +112,14 @@ jobs:
               sys.exit(1)
           print("Pillow security pin satisfied: immutable upstream commit f1d7ae17507a9131ee5f7599dd045a6ef4d40e08")
           PY
+      - name: Install native libraries required to build the pinned Pillow security commit
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential python3-dev \
+            libjpeg-dev zlib1g-dev libtiff-dev libfreetype6-dev \
+            liblcms2-dev libwebp-dev libopenjp2-7-dev \
+            libharfbuzz-dev libfribidi-dev
       - name: Install test environment from committed exact lock
         run: |
           python -m venv /tmp/sowia-lock-venv
