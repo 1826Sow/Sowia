@@ -5573,7 +5573,10 @@ elif page == "SOWIA GLOBAL COLLABORATION HUB":
                     except Exception as exc:
                         st.error("Création impossible : " + type(exc).__name__)
             with collab_tabs[1]:
-                projects = cloud_storage.list_global_projects(supabase_client,current_user,limit=150)
+                projects = _multiplatform_api_call(
+                    lambda api: api.list_projects(supabase_client, 150),
+                    lambda: cloud_storage.list_global_projects(supabase_client, current_user, limit=150),
+                )
                 if not projects:
                     st.info("Aucun projet accessible. Créez-en un ou acceptez une invitation.")
                 else:
