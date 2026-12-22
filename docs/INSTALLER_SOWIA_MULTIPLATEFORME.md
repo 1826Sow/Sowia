@@ -32,5 +32,5 @@ Sur Linux, la disponibilité dépend du navigateur et de l'environnement de bure
 - Le lanceur et son écran d'accueil peuvent être mis en cache ; l'assistant IA, l'authentification, les PDF, l'historique et la synchronisation nécessitent une connexion Internet.
 - Les fonctionnalités de la PWA dépendent du navigateur. Les notifications et certaines intégrations système ne sont pas promises.
 - Ce livrable est une PWA installable, pas un installateur natif MSI/EXE, DMG/PKG ou DEB/RPM.
-- L'API multiplateforme sécurisée existe en préproduction, mais l'interface Streamlit actuelle continue d'utiliser son intégration Supabase existante. L'API n'est pas encore le backend des clients natifs.
+- L'interface Streamlit utilise désormais le client API partagé pour les lectures d'historique, mémoires, projets et documents, ainsi que les écritures de mémoire ; un repli vers Supabase est conservé si l'API est indisponible. La PWA ouvre encore l'application Streamlit et n'est pas un client natif API.
 - Aucun déploiement de production ni changement de signature Android n'est effectué par cette étape.
