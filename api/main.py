@@ -1,12 +1,11 @@
-"""SOW IA multiplatform API — first secure authentication boundary.
+"""SOW IA multiplatform API — secure identity and read-only history boundary.
 
-This API deliberately exposes no model-provider key and uses only the Supabase
-publishable/anon key. User identity is validated by Supabase Auth on every
-protected request. Data endpoints are added only after this boundary is tested.
+Only the Supabase publishable/anon key is used. Each protected request validates
+its bearer token with Supabase Auth and forwards that same token to PostgREST so
+database RLS policies remain authoritative.
 """
 from __future__ import annotations
 
-import os
 from typing import Any
 
 from starlette.applications import Starlette
@@ -30,12 +29,19 @@ def _supabase_credentials() -> tuple[str, str]:
     return url, key
 
 
-def _resolve_user(access_token: str) -> Any:
-    """Ask Supabase Auth to validate the bearer token; never decode JWT claims locally."""
+def _create_user_client(access_token: str) -> Any:
+    """Create an anon-key client and forward the caller JWT to PostgREST/RLS."""
     from supabase import create_client
 
     url, key = _supabase_credentials()
     client = create_client(url, key)
+    client.postgrest.auth(access_token)
+    return client
+
+
+def _resolve_user(access_token: str) -> Any:
+    """Validate the bearer token remotely with Supabase Auth."""
+    client = _create_user_client(access_token)
     response = client.auth.get_user(access_token)
     user = getattr(response, "user", response)
     if not user or not getattr(user, "id", None):
@@ -51,6 +57,10 @@ def _bearer_token(request: Request) -> str | None:
     return token.strip()
 
 
+def _error(code: str, message: str, status: int) -> JSONResponse:
+    return JSONResponse({"error": {"code": code, "message": message}}, status_code=status)
+
+
 async def health(_: Request) -> JSONResponse:
     return JSONResponse({"status": "ok", "service": "sowia-api", "version": "v1"})
 
@@ -58,16 +68,13 @@ async def health(_: Request) -> JSONResponse:
 async def me(request: Request) -> JSONResponse:
     token = _bearer_token(request)
     if not token:
-        return JSONResponse({"error": {"code": "unauthorized", "message": "Connexion requise."}}, status_code=401)
+        return _error("unauthorized", "Connexion requise.", 401)
     try:
         user = _resolve_user(token)
-    except PermissionError:
-        return JSONResponse({"error": {"code": "unauthorized", "message": "Session invalide ou expirée."}}, status_code=401)
     except RuntimeError:
-        return JSONResponse({"error": {"code": "service_not_configured", "message": "Authentification indisponible."}}, status_code=503)
+        return _error("service_not_configured", "Authentification indisponible.", 503)
     except Exception:
-        # Auth provider errors are intentionally not reflected to clients.
-        return JSONResponse({"error": {"code": "unauthorized", "message": "Session invalide ou expirée."}}, status_code=401)
+        return _error("unauthorized", "Session invalide ou expirée.", 401)
 
     return JSONResponse({
         "user": {
@@ -77,9 +84,50 @@ async def me(request: Request) -> JSONResponse:
     })
 
 
+async def conversations(request: Request) -> JSONResponse:
+    """Return a bounded list of the caller's conversations in one workspace."""
+    token = _bearer_token(request)
+    if not token:
+        return _error("unauthorized", "Connexion requise.", 401)
+
+    workspace = request.query_params.get("workspace", "personal")
+    if workspace not in {"personal", "professional"}:
+        return _error("invalid_workspace", "Espace de travail invalide.", 400)
+    try:
+        requested_limit = int(request.query_params.get("limit", "50"))
+    except (TypeError, ValueError):
+        return _error("invalid_limit", "Limite invalide.", 400)
+    limit = min(max(requested_limit, 1), 100)
+
+    try:
+        user = _resolve_user(token)
+        client = _create_user_client(token)
+        from cloud_storage import list_conversations
+
+        rows = list_conversations(client, user, workspace_id=workspace, limit=limit)
+    except RuntimeError:
+        return _error("service_not_configured", "Service de données indisponible.", 503)
+    except Exception:
+        # Never disclose database errors, query details, or provider internals.
+        return _error("data_unavailable", "Historique temporairement indisponible.", 503)
+
+    safe_rows = [
+        {
+            "session_id": str(row.get("session_id") or ""),
+            "title": str(row.get("title") or "Conversation"),
+            "created_at": row.get("created_at"),
+            "updated_at": row.get("updated_at"),
+        }
+        for row in rows
+        if isinstance(row, dict) and row.get("session_id")
+    ]
+    return JSONResponse({"workspace": workspace, "conversations": safe_rows})
+
+
 routes = [
     Route("/health", health, methods=["GET"]),
     Route("/v1/me", me, methods=["GET"]),
+    Route("/v1/conversations", conversations, methods=["GET"]),
 ]
 
 app = Starlette(debug=False, routes=routes)
