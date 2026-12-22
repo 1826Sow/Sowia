@@ -96,3 +96,14 @@ Le workflow suivant 51015219529 a échoué sur les assertions textuelles du form
 ## Garde de sécurité Pillow indépendante de pip-audit
 
 Sur l'exécution qualité 51015747444, les commandes pip-audit ont bien échoué (leurs étapes sont configurées en continue-on-error pour laisser les tests s'exécuter ; leur outcome reste failure et le contrôle final bloque le job). Les 1 642 tests automatisés ont réussi, avec 4 tests ignorés ; la compilation Python a également réussi. En complément, la CI comporte désormais un contrôle de version indépendant : la contrainte directe de requirements.txt et le verrou requirements.lock doivent tous deux atteindre au moins 13.1.0. Ce contrôle reste bloquant, mais continue d'exécuter les tests et la compilation avant l'échec final. Il devra être levé uniquement après publication officielle de Pillow 13.1.0 sur PyPI, mise à jour des deux fichiers et réussite de l'audit et des tests.
+
+
+## Contrôle navigateur corrigé — résultat confirmé (exécution 51015747496)
+
+Le contrôle navigateur a terminé avec succès après remplacement du clic sur un titre Markdown statique par une inspection des champs et boutons réels du DOM.
+
+- 4/4 largeurs validées : 390, 768, 1024 et 1366 px ; document et body conservent exactement la largeur du viewport, conteneur Streamlit visible.
+- 6/6 langues validées : français, anglais, espagnol, chinois, allemand et arabe.
+- Champs de connexion e-mail et mot de passe, bouton VALIDER et récupération du mot de passe détectés.
+- Aucun échec de navigation, aucune erreur console/page, aucune requête échouée et aucune réponse HTTP 4xx/5xx.
+- Aucun identifiant n'a été soumis ; ce test valide l'écran et les contrôles visibles, pas l'authentification de bout en bout.
