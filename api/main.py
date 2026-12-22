@@ -154,10 +154,12 @@ routes = [
 ]
 from api.documents import routes as document_routes
 routes.extend(document_routes)
+from api.sync import routes as sync_routes
+routes.extend(sync_routes)
 
 app = Starlette(debug=False, routes=routes)
 allowed_origins = [origin.strip() for origin in str(get_setting("SOWIA_ALLOWED_ORIGINS", "") or "").split(",") if origin.strip()]
 app.add_middleware(
-    CORSMiddleware, allow_origins=allowed_origins, allow_methods=["GET", "POST", "OPTIONS"],
+    CORSMiddleware, allow_origins=allowed_origins, allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type"], allow_credentials=False,
 )
