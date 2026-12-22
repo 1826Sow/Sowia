@@ -35,3 +35,16 @@ Une recherche de code dans le dépôt n'a pas trouvé d'utilisation de `PIL.Imag
 - CVE-2026-137940 : https://security-tracker.debian.org/tracker/CVE-2026-137940
 - Calendrier de version Pillow 13.1.0 : https://github.com/python-pillow/Pillow/issues/10276
 - PR de travail : https://github.com/1826Sow/Sowia/pull/584
+
+
+## Complément — vérification navigateur terminée
+
+Le workflow navigateur a terminé en échec, mais ses diagnostics permettent de circonscrire le problème :
+
+- La page de production Render a répondu sans erreur de navigation ni échec de requête relevé.
+- Les six contrôles de langue (anglais, espagnol, chinois, allemand, arabe et français) ont réussi.
+- Aucun message d'erreur console, aucune exception navigateur, aucune requête échouée et aucune réponse HTTP 4xx/5xx n'ont été relevés.
+- L'assertion du formulaire français a échoué : le test attend le libellé exact « Adresse e-mail », alors que le code applicatif traduit ce champ « Votre adresse e-mail ». Le test signale aussi un seul élément `input` visible alors qu'il en attend au moins deux.
+- Le test n'a pas soumis de formulaire et n'a pas vérifié une authentification réelle.
+
+**Décision :** ne pas modifier le formulaire de production pour satisfaire un sélecteur de test potentiellement obsolète. Corriger le test pour reconnaître le libellé réel et inspecter le DOM du formulaire avant de conclure sur le nombre de champs. La vérification navigateur reste donc non validée tant que cette assertion n'est pas corrigée et rejouée.
