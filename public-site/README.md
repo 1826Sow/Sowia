@@ -49,3 +49,11 @@ Official references:
 - [CNIL — audience measurement solutions](https://www.cnil.fr/fr/cookies-solutions-pour-les-outils-de-mesure-daudience)
 
 No tracking script, cookie banner, account identifier, or visitor-level profiling is added by this preparation change.
+
+## Installable launcher (PWA)
+
+The static landing page now includes a Web App Manifest, an SVG app icon, a scoped service worker and an offline fallback page. Once this directory is published on an HTTPS static host, supported browsers can offer installation of the **SOW IA launcher**.
+
+Important boundary: this PWA caches only the public landing page shell. The actual AI workspace still opens the existing Streamlit application and requires an internet connection. This does not make chat, PDF processing, account data or history available offline, and it is not a replacement for the Android app.
+
+Validation is covered by `tests/test_public_site_pwa.py`. Real installation still needs an HTTPS deployment and browser testing on iPadOS, Android and desktop browsers.
