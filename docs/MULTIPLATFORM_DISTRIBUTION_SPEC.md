@@ -44,6 +44,7 @@ Cette évolution est additive. L'application Android existante (identifiant `com
 - Le lanceur `public-site/` possède un manifeste PWA, un service worker, un écran hors ligne limité au lanceur et une interface d’installation adaptée aux navigateurs compatibles. Guide : `docs/INSTALLER_SOWIA_MULTIPLATEFORME.md`.
 - La PWA ouvre l’application web existante et réutilise le compte et les données SOW IA. L’IA, l’authentification, les PDF et la synchronisation nécessitent Internet.
 - Les installateurs natifs Windows/macOS/Linux ne sont pas encore construits. Aucun binaire natif n’est annoncé.
-- L’API sécurisée est déployée en préproduction isolée, mais n’est pas encore le backend des clients PWA/desktop ; l’application Streamlit continue d’utiliser son intégration Supabase existante.
+- L’API sécurisée est déployée en préproduction isolée et le client `api/client.py` relie désormais l’interface Streamlit aux lectures partagées (historique, conversations, mémoires, projets, liste et téléchargement PDF) ainsi qu’aux écritures de mémoire. En cas d’indisponibilité, l’interface conserve son chemin Supabase existant.
+- La PWA reste un lanceur installable vers l’application web, pas encore un client natif consommant directement l’API. Les paquets desktop natifs restent à construire.
 - L’application Android existante, son identifiant et sa signature ne sont pas modifiés.
 - Aucun déploiement de production ni fusion n’est effectué dans cette étape.
