@@ -47,7 +47,8 @@ def test_document_list_returns_only_safe_owner_scoped_metadata(monkeypatch):
     assert response.json() == {
         "workspace": "professional",
         "documents": [{
-            "name": "rapport.pdf",
+            "name": "a" * 32 + "_rapport.pdf",
+            "display_name": "rapport.pdf",
             "path": "user-123/professional/" + "a" * 32 + "_rapport.pdf",
             "created_at": "2026-12-01T10:00:00Z",
             "updated_at": None,
