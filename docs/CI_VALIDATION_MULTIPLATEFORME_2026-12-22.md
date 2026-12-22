@@ -91,3 +91,8 @@ Références :
 Le workflow navigateur 51015211721 a terminé avec succès. Les largeurs 390, 768, 1024 et 1366 px ont toutes passé les assertions de débordement horizontal et de présence du conteneur Streamlit. Ce contrôle porte sur l'affichage dans Chromium, pas sur des appareils physiques ni sur les flux complets d'authentification.
 
 Le workflow suivant 51015219529 a échoué sur les assertions textuelles du formulaire de connexion, alors que les six langues ont été validées, que six champs étaient présents et visibles dans le DOM, et qu'aucune erreur console, exception de page, requête échouée ou réponse HTTP 4xx/5xx n'a été relevée. Le contrôle doit être corrigé pour identifier les champs par leur structure/accessibilité plutôt que par une chaîne de texte générique. Aucun changement de formulaire de production n'est justifié par cet échec de sélecteur.
+
+
+## Garde de sécurité Pillow indépendante de pip-audit
+
+Sur l'exécution récente du workflow qualité, pip-audit a terminé sans signaler cette alerte GHSA. L'avis amont Pillow existe pourtant et précise explicitement que <=13.0.0 est affecté, avec 13.1.0 comme version corrigée ; PyPI continue de ne distribuer que 13.0.0 au 22 décembre 2026. Pour éviter qu'une différence de base d'avis fasse apparaître le contrôle comme entièrement vert, la CI comporte désormais un contrôle de version indépendant : la contrainte directe de requirements.txt et le verrou requirements.lock doivent tous deux atteindre au moins 13.1.0. Ce contrôle reste bloquant, mais continue d'exécuter les tests et la compilation avant l'échec final. Il devra être levé uniquement après publication officielle de Pillow 13.1.0 sur PyPI, mise à jour des deux fichiers et réussite de l'audit et des tests.
