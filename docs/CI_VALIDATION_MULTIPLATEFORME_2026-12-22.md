@@ -73,3 +73,21 @@ Références : https://security-tracker.debian.org/tracker/CVE-2026-137940 et ht
 ## Décision de livraison actualisée
 
 Le socle Render et le test navigateur de préproduction sont validés. La distribution desktop et iPadOS n'est toujours pas livrée : aucune compilation ni validation sur appareil cible n'a été effectuée. La PR reste en brouillon, non fusionnée. L'application Android, sa signature et la production restent inchangées.
+
+
+## Correction — statut exact de Pillow 13.1.0 (22 décembre 2026)
+
+La consultation de l'avis officiel GitHub GHSA-rr9w-vmjp-9cg9 précise la plage affectée : Pillow **<= 13.0.0** ; la version indiquée comme corrigée est **13.1.0**. La formulation précédente qui incluait 13.1.0 dans la plage vulnérable était incorrecte.
+
+Cependant, au moment de ce contrôle, PyPI ne publie encore que Pillow 13.0.0 et le dépôt Pillow annonce la sortie planifiée de 13.1.0 au 2 janvier 2027. La version corrigée est donc identifiée par l'avis amont, mais n'est pas encore installable depuis la distribution PyPI standard. Ne pas installer une version inexistante ou une préversion non vérifiée ; conserver le contrôle bloquant jusqu'à publication officielle et relancer les deux audits (requirements.txt et requirements.lock).
+
+Références :
+- Avis officiel Pillow : https://github.com/python-pillow/Pillow/security/advisories/GHSA-rr9w-vmjp-9cg9
+- Calendrier de sortie 13.1.0 : https://github.com/python-pillow/Pillow/issues/10276
+- Version disponible sur PyPI : https://pypi.org/project/pillow/
+
+## Résultat du contrôle responsive (commit 39d3f1e)
+
+Le workflow navigateur 51015211721 a terminé avec succès. Les largeurs 390, 768, 1024 et 1366 px ont toutes passé les assertions de débordement horizontal et de présence du conteneur Streamlit. Ce contrôle porte sur l'affichage dans Chromium, pas sur des appareils physiques ni sur les flux complets d'authentification.
+
+Le workflow suivant 51015219529 a échoué sur les assertions textuelles du formulaire de connexion, alors que les six langues ont été validées, que six champs étaient présents et visibles dans le DOM, et qu'aucune erreur console, exception de page, requête échouée ou réponse HTTP 4xx/5xx n'a été relevée. Le contrôle doit être corrigé pour identifier les champs par leur structure/accessibilité plutôt que par une chaîne de texte générique. Aucun changement de formulaire de production n'est justifié par cet échec de sélecteur.
