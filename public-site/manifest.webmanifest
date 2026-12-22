@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "SOW IA",
+  "short_name": "SOW IA",
+  "description": "Espace de travail intelligent SOW IA",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#071329",
+  "theme_color": "#08172f",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

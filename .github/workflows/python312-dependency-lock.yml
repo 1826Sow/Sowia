@@ -29,13 +29,31 @@ jobs:
           python -m pip install "pip-tools==7.6.2"
           python -m pip --version
           pip-compile --version
+      - name: Install native libraries required by Pillow
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential python3-dev \
+            libjpeg-dev zlib1g-dev libtiff-dev libfreetype6-dev \
+            liblcms2-dev libwebp-dev libopenjp2-7-dev \
+            libharfbuzz-dev libfribidi-dev
+      - name: Prepare PyPI-only hash-lock input
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          lines = Path("requirements.txt").read_text().splitlines()
+          filtered = [line for line in lines if not line.strip().lower().startswith("pillow @")]
+          if len(filtered) == len(lines):
+              raise SystemExit("Expected the immutable Pillow VCS requirement")
+          Path("/tmp/requirements-py312-pypi.txt").write_text("\n".join(filtered) + "\n")
+          PY
       - name: Compile hash-locked Python 3.12 dependencies
         run: |
           pip-compile \
             --resolver=backtracking \
             --generate-hashes \
             --output-file=requirements-py312-hashes.lock \
-            requirements.txt
+            /tmp/requirements-py312-pypi.txt
       - name: Verify lock is installable with hashes
         run: |
           python -m venv /tmp/sowia-py312-lock-venv
@@ -43,6 +61,7 @@ jobs:
           /tmp/sowia-py312-lock-venv/bin/python -m pip install \
             --require-hashes \
             --requirement requirements-py312-hashes.lock
+          /tmp/sowia-py312-lock-venv/bin/python -m pip install "Pillow @ git+https://github.com/python-pillow/Pillow.git@f1d7ae17507a9131ee5f7599dd045a6ef4d40e08"
           /tmp/sowia-py312-lock-venv/bin/python -m pip check
       - name: Upload Python 3.12 lock candidate
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

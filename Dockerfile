@@ -2,6 +2,14 @@ FROM python:3.11-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 WORKDIR /app
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        git build-essential python3-dev \
+        libjpeg-dev zlib1g-dev libtiff-dev libfreetype6-dev \
+        liblcms2-dev libwebp-dev libopenjp2-7-dev \
+        libharfbuzz-dev libfribidi-dev \
+    && rm -rf /var/lib/apt/lists/*
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY . .

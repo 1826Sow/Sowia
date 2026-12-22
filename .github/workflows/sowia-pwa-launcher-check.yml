@@ -1,0 +1,60 @@
+name: SOW IA installable launcher verification
+
+on:
+  push:
+    branches:
+      - 'feature/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-live-launcher:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SOWIA_LAUNCHER_URL: https://sowia-launcher.onrender.com
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Verify live PWA resources and scope
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import urllib.request
+
+          base = os.environ["SOWIA_LAUNCHER_URL"].rstrip("/")
+          def get(path):
+              request = urllib.request.Request(base + path, headers={"User-Agent": "SOWIA-PWA-Healthcheck/1.0"})
+              with urllib.request.urlopen(request, timeout=25) as response:
+                  body = response.read()
+                  return response.status, response.headers, body
+
+          status, headers, html = get("/")
+          assert status == 200 and b'rel="manifest"' in html and b'register("./sw.js"' in html
+          print("PASS landing page: manifest link and service-worker registration")
+
+          status, headers, body = get("/manifest.webmanifest")
+          manifest = json.loads(body)
+          assert status == 200 and manifest.get("name") == "SOW IA"
+          assert manifest.get("display") == "standalone"
+          assert manifest.get("start_url") == "./" and manifest.get("scope") == "./"
+          assert manifest.get("icons"), "manifest must declare at least one icon"
+          print("PASS manifest: valid JSON, standalone display, scoped start URL and icon")
+
+          status, headers, body = get("/sw.js")
+          assert status == 200 and b'addEventListener("fetch"' in body
+          assert "javascript" in headers.get("Content-Type", "").lower()
+          print("PASS service worker: JavaScript served from the same origin")
+
+          for path, marker in (("/icon.svg", b"<svg"), ("/offline.html", b"SOW IA")):
+              status, _, body = get(path)
+              assert status == 200 and marker in body
+              print(f"PASS static asset: {path}")
+          PY
+      - name: Run local PWA regression tests
+        run: |
+          python -m pip install pytest
+          python -m pytest -q tests/test_public_site_pwa.py

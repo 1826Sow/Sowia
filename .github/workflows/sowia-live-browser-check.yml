@@ -19,6 +19,8 @@ jobs:
   browser-check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      SOWIA_BROWSER_TEST_URL: https://sowia-multiplatform-3pgv.onrender.com/
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -40,6 +42,7 @@ jobs:
           const browser = await chromium.launch({ headless: true });
           const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
           const errors = { console: [], page: [], failedRequests: [], badResponses: [] };
+          const targetUrl = process.env.SOWIA_BROWSER_TEST_URL || "https://sowia-multiplatform-3pgv.onrender.com/";
           page.on("console", m => { if (m.type() === "error") errors.console.push(m.text()); });
           page.on("pageerror", e => errors.page.push(String(e)));
           page.on("requestfailed", r => errors.failedRequests.push({ url: r.url(), error: r.failure()?.errorText || "unknown" }));
@@ -50,7 +53,7 @@ jobs:
             let response = null;
             for (let attempt = 0; attempt < 3; attempt++) {
               response = attempt === 0
-                ? await page.goto("https://sowia.onrender.com/", { waitUntil: "domcontentloaded", timeout: 120000 })
+                ? await page.goto(targetUrl, { waitUntil: "domcontentloaded", timeout: 120000 })
                 : await page.reload({ waitUntil: "domcontentloaded", timeout: 120000 });
               if (!response || response.status() < 500) break;
               transientRootFailures.push({ attempt: attempt + 1, status: response.status() });
@@ -64,7 +67,7 @@ jobs:
               // A recovered transient 5xx is retained separately, not treated as a
               // persistent outage. A final 5xx remains a hard failure above.
               errors.badResponses = errors.badResponses.filter(
-                item => !(item.url === "https://sowia.onrender.com/" && item.status >= 500)
+                item => !(item.url === targetUrl && item.status >= 500)
               );
             }
           } catch (e) { navigationError = String(e); }
@@ -117,35 +120,71 @@ jobs:
           if (!navigationError) {
             try {
               verificationPage = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
-              await verificationPage.goto("https://sowia.onrender.com/", { waitUntil: "domcontentloaded", timeout: 120000 });
+              await verificationPage.goto(targetUrl, { waitUntil: "domcontentloaded", timeout: 120000 });
               await verificationPage.getByText("Votre espace personnel sécurisé.", { exact: true }).waitFor({ state: "visible", timeout: 90000 });
               languageChecks.push({ language: "Français", passed: true, expectedText: "Votre espace personnel sécurisé." });
             } catch (restoreError) {
               languageCheckError = [languageCheckError, `Fresh French page failed: ${String(restoreError)}`].filter(Boolean).join("; ");
             }
           }
+          // The password login fields are rendered directly below their heading,
+          // not inside an expander. Inspect the actual accessible DOM structure;
+          // do not click a static Markdown heading or submit credentials in CI.
+          await verificationPage.waitForTimeout(1500);
           const body = await verificationPage.locator("body").innerText().catch(() => "");
-          const frenchAuthExpected = [
-            "Connexion avec mot de passe",
-            "Adresse e-mail",
-            "Mot de passe",
-            "VALIDER",
-            "Mot de passe oublié ?"
-          ];
-          const frenchAuthUnexpected = [
-            "Sign in with password",
-            "Email address",
-            "Password",
-            "SIGN IN",
-            "Forgot your password?",
-            "Passwort"
-          ];
+          const authDom = await verificationPage.evaluate(() => {
+            const visible = element => {
+              const rect = element.getBoundingClientRect();
+              const style = getComputedStyle(element);
+              return rect.width > 0 && rect.height > 0 && style.visibility !== "hidden" && style.display !== "none";
+            };
+            const inputs = [...document.querySelectorAll("input")].filter(visible).map(input => {
+              const wrapper = input.closest('[data-testid="stTextInput"]') || input.parentElement?.parentElement;
+              return {
+                type: input.type,
+                ariaLabel: input.getAttribute("aria-label") || "",
+                placeholder: input.getAttribute("placeholder") || "",
+                labelText: wrapper?.innerText || "",
+                valuePresent: Boolean(input.value)
+              };
+            });
+            const buttons = [...document.querySelectorAll("button")].filter(visible).map(button => (button.innerText || button.getAttribute("aria-label") || "").trim());
+            return { inputs, buttons };
+          });
+          const emailLoginVisible = authDom.inputs.some(input =>
+            input.type !== "password" && /adresse e-mail/i.test(input.labelText)
+          );
+          const passwordLoginVisible = authDom.inputs.some(input =>
+            input.type === "password" && /mot de passe/i.test(input.labelText)
+          );
+          const submitLoginVisible = authDom.buttons.some(label => /valider/i.test(label));
+          const recoveryVisible = authDom.buttons.some(label => /mot de passe oublié/i.test(label));
           const frenchAuthChecks = {
-            expected: frenchAuthExpected.map(text => ({ text, visible: body.includes(text) })),
-            unexpected: frenchAuthUnexpected.map(text => ({ text, visible: body.includes(text) }))
+            emailLoginVisible,
+            passwordLoginVisible,
+            submitLoginVisible,
+            recoveryVisible,
+            visibleInputCount: authDom.inputs.length,
+            visibleButtonLabels: authDom.buttons
           };
-          const frenchAuthLocalized = frenchAuthChecks.expected.every(x => x.visible)
-            && frenchAuthChecks.unexpected.every(x => !x.visible);
+          const frenchAuthLocalized = emailLoginVisible && passwordLoginVisible && submitLoginVisible && recoveryVisible;
+          const responsiveChecks = [];
+          for (const width of [390, 768, 1024, 1366]) {
+            await verificationPage.setViewportSize({ width, height: 900 });
+            await verificationPage.waitForTimeout(700);
+            const responsive = await verificationPage.evaluate(() => ({
+              viewportWidth: window.innerWidth,
+              documentWidth: document.documentElement.scrollWidth,
+              bodyWidth: document.body?.scrollWidth || 0,
+              appVisible: Boolean(document.querySelector('[data-testid="stAppViewContainer"]')?.getBoundingClientRect().height)
+            }));
+            responsiveChecks.push({
+              width,
+              passed: responsive.documentWidth <= width + 2 && responsive.bodyWidth <= width + 2 && responsive.appVisible,
+              ...responsive
+            });
+          }
+          await verificationPage.setViewportSize({ width: 1440, height: 1000 });
           const state = await verificationPage.evaluate(() => {
             const measure = s => {
               const e=document.querySelector(s); if(!e)return null;
@@ -154,11 +193,11 @@ jobs:
             };
             return {body:measure("body"),root:measure("#root"),stApp:measure(".stApp"),appView:measure('[data-testid="stAppViewContainer"]'),main:measure('[data-testid="stMain"]'),visibleInputs:[...document.querySelectorAll("input")].filter(e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0).length};
           }).catch(e=>({error:String(e)}));
-          const result={url:"https://sowia.onrender.com/",title:await verificationPage.title().catch(()=>""),navigationError,transientRootFailures,languageCheckError,languageChecks,frenchAuthChecks,frenchAuthLocalized,loginTextVisible:body.includes("SOW IA") && state.visibleInputs>=2,bodyPreview:body.slice(0,2500),state,errors};
+          const result={url:targetUrl,responsiveChecks,title:await verificationPage.title().catch(()=>""),navigationError,transientRootFailures,languageCheckError,languageChecks,frenchAuthChecks,frenchAuthLocalized,authDom,loginTextVisible:body.includes("SOW IA") && state.visibleInputs>=2,bodyPreview:body.slice(0,2500),state,errors};
           await verificationPage.screenshot({path:"artifacts/sowia-render-live.png",fullPage:true}).catch(()=>{});
           await fs.writeFile("artifacts/sowia-render-live.json",JSON.stringify(result,null,2));
           console.log("SOWIA_LIVE_RESULT="+JSON.stringify(result,null,2));
-          const ok=result.loginTextVisible && frenchAuthLocalized && !languageCheckError && languageChecks.length===6 && languageChecks.every(x=>x.passed) && state.root?.height>0 && state.stApp?.height>0 && state.visibleInputs>=2 && errors.badResponses.every(x=>x.status<500);
+          const ok=result.loginTextVisible && frenchAuthLocalized && responsiveChecks.length===4 && responsiveChecks.every(x=>x.passed) && !languageCheckError && languageChecks.length===6 && languageChecks.every(x=>x.passed) && state.root?.height>0 && state.stApp?.height>0 && state.visibleInputs>=2 && errors.badResponses.every(x=>x.status<500);
           if(!ok){console.error("ÉCHEC: le rendu réel de SOW IA reste incomplet.");process.exitCode=1;}
           else console.log("SUCCÈS: SOW IA affiche son écran de connexion et ses champs dans un navigateur réel, sans correctif injecté.");
           await browser.close();

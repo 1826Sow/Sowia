@@ -1,14 +1,14 @@
 services:
   - type: web
-    name: sowia
+    name: sowia-multiplatform
     runtime: docker
     plan: free
     region: frankfurt
-    branch: main
+    branch: feature/multiplatform-distribution-foundation-2026-12-22
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /_stcore/health
-    autoDeploy: true
+    autoDeploy: false
     envVars:
       - key: SOWIA_REQUIRE_AUTH
         value: "true"

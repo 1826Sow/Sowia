@@ -41,14 +41,33 @@ jobs:
       - name: Install pinned lock tooling
         run: |
           python -m pip install "pip==26.3" "pip-tools==7.6.2"
+      - name: Install native libraries required by Pillow
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential python3-dev \
+            libjpeg-dev zlib1g-dev libtiff-dev libfreetype6-dev \
+            liblcms2-dev libwebp-dev libopenjp2-7-dev \
+            libharfbuzz-dev libfribidi-dev
+      - name: Prepare hash-lock input excluding the immutable VCS-pinned Pillow source
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          lines = Path("requirements.txt").read_text().splitlines()
+          filtered = [line for line in lines if not line.strip().lower().startswith("pillow @")]
+          if len(filtered) == len(lines):
+              raise SystemExit("Expected the immutable Pillow VCS requirement")
+          Path("/tmp/final-tec-requirements-no-pillow.txt").write_text("\n".join(filtered) + "\n")
+          PY
       - name: Compile Python 3.12 hash lock
         run: |
-          pip-compile --resolver=backtracking --generate-hashes --output-file=/tmp/final-tec-requirements-py312.lock requirements.txt
+          pip-compile --resolver=backtracking --generate-hashes --output-file=/tmp/final-tec-requirements-py312.lock /tmp/final-tec-requirements-no-pillow.txt
       - name: Install FINAL TEC test environment from hash lock
         run: |
           python -m venv /tmp/final-tec-py312-venv
           /tmp/final-tec-py312-venv/bin/python -m pip install "pip==26.3"
           /tmp/final-tec-py312-venv/bin/python -m pip install --require-hashes --requirement /tmp/final-tec-requirements-py312.lock
+          /tmp/final-tec-py312-venv/bin/python -m pip install "Pillow @ git+https://github.com/python-pillow/Pillow.git@f1d7ae17507a9131ee5f7599dd045a6ef4d40e08"
           /tmp/final-tec-py312-venv/bin/python -m pip check
       - name: Run integrated dual-approval tests in locked environment
         run: |

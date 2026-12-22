@@ -8,7 +8,7 @@ Cibles de distribution :
 - Web : application HTTPS accessible dans le monde entier.
 - Android : application installable et publiable sur Google Play après validation technique et conformité.
 - iOS/iPadOS : application distribuable via l'App Store après adaptation et validation Apple.
-- Ordinateur : accès web responsive ; une application de bureau dédiée n'est pas un prérequis à la première sortie.
+- Ordinateur : accès web responsive et objectif de distribution d'applications installables Windows, macOS et Linux, après validation de l'authentification, des fichiers et des mises à jour.
 
 ## Architecture recommandée par étapes
 
@@ -50,7 +50,17 @@ Cibles de distribution :
 
 **Critère de sortie :** application validée par Apple et disponible dans les régions choisies.
 
-### Étape 5 — Déploiement international
+### Étape 5 — Applications ordinateur et tablettes
+
+- Conserver l'application web comme socle fonctionnel unique et l'application Android actuelle sans remplacement.
+- Évaluer une application bureau dédiée pour Windows, macOS et Linux uniquement avec un flux OAuth compatible et un stockage de session sécurisé ; ne pas encapsuler simplement le site si cela casse l'authentification ou les sélecteurs de fichiers.
+- Pour les tablettes Android et iPad, valider d'abord le site responsive et les parcours de fichiers ; étudier l'installation web/PWA lorsque le moteur et l'hébergement le permettent réellement.
+- Si une application native iPad est nécessaire, réutiliser les services et l'identité existants sans exposer de secrets côté client.
+- Publier des installateurs signés seulement après builds reproductibles, tests sur appareils réels, politique de mise à jour et contrôle de sécurité.
+
+**Critère de sortie :** packages téléchargeables vérifiés pour chaque système annoncé, avec connexion, import/export PDF, téléchargement, déconnexion et mise à jour validés.
+
+### Étape 6 — Déploiement international
 
 - Définir les pays/régions de lancement selon la disponibilité des services, les langues, les obligations légales et les moyens de support.
 - Préparer les traductions professionnelles de l'interface, des fiches stores, de l'aide et des documents légaux.
