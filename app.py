@@ -992,9 +992,57 @@ if cloud_mode and current_user is not None:
         st.rerun()
 
 
+def _multiplatform_api_call(operation, fallback):
+    """Use the authenticated shared API when configured; preserve the existing Supabase path as fallback."""
+    if not cloud_mode or current_user is None:
+        return fallback()
+    from api import client as multiplatform_api
+    if not multiplatform_api.is_enabled():
+        return fallback()
+    try:
+        result = operation(multiplatform_api)
+        st.session_state["sowia_multiplatform_api_connected"] = True
+        st.session_state.pop("sowia_multiplatform_api_error", None)
+        return result
+    except multiplatform_api.MultiplatformAPIError as exc:
+        # A temporary API outage must not lock users out of their existing workspace.
+        st.session_state["sowia_multiplatform_api_connected"] = False
+        st.session_state["sowia_multiplatform_api_error"] = str(exc)
+        return fallback()
+
+
+def list_app_documents(workspace=None):
+    selected_workspace = workspace or st.session_state.get("workspace_id", "personal")
+    if cloud_mode:
+        return _multiplatform_api_call(
+            lambda api: api.list_documents(supabase_client, selected_workspace),
+            lambda: list_documents(supabase_client, current_user, selected_workspace),
+        )
+    return []
+
+
+def download_app_document(path, workspace=None):
+    selected_workspace = workspace or st.session_state.get("workspace_id", "personal")
+    if cloud_mode:
+        return _multiplatform_api_call(
+            lambda api: api.download_document(supabase_client, path, selected_workspace),
+            lambda: download_document(supabase_client, current_user, path, selected_workspace),
+        )
+    raise RuntimeError("Connexion SOW IA requise pour télécharger ce document.")
+
+
 def get_app_history(limit=30):
     if cloud_mode:
-        return cloud_storage.get_history(supabase_client, current_user, st.session_state.session_id, limit, st.session_state.get("workspace_id", "personal"))
+        return _multiplatform_api_call(
+            lambda api: api.get_history(
+                supabase_client, st.session_state.session_id,
+                st.session_state.get("workspace_id", "personal"), limit,
+            ),
+            lambda: cloud_storage.get_history(
+                supabase_client, current_user, st.session_state.session_id,
+                limit, st.session_state.get("workspace_id", "personal"),
+            ),
+        )
     return local_get_history(st.session_state.session_id, limit, st.session_state.get("workspace_id", "personal"))
 
 def save_app_message(role, content):
@@ -1020,26 +1068,33 @@ def clear_app_history():
     return local_clear_history(st.session_state.session_id, st.session_state.get("workspace_id", "personal"))
 
 def get_app_memories():
+    workspace = st.session_state.get("workspace_id", "personal")
     if cloud_mode:
-        return cloud_storage.list_memories(supabase_client, current_user, st.session_state.get("workspace_id", "personal"))
-    return local_get_memories(workspace_id=st.session_state.get("workspace_id", "personal"))
+        return _multiplatform_api_call(
+            lambda api: api.list_memories(supabase_client, workspace),
+            lambda: cloud_storage.list_memories(supabase_client, current_user, workspace),
+        )
+    return local_get_memories(workspace_id=workspace)
 
 def add_app_memory(content, project_id=None):
+    workspace = st.session_state.get("workspace_id", "personal")
     if cloud_mode:
-        return cloud_storage.add_memory(
-            supabase_client, current_user, content,
-            st.session_state.get("workspace_id", "personal"),
-            project_id=project_id,
+        return _multiplatform_api_call(
+            lambda api: api.add_memory(supabase_client, content, workspace, project_id),
+            lambda: cloud_storage.add_memory(
+                supabase_client, current_user, content, workspace, project_id=project_id,
+            ),
         )
-    return local_add_memory(
-        content, st.session_state.get("workspace_id", "personal"),
-        project_id=project_id,
-    )
+    return local_add_memory(content, workspace, project_id=project_id)
 
 def delete_app_memory(memory_id):
+    workspace = st.session_state.get("workspace_id", "personal")
     if cloud_mode:
-        return cloud_storage.delete_memory(supabase_client, current_user, memory_id, st.session_state.get("workspace_id", "personal"))
-    return local_delete_memory(memory_id, st.session_state.get("workspace_id", "personal"))
+        return _multiplatform_api_call(
+            lambda api: api.delete_memory(supabase_client, memory_id, workspace),
+            lambda: cloud_storage.delete_memory(supabase_client, current_user, memory_id, workspace),
+        )
+    return local_delete_memory(memory_id, workspace)
 
 def extract_explicit_memory_request(message):
     """Extract a note only when the user clearly asks SOW IA to remember it.
@@ -2337,11 +2392,7 @@ elif page == "Hub SOWIA":
         if cloud_mode:
             try:
                 document_count = len(
-                    list_documents(
-                        supabase_client,
-                        current_user,
-                        st.session_state.get("workspace_id", "professional"),
-                    )
+                    list_app_documents(st.session_state.get("workspace_id", "professional"))
                 )
             except Exception:
                 st.warning("Le nombre de documents n'a pas pu être chargé. Vos fichiers ne sont pas modifiés.")
@@ -2531,9 +2582,14 @@ elif page == "Assistant IA":
             conversation_page_size = int(
                 st.session_state.setdefault(conversation_page_key, 100)
             )
-            saved_conversations = cloud_storage.list_conversations(
-                supabase_client, current_user, active_workspace_id,
-                limit=conversation_page_size
+            saved_conversations = _multiplatform_api_call(
+                lambda api: api.list_conversations(
+                    supabase_client, active_workspace_id, conversation_page_size,
+                ),
+                lambda: cloud_storage.list_conversations(
+                    supabase_client, current_user, active_workspace_id,
+                    limit=conversation_page_size,
+                ),
             )
             conversation_by_id = {
                 item["session_id"]: item for item in saved_conversations
@@ -4415,7 +4471,7 @@ elif page == "Mes documents":
         st.divider()
         st.markdown("#### Mes fichiers")
         try:
-            stored_documents = list_documents(supabase_client, current_user, st.session_state.get("workspace_id", "personal"))
+            stored_documents = list_app_documents(st.session_state.get("workspace_id", "personal"))
             if not stored_documents:
                 st.caption("Aucun document enregistré pour le moment.")
             else:
@@ -4492,9 +4548,7 @@ elif page == "Mes documents":
                         try:
                             from io import BytesIO
                             workspace = st.session_state.get("workspace_id", "personal")
-                            pdf_bytes = download_document(
-                                supabase_client, current_user, stored_path, workspace
-                            )
+                            pdf_bytes = download_app_document(stored_path, workspace)
                             st.session_state["selected_saved_pdf_path"] = stored_path
                             st.session_state["selected_saved_pdf_name"] = display_name
                             st.session_state["selected_saved_pdf_text"] = extract_pdf_text(BytesIO(pdf_bytes))
@@ -4559,11 +4613,8 @@ elif page == "Mes documents":
                         )
                     if st.button("Préparer le téléchargement", key=f"prepare_private_{stored_name}"):
                         try:
-                            prepared_bytes = download_document(
-                                supabase_client,
-                                current_user,
-                                stored_path,
-                                st.session_state.get("workspace_id", "personal"),
+                            prepared_bytes = download_app_document(
+                                stored_path, st.session_state.get("workspace_id", "personal")
                             )
                             st.session_state["prepared_document_bytes"] = prepared_bytes
                             st.session_state["prepared_document_path"] = stored_path
