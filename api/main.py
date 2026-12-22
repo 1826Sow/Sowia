@@ -1,8 +1,8 @@
 """SOW IA multiplatform API — secure identity and read-only history boundary.
 
 Only the Supabase publishable/anon key is used. Each protected request validates
-its bearer token with Supabase Auth and forwards that same token to PostgREST so
-database RLS policies remain authoritative.
+its bearer token with Supabase Auth and forwards it to PostgREST and Storage so
+database and object-storage RLS policies remain authoritative.
 """
 from __future__ import annotations
 
@@ -26,9 +26,13 @@ def _supabase_credentials() -> tuple[str, str]:
 
 
 def _create_user_client(access_token: str) -> Any:
+    """Create an anon-key client whose PostgREST and Storage requests use this user JWT."""
     from supabase import create_client
     url, key = _supabase_credentials()
     client = create_client(url, key)
+    # supabase-py 2.34.x creates Storage with options.headers. Set this before
+    # the lazy Storage client is initialized; PostgREST has its own auth setter.
+    client.options.headers["Authorization"] = f"Bearer {access_token}"
     client.postgrest.auth(access_token)
     return client
 
@@ -148,7 +152,6 @@ routes = [
     Route("/v1/conversations", conversations, methods=["GET"]),
     Route("/v1/conversations/{session_id}/messages", conversation_messages, methods=["GET"]),
 ]
-# Import after defining the shared authentication helpers to avoid circular initialization.
 from api.documents import routes as document_routes
 routes.extend(document_routes)
 
