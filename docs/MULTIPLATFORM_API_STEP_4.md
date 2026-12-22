@@ -9,8 +9,10 @@
 ## Sécurité et limites
 
 - Toutes les routes exigent un jeton Supabase Bearer validé côté serveur.
-- Le client Supabase utilise uniquement la clé publique/anon et transmet le JWT utilisateur à PostgREST/Storage.
+- Le client Supabase utilise uniquement la clé publique/anon.
+- Le JWT utilisateur est transmis aux requêtes PostgREST et Storage. Avec la version verrouillée `supabase-py 2.34.1`, l'en-tête partagé des services est fixé avant l'initialisation du client Storage.
 - Les fonctions existantes de `document_storage.py` sont réutilisées : chemin sous l'identifiant du compte, espace contrôlé, validation du PDF, limite de 10 Mo et 500 pages, refus des PDF chiffrés.
+- Les imports multipart exigent une taille de requête déclarée et sont plafonnés à 10 Mo de contenu PDF (avec marge multipart).
 - Les noms affichés masquent le préfixe aléatoire du stockage.
 - Les téléchargements refusent les chemins d'un autre utilisateur ou d'un autre espace.
 - Aucun endpoint de suppression n'est exposé.
@@ -18,9 +20,11 @@
 
 ## Tests
 
-Le fichier `tests/test_multiplatform_documents_api.py` couvre l'authentification,
-la liste, l'import, la validation PDF, le téléchargement, les en-têtes et le refus
-des chemins étrangers.
+- `tests/test_multiplatform_documents_api.py` couvre l'authentification,
+  la liste, l'import, la validation PDF, le téléchargement, les en-têtes et le refus
+  des chemins étrangers.
+- `tests/test_multiplatform_api.py` vérifie également la transmission du JWT
+  utilisateur aux services PostgREST et Storage.
 
 ## Limites
 
