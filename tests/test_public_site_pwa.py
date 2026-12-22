@@ -52,4 +52,4 @@ def test_multiplatform_installation_guide_is_present_and_transparent():
     assert "Windows, macOS et Linux" in guide
     assert "iPhone et iPad" in guide
     assert "pas un installateur natif" in guide
-    assert "nécessitent Internet" in guide
+    assert "nécessitent une connexion Internet" in guide
