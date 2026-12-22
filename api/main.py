@@ -61,6 +61,19 @@ def _error(code: str, message: str, status: int) -> JSONResponse:
     return JSONResponse({"error": {"code": code, "message": message}}, status_code=status)
 
 
+def _workspace(request: Request) -> str | None:
+    value = request.query_params.get("workspace", "personal")
+    return value if value in {"personal", "professional"} else None
+
+
+def _bounded_limit(request: Request, default: int, maximum: int) -> int | None:
+    try:
+        value = int(request.query_params.get("limit", str(default)))
+    except (TypeError, ValueError):
+        return None
+    return min(max(value, 1), maximum)
+
+
 async def health(_: Request) -> JSONResponse:
     return JSONResponse({"status": "ok", "service": "sowia-api", "version": "v1"})
 
@@ -89,15 +102,12 @@ async def conversations(request: Request) -> JSONResponse:
     token = _bearer_token(request)
     if not token:
         return _error("unauthorized", "Connexion requise.", 401)
-
-    workspace = request.query_params.get("workspace", "personal")
-    if workspace not in {"personal", "professional"}:
+    workspace = _workspace(request)
+    if workspace is None:
         return _error("invalid_workspace", "Espace de travail invalide.", 400)
-    try:
-        requested_limit = int(request.query_params.get("limit", "50"))
-    except (TypeError, ValueError):
+    limit = _bounded_limit(request, 50, 100)
+    if limit is None:
         return _error("invalid_limit", "Limite invalide.", 400)
-    limit = min(max(requested_limit, 1), 100)
 
     try:
         user = _resolve_user(token)
@@ -108,7 +118,6 @@ async def conversations(request: Request) -> JSONResponse:
     except RuntimeError:
         return _error("service_not_configured", "Service de données indisponible.", 503)
     except Exception:
-        # Never disclose database errors, query details, or provider internals.
         return _error("data_unavailable", "Historique temporairement indisponible.", 503)
 
     safe_rows = [
@@ -124,10 +133,57 @@ async def conversations(request: Request) -> JSONResponse:
     return JSONResponse({"workspace": workspace, "conversations": safe_rows})
 
 
+async def conversation_messages(request: Request) -> JSONResponse:
+    """Return messages only after resolving the owner and workspace server-side."""
+    token = _bearer_token(request)
+    if not token:
+        return _error("unauthorized", "Connexion requise.", 401)
+    workspace = _workspace(request)
+    if workspace is None:
+        return _error("invalid_workspace", "Espace de travail invalide.", 400)
+    limit = _bounded_limit(request, 30, 100)
+    if limit is None:
+        return _error("invalid_limit", "Limite invalide.", 400)
+
+    session_id = request.path_params.get("session_id", "")
+    try:
+        from cloud_storage import _session_id, get_history
+
+        session_id = _session_id(session_id)
+    except ValueError:
+        return _error("invalid_conversation", "Identifiant de conversation invalide.", 400)
+
+    try:
+        user = _resolve_user(token)
+        client = _create_user_client(token)
+        rows = get_history(
+            client, user, session_id, limit=limit, workspace_id=workspace
+        )
+    except RuntimeError:
+        return _error("service_not_configured", "Service de données indisponible.", 503)
+    except Exception:
+        # A foreign or missing conversation must not reveal whether it exists.
+        return _error("history_unavailable", "Historique indisponible.", 404)
+
+    safe_messages = [
+        {"role": row["role"], "content": row["content"]}
+        for row in rows
+        if isinstance(row, dict)
+        and row.get("role") in {"user", "assistant"}
+        and isinstance(row.get("content"), str)
+    ]
+    return JSONResponse({
+        "session_id": session_id,
+        "workspace": workspace,
+        "messages": safe_messages,
+    })
+
+
 routes = [
     Route("/health", health, methods=["GET"]),
     Route("/v1/me", me, methods=["GET"]),
     Route("/v1/conversations", conversations, methods=["GET"]),
+    Route("/v1/conversations/{session_id}/messages", conversation_messages, methods=["GET"]),
 ]
 
 app = Starlette(debug=False, routes=routes)
