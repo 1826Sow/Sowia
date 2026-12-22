@@ -1,0 +1,56 @@
+name: SOW IA Pillow upstream security hotfix probe
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/pillow-security-hotfix-probe.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-upstream-patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out SOW IA
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Install Pillow native build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential python3-dev \
+            libjpeg-dev zlib1g-dev libtiff-dev libfreetype6-dev \
+            liblcms2-dev libwebp-dev libopenjp2-7-dev \
+            libharfbuzz-dev libfribidi-dev
+      - name: Build Pillow from the maintainer's immutable security-fix commit
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install \
+            "Pillow @ git+https://github.com/python-pillow/Pillow.git@f1d7ae17507a9131ee5f7599dd045a6ef4d40e08"
+      - name: Verify the patched version and ImageMath regression
+        run: |
+          python - <<'PY'
+          from PIL import Image, ImageMath, __version__
+
+          assert __version__ == "13.1.0.dev0", __version__
+          minimum = Image.new("I", (1, 1), -(2**31))
+          minus_one = Image.new("I", (1, 1), -1)
+
+          division = ImageMath.lambda_eval(
+              lambda args: args["minimum"] / args["minus_one"],
+              minimum=minimum,
+              minus_one=minus_one,
+          )
+          modulo = ImageMath.lambda_eval(
+              lambda args: args["minimum"] % args["minus_one"],
+              minimum=minimum,
+              minus_one=minus_one,
+          )
+
+          assert division.getpixel((0, 0)) == -(2**31)
+          assert modulo.getpixel((0, 0)) == 0
+          print("PASS: exact upstream security commit and both regression cases")
+          PY
