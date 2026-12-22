@@ -95,3 +95,17 @@ Sources officielles :
 - Ne jamais intégrer de clé `service_role`, de clé fournisseur IA ou de secret de paiement dans un client.
 - Aucun service payant ni compte développeur payant sans accord explicite.
 - Ne pas fusionner cette PR ni publier de nouveau client avant validation des critères d'acceptation.
+
+
+## Vérification HTTP directe de la préproduction Render (22 décembre 2026, 10:16 CET)
+
+Contrôle effectué après le déploiement du commit `9784fb65178ac596e043c584d2751068f77729e8`.
+
+- `GET /` : réponse Streamlit, page HTML initiale servie ; le contenu applicatif est rendu par JavaScript.
+- `GET /_stcore/health` : réponse `ok`.
+- `GET /manifest.json` : le chemin renvoie le manifeste d'assets interne de Streamlit (bundle), pas un Web App Manifest PWA avec `name`, `start_url`, `display` et icônes installables.
+- `GET /service-worker.js` et `GET /sw.js` : renvoient le shell HTML Streamlit, pas un service worker JavaScript.
+- `GET /_stcore/agent/openapi.json` : indique explicitement que l'Agent API Streamlit est désactivée (`x-streamlit-agent-api: disabled`). Elle reste désactivée ; aucune activation n'a été tentée.
+- Le navigateur automatisé CI a réussi les vérifications de rendu et de responsive, mais sans authentification ni transfert de fichier réel.
+
+**Conclusion PWA :** cette préproduction n'est pas démontrée comme PWA installable. Le fait que `/manifest.json` existe ne suffit pas : c'est le manifeste d'assets de Streamlit. Ne pas annoncer une installation iPad/desktop en mode application avant d'avoir livré un vrai manifeste web, un service worker et passé les critères d'installation et de fonctionnement hors ligne retenus. Cette vérification HTTP ne remplace pas un test Chrome/Safari sur appareil réel.
