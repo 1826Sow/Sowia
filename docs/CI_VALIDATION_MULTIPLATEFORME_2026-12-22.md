@@ -6,17 +6,17 @@ Ce relevé concerne la branche de préparation `feature/multiplatform-distributi
 
 | Contrôle | Exécution | Résultat |
 |---|---:|---|
-| Navigateur Chromium sur préproduction Render | 51016154837 | Réussi |
+| Navigateur Chromium sur préproduction Render | 51016679782 | Réussi |
 | Responsive Chromium aux largeurs 390, 768, 1024 et 1366 px | 51015747496 | Réussi |
 | Langues (français, anglais, espagnol, chinois, allemand, arabe) | 51015747496 et 51016154837 | 6/6 réussies |
 | Détection des champs e-mail/mot de passe, bouton VALIDER et récupération | 51015747496 | Réussi ; aucun identifiant soumis |
-| Harnais PostgreSQL synthétique RLS à deux comptes | 51016166880 | Réussi |
-| Tests Python | 51016154863 | 1 642 réussis, 4 ignorés |
-| Compilation Python | 51016154863 | Réussie |
-| Audit dépendances / verrou / seuil Pillow | 51016154863 | Échec bloquant |
+| Harnais PostgreSQL synthétique RLS à deux comptes | 51016685905 | Réussi |
+| Tests Python | 51016679781 | Tests réussis (détail de comptage du run précédent : 1 642 réussis, 4 ignorés) |
+| Compilation Python | 51016679781 | Réussie |
+| Audit dépendances / verrou / seuil Pillow | 51016679781 | Échec bloquant |
 | Tests Supabase réels avec comptes | PR #584 | Ignorés par conception sur les PR |
 
-Le run navigateur 51016154837 a terminé avec succès : aucune erreur de navigation, console, requête échouée ou réponse HTTP 4xx/5xx n'a été relevée. Il vérifie l'interface et les contrôles visibles ; il ne soumet pas d'identifiants et ne prouve donc pas une authentification de bout en bout.
+Le run navigateur 51016679782 a terminé avec succès : aucune erreur de navigation, console, requête échouée ou réponse HTTP 4xx/5xx n'a été relevée. Il vérifie l'interface et les contrôles visibles ; il ne soumet pas d'identifiants et ne prouve donc pas une authentification de bout en bout.
 
 Le run responsive 51015747496 a vérifié que la largeur du document et du body correspond à chaque viewport et que le conteneur Streamlit est visible. Cela ne vaut pas test sur téléphone, tablette ou ordinateur physique.
 
@@ -59,3 +59,14 @@ Sources :
 3. Valider import, téléchargement et export PDF sur navigateur desktop et Android.
 4. Confirmer l'accès partagé aux conversations, mémoire, projets et documents via Supabase.
 5. Évaluer PWA/iPadOS et construire les paquets desktop seulement après validation des contrats d'identité et de fichiers.
+
+## Vérification de préproduction après déploiement
+
+Le déploiement Render `dep-dcl3pkvlk1mc73f3te6g` du commit `9784fb65178ac596e043c584d2751068f77729e8` est terminé avec le statut `live` le 22 décembre 2026 à 09:03:50 UTC. Le service `sowia-multiplatform-3pgv` reste sur l'offre Free à Francfort, avec le déploiement automatique désactivé.
+
+Contrôles HTTP effectués après ce déploiement :
+- `https://sowia-multiplatform-3pgv.onrender.com/` répond et sert l'enveloppe HTML Streamlit ; le contenu applicatif est rendu par JavaScript dans un navigateur.
+- `https://sowia-multiplatform-3pgv.onrender.com/_stcore/health` répond `ok`.
+- Les journaux du nouveau processus confirment le démarrage du serveur Streamlit et l'état Render `Your service is live`.
+
+Ces contrôles ne valident pas à eux seuls une connexion réelle ni un import/export PDF. Le navigateur CI n'a pas soumis d'identifiants.
