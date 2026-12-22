@@ -48,3 +48,28 @@ Le workflow navigateur a terminé en échec, mais ses diagnostics permettent de 
 - Le test n'a pas soumis de formulaire et n'a pas vérifié une authentification réelle.
 
 **Décision :** ne pas modifier le formulaire de production pour satisfaire un sélecteur de test potentiellement obsolète. Corriger le test pour reconnaître le libellé réel et inspecter le DOM du formulaire avant de conclure sur le nombre de champs. La vérification navigateur reste donc non validée tant que cette assertion n'est pas corrigée et rejouée.
+
+
+## Mise à jour vérifiée après correction du contrôle navigateur
+
+Dernière vérification sur le commit `f82cddb136c0bd39d1e11a665fb1b691f4e40841` :
+
+| Contrôle | Résultat actualisé | Portée |
+|---|---|---|
+| Déploiement Render de préproduction | LIVE | Service gratuit `sowia-multiplatform-3pgv`, URL `https://sowia-multiplatform-3pgv.onrender.com`. Cela ne remplace pas le site de production historique. |
+| Navigateur Playwright | Réussi | Le workflow `SOW IA live browser verification` a terminé avec succès sur l'URL de préproduction. Il vérifie l'écran d'accueil, les six langues et le formulaire français après ouverture du panneau. Aucun identifiant réel n'est soumis. |
+| PostgreSQL RLS synthétique | Réussi | Le test isolé à deux comptes a terminé avec succès. |
+| Audit des dépendances Python | Échec bloquant | `pip-audit` signale toujours CVE-2026-137940 sur Pillow 13.0.0. |
+| Tests Supabase réels | Non exécutés sur la PR | Les identifiants réels ne sont pas transmis au code d'une pull request. |
+
+## Analyse de la CVE Pillow — précision importante
+
+Les avis publics consultés décrivent CVE-2026-137940 comme affectant Pillow jusqu'à la version 13.1.0 incluse ; ils ne permettent pas d'identifier une version corrigée publiée au moment de ce relevé. La phrase antérieure indiquant que 13.1.0 serait la version corrigée était donc inexacte : **ne pas mettre à jour vers 13.1.0 pour prétendre corriger cette CVE**. La CI reste volontairement bloquante.
+
+Le code SOW IA utilise Pillow pour ouvrir, normaliser et convertir des images dans `image_pdf_tools.py`, mais l'inspection effectuée n'a pas trouvé d'appel à `PIL.ImageMath`. Le scénario CVE décrit dépend de l'exécution des opérateurs ImageMath de division/modulo entiers sur une image TIFF construite spécialement. L'absence d'appel identifié réduit la pertinence directe de ce scénario, mais ne remplace pas une version corrigée ni ne justifie de neutraliser l'audit.
+
+Références : https://security-tracker.debian.org/tracker/CVE-2026-137940 et https://github.com/python-pillow/Pillow/security/advisories/GHSA-rr9w-vmjp-9cg9
+
+## Décision de livraison actualisée
+
+Le socle Render et le test navigateur de préproduction sont validés. La distribution desktop et iPadOS n'est toujours pas livrée : aucune compilation ni validation sur appareil cible n'a été effectuée. La PR reste en brouillon, non fusionnée. L'application Android, sa signature et la production restent inchangées.
