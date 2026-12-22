@@ -173,11 +173,12 @@ def add_memory(client, user, content, workspace_id="personal", project_id=None):
     return (client.table("sowia_memory_items").insert({
         "user_id": owner_id, "workspace_id": workspace, "content": cleaned,
         "project_id": normalized_project_id,
-    }).execute().data)
+    }).select("id, content, created_at, project_id").execute().data)
 
 def delete_memory(client, user, memory_id, workspace_id="personal"):
     return (client.table("sowia_memory_items").delete().eq("id", memory_id)
-        .eq("user_id", _user_id(user)).eq("workspace_id", _workspace_id(workspace_id)).execute())
+        .eq("user_id", _user_id(user)).eq("workspace_id", _workspace_id(workspace_id))
+        .select("id").execute())
 
 def get_history(client, user, session_id, limit=30, workspace_id="personal"):
     identifier = _session_id(session_id)
