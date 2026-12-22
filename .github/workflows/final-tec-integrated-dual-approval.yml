@@ -57,7 +57,7 @@ jobs:
           filtered = [line for line in lines if not line.strip().lower().startswith("pillow @")]
           if len(filtered) == len(lines):
               raise SystemExit("Expected the immutable Pillow VCS requirement")
-          Path("/tmp/final-tec-requirements-no-pillow.txt").write_text("\\n".join(filtered) + "\\n")
+          Path("/tmp/final-tec-requirements-no-pillow.txt").write_text("\n".join(filtered) + "\n")
           PY
       - name: Compile Python 3.12 hash lock
         run: |
