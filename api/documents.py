@@ -46,12 +46,16 @@ async def upload_document(request: Request) -> JSONResponse:
     try:
         from document_storage import MAX_DOCUMENT_BYTES
         raw_length = request.headers.get("content-length")
-        if raw_length:
-            try:
-                if int(raw_length) > MAX_DOCUMENT_BYTES + 1024 * 1024:
-                    return _error("file_too_large", "Le fichier dépasse la limite de 10 Mo.", 413)
-            except ValueError:
-                return _error("invalid_content_length", "Taille de requête invalide.", 400)
+        # Require a declared body size so chunked uploads cannot bypass the
+        # request-size guard before Starlette parses the multipart body.
+        if not raw_length:
+            return _error("content_length_required", "Taille du fichier requise.", 411)
+        try:
+            request_length = int(raw_length)
+        except ValueError:
+            return _error("invalid_content_length", "Taille de requête invalide.", 400)
+        if request_length > MAX_DOCUMENT_BYTES + 1024 * 1024:
+            return _error("file_too_large", "Le fichier dépasse la limite de 10 Mo.", 413)
         async with request.form(max_files=1, max_fields=2, max_part_size=MAX_DOCUMENT_BYTES) as form:
             uploaded = form.get("file")
             if uploaded is None or not hasattr(uploaded, "read"):
