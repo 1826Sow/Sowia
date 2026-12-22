@@ -5,6 +5,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#08172f">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <meta name="description" content="SOW IA — un espace de travail IA pour réfléchir, organiser vos idées, travailler avec vos documents et avancer avec méthode.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="SOW IA — Think clearly. Move forward.">
@@ -80,5 +82,10 @@ es:{skip:"Saltar al contenido",eyebrow:"Tu espacio de trabajo inteligente",line1
 };
 function setLanguage(lang){const d=copy[lang]||copy.fr;document.documentElement.lang=lang;document.getElementById("language").setAttribute("aria-label",({fr:"Choisir la langue",en:"Choose language",es:"Elegir idioma"}[lang]||"Choose language"));document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(d[k])el.textContent=d[k]});document.title="SOW IA — "+({fr:"Pensez clairement. Avancez.",en:"Think clearly. Move forward.",es:"Piensa con claridad. Avanza."}[lang]||"Think clearly. Move forward.");}
 document.getElementById("language").addEventListener("change",e=>setLanguage(e.target.value));document.getElementById("year").textContent=new Date().getFullYear();setLanguage("fr");
+</script>
+<script>
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js", {scope: "./"}).catch(() => {}));
+}
 </script>
 </body></html>
