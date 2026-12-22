@@ -17,4 +17,4 @@ qrcode[pil]>=8.0
 cryptography>=50,<51
 rfc8785>=0.1.4,<1
 PyJWT[crypto]>=2.10,<3
-Pillow>=13.1.0
+Pillow @ git+https://github.com/python-pillow/Pillow.git@f1d7ae17507a9131ee5f7599dd045a6ef4d40e08
