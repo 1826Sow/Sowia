@@ -25,9 +25,13 @@ jobs:
         run: |
           python -m pip install --upgrade pip-audit
       - name: Audit resolved Python dependencies
+        id: requirements_audit
+        continue-on-error: true
         run: |
           pip-audit -r requirements.txt
       - name: Verify committed exact dependency lock
+        id: lock_verification
+        continue-on-error: true
         run: |
           python - <<'PY'
           from pathlib import Path
@@ -84,6 +88,23 @@ jobs:
         run: /tmp/sowia-lock-venv/bin/python -m compileall -q .
       - name: Run automated tests in locked environment
         run: /tmp/sowia-lock-venv/bin/python -m pytest -q
+      - name: Enforce dependency audit and lock verification
+        if: always()
+        shell: bash
+        env:
+          REQUIREMENTS_AUDIT_OUTCOME: ${{ steps.requirements_audit.outcome }}
+          LOCK_VERIFICATION_OUTCOME: ${{ steps.lock_verification.outcome }}
+        run: |
+          failed=0
+          if [[ "$REQUIREMENTS_AUDIT_OUTCOME" != "success" ]]; then
+            echo "::error::The resolved dependency audit failed. Security gate remains blocking."
+            failed=1
+          fi
+          if [[ "$LOCK_VERIFICATION_OUTCOME" != "success" ]]; then
+            echo "::error::The exact lock verification or locked dependency audit failed."
+            failed=1
+          fi
+          exit "$failed"
 
   supabase-rls-integration:
     name: Supabase real-account RLS tests
