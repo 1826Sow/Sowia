@@ -72,6 +72,46 @@ jobs:
           print(f"Verified {checked} direct requirements against {len(locked)} exact locked packages")
           PY
           pip-audit -r requirements.lock
+      - name: Check Pillow upstream security floor
+        id: pillow_security_floor
+        continue-on-error: true
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import sys
+          from packaging.requirements import Requirement
+          from packaging.utils import canonicalize_name
+          from packaging.version import Version
+
+          required = Version("13.1.0")
+          locked = None
+          for raw in Path("requirements.lock").read_text().splitlines():
+              line = raw.split("#", 1)[0].strip()
+              if not line:
+                  continue
+              requirement = Requirement(line)
+              if canonicalize_name(requirement.name) == "pillow":
+                  exact = [item.version for item in requirement.specifier if item.operator == "=="]
+                  if len(exact) == 1:
+                      locked = Version(exact[0])
+                  break
+
+          direct_minimum_ok = False
+          for raw in Path("requirements.txt").read_text().splitlines():
+              line = raw.split("#", 1)[0].strip()
+              if not line:
+                  continue
+              requirement = Requirement(line)
+              if canonicalize_name(requirement.name) == "pillow":
+                  direct_minimum_ok = Version("13.1.0") in requirement.specifier
+                  break
+
+          if locked is None or locked < required or not direct_minimum_ok:
+              print("::error::Pillow must be constrained to >=13.1.0 and locked at >=13.1.0. Upstream GHSA-rr9w-vmjp-9cg9 marks <=13.0.0 affected; 13.1.0 is the patched release.")
+              print(f"Current lock: {locked}; direct requirement floor configured: {direct_minimum_ok}")
+              sys.exit(1)
+          print(f"Pillow security floor satisfied: {locked}")
+          PY
       - name: Install test environment from committed exact lock
         run: |
           python -m venv /tmp/sowia-lock-venv
@@ -94,6 +134,7 @@ jobs:
         env:
           REQUIREMENTS_AUDIT_OUTCOME: ${{ steps.requirements_audit.outcome }}
           LOCK_VERIFICATION_OUTCOME: ${{ steps.lock_verification.outcome }}
+          PILLOW_SECURITY_FLOOR_OUTCOME: ${{ steps.pillow_security_floor.outcome }}
         run: |
           failed=0
           if [[ "$REQUIREMENTS_AUDIT_OUTCOME" != "success" ]]; then
@@ -102,6 +143,10 @@ jobs:
           fi
           if [[ "$LOCK_VERIFICATION_OUTCOME" != "success" ]]; then
             echo "::error::The exact lock verification or locked dependency audit failed."
+            failed=1
+          fi
+          if [[ "$PILLOW_SECURITY_FLOOR_OUTCOME" != "success" ]]; then
+            echo "::error::The upstream Pillow security floor is not satisfied; release remains blocked."
             failed=1
           fi
           exit "$failed"
