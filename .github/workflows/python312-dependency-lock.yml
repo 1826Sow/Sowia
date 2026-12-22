@@ -45,7 +45,7 @@ jobs:
           filtered = [line for line in lines if not line.strip().lower().startswith("pillow @")]
           if len(filtered) == len(lines):
               raise SystemExit("Expected the immutable Pillow VCS requirement")
-          Path("/tmp/requirements-py312-pypi.txt").write_text("\\n".join(filtered) + "\\n")
+          Path("/tmp/requirements-py312-pypi.txt").write_text("\n".join(filtered) + "\n")
           PY
       - name: Compile hash-locked Python 3.12 dependencies
         run: |
