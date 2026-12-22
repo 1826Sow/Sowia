@@ -67,7 +67,7 @@ jobs:
       - name: Install SOW IA dependencies except the PyPI-blocked Pillow release
         run: |
           python -m pip install --upgrade "pip==26.3"
-          grep -viE '^Pillow([<=>!~].*)? requirements.txt > /tmp/sowia-requirements-no-pillow.txt
+          grep -vi '^Pillow' requirements.txt > /tmp/sowia-requirements-no-pillow.txt
           python -m pip install -r /tmp/sowia-requirements-no-pillow.txt
       - name: Install the exact tested Pillow security-fix commit
         run: |
