@@ -44,7 +44,7 @@ def _action_try_block(button_label, storage_function):
 
 
 def test_private_pdf_download_preparation_handles_unexpected_errors():
-    _action_try_block("Préparer le téléchargement", "download_document")
+    _action_try_block("Préparer le téléchargement", "download_app_document")
 
 
 def test_private_pdf_delete_confirmation_handles_unexpected_errors():
