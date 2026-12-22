@@ -27,7 +27,8 @@ async def documents(request: Request) -> JSONResponse:
     for row in rows:
         if isinstance(row, dict) and row.get("path") and row.get("name"):
             safe_rows.append({
-                "name": display_document_name(row["name"]),
+                "name": str(row["name"]),
+                "display_name": display_document_name(row["name"]),
                 "path": str(row["path"]),
                 "created_at": row.get("created_at"),
                 "updated_at": row.get("updated_at"),
