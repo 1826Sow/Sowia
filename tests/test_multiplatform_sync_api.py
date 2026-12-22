@@ -67,6 +67,7 @@ def test_memory_delete_is_authenticated_and_workspace_scoped(monkeypatch):
     captured = {}
     def delete(client, selected_user, memory_id, workspace_id):
         captured.update(user=selected_user, id=memory_id, workspace=workspace_id)
+        return SimpleNamespace(data=[{"id": memory_id}])
     monkeypatch.setattr("cloud_storage.delete_memory", delete)
     response = TestClient(api.app).delete(
         "/v1/memories/44?workspace=professional", headers={"Authorization": "Bearer token"}
@@ -103,3 +104,24 @@ def test_memory_and_project_endpoints_reject_bad_workspace_or_auth():
     assert client.post("/v1/memories?workspace=shared", headers=headers, json={"content": "x"}).status_code == 400
     assert client.delete("/v1/memories/1", headers=headers).status_code == 401
     assert client.get("/v1/projects").status_code == 401
+
+
+
+def test_memory_create_fails_closed_when_insert_is_not_confirmed(monkeypatch):
+    auth(monkeypatch)
+    monkeypatch.setattr("cloud_storage.add_memory", lambda *a, **k: None)
+    response = TestClient(api.app).post(
+        "/v1/memories", headers={"Authorization": "Bearer token"}, json={"content": "Note"}
+    )
+    assert response.status_code == 503
+    assert response.json()["error"]["code"] == "memory_save_unconfirmed"
+
+
+def test_memory_delete_returns_not_found_when_no_owned_row_was_deleted(monkeypatch):
+    auth(monkeypatch)
+    monkeypatch.setattr("cloud_storage.delete_memory", lambda *a, **k: SimpleNamespace(data=[]))
+    response = TestClient(api.app).delete(
+        "/v1/memories/404", headers={"Authorization": "Bearer token"}
+    )
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "memory_not_found"
