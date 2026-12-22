@@ -45,13 +45,19 @@ jobs:
               if not line or line.startswith("#"):
                   continue
               requirement = Requirement(line)
+              name = canonicalize_name(requirement.name)
+              if name in locked:
+                  raise SystemExit(f"Duplicate lock entry: {name}")
+              if name == "pillow":
+                  expected = "git+https://github.com/python-pillow/Pillow.git@f1d7ae17507a9131ee5f7599dd045a6ef4d40e08"
+                  if requirement.url != expected:
+                      raise SystemExit(f"Pillow must be pinned to the immutable upstream security commit: {line}")
+                  locked[name] = "upstream-security-commit"
+                  continue
               specifiers = list(requirement.specifier)
               exact = [item for item in specifiers if item.operator == "=="]
               if len(exact) != 1 or len(specifiers) != 1 or "*" in exact[0].version:
                   raise SystemExit(f"Non-exact or unsupported lock entry: {line}")
-              name = canonicalize_name(requirement.name)
-              if name in locked:
-                  raise SystemExit(f"Duplicate lock entry: {name}")
               locked[name] = Version(exact[0].version)
 
           if not locked:
@@ -65,7 +71,11 @@ jobs:
               requirement = Requirement(line)
               name = canonicalize_name(requirement.name)
               version = locked.get(name)
-              if version is None or version not in requirement.specifier:
+              if name == "pillow":
+                  expected = "git+https://github.com/python-pillow/Pillow.git@f1d7ae17507a9131ee5f7599dd045a6ef4d40e08"
+                  if requirement.url != expected or version != "upstream-security-commit":
+                      raise SystemExit("Pillow direct requirement and lock must use the same immutable security commit")
+              elif version is None or version not in requirement.specifier:
                   raise SystemExit(f"Missing or incompatible exact pin for {requirement.name}: {line}")
               checked += 1
 
@@ -81,39 +91,26 @@ jobs:
           import sys
           from packaging.requirements import Requirement
           from packaging.utils import canonicalize_name
-          from packaging.version import Version
-
-          required = Version("13.1.0")
+          expected = "git+https://github.com/python-pillow/Pillow.git@f1d7ae17507a9131ee5f7599dd045a6ef4d40e08"
+          direct = None
           locked = None
-          for raw in Path("requirements.lock").read_text().splitlines():
-              line = raw.split("#", 1)[0].strip()
-              if not line:
-                  continue
-              requirement = Requirement(line)
-              if canonicalize_name(requirement.name) == "pillow":
-                  exact = [item.version for item in requirement.specifier if item.operator == "=="]
-                  if len(exact) == 1:
-                      locked = Version(exact[0])
-                  break
+          for filename in ("requirements.txt", "requirements.lock"):
+              for raw in Path(filename).read_text().splitlines():
+                  line = raw.split("#", 1)[0].strip()
+                  if not line:
+                      continue
+                  requirement = Requirement(line)
+                  if canonicalize_name(requirement.name) == "pillow":
+                      if filename == "requirements.txt":
+                          direct = requirement.url
+                      else:
+                          locked = requirement.url
 
-          direct_minimum_ok = False
-          for raw in Path("requirements.txt").read_text().splitlines():
-              line = raw.split("#", 1)[0].strip()
-              if not line:
-                  continue
-              requirement = Requirement(line)
-              if canonicalize_name(requirement.name) == "pillow":
-                  direct_minimum_ok = any(
-                      item.operator in {">=", "=="} and Version(item.version) >= required
-                      for item in requirement.specifier
-                  )
-                  break
-
-          if locked is None or locked < required or not direct_minimum_ok:
-              print("::error::Pillow must be constrained to >=13.1.0 and locked at >=13.1.0. Upstream GHSA-rr9w-vmjp-9cg9 marks <=13.0.0 affected; 13.1.0 is the patched release.")
-              print(f"Current lock: {locked}; direct requirement floor configured: {direct_minimum_ok}")
+          if direct != expected or locked != expected:
+              print("::error::Pillow must use the exact immutable upstream security-fix commit in both direct requirements and lock.")
+              print(f"Direct pin matches: {direct == expected}; lock pin matches: {locked == expected}")
               sys.exit(1)
-          print(f"Pillow security floor satisfied: {locked}")
+          print("Pillow security pin satisfied: immutable upstream commit f1d7ae17507a9131ee5f7599dd045a6ef4d40e08")
           PY
       - name: Install test environment from committed exact lock
         run: |
