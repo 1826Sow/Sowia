@@ -97,4 +97,4 @@ def test_streamlit_uses_api_adapter_for_shared_data_with_supabase_fallback():
     assert "api.list_documents(" in app_source
     assert "api.download_document(" in app_source
     assert "api.list_projects(" in app_source
-    assert "temporaire API" in app_source
+    assert "fallback" in app_source
