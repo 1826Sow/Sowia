@@ -53,3 +53,29 @@ def test_me_does_not_accept_non_bearer_authorization(monkeypatch):
     )
     assert response.status_code == 401
     assert called == []
+
+def test_supabase_validation_uses_only_the_public_key_and_passes_bearer_token(monkeypatch):
+    captured = {}
+    class Auth:
+        def get_user(self, token):
+            captured["token"] = token
+            return SimpleNamespace(user=SimpleNamespace(id="validated-user", email="safe@example.test"))
+    class Client:
+        auth = Auth()
+    def fake_create_client(url, key):
+        captured["url"] = url
+        captured["key"] = key
+        return Client()
+    monkeypatch.setattr(api, "_supabase_credentials", lambda: ("https://project.supabase.co", "public-anon-key"))
+    monkeypatch.setattr("supabase.create_client", fake_create_client)
+
+    user = api._resolve_user("supabase-access-token")
+
+    assert user.id == "validated-user"
+    assert captured == {
+        "url": "https://project.supabase.co",
+        "key": "public-anon-key",
+        "token": "supabase-access-token",
+    }
+    assert "service_role" not in captured["key"]
+
