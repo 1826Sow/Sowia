@@ -81,7 +81,9 @@ async def delete_memory(request: Request) -> JSONResponse:
         user = _resolve_user(token)
         client = _create_user_client(token)
         from cloud_storage import delete_memory
-        delete_memory(client, user, memory_id, workspace_id=workspace)
+        deletion = delete_memory(client, user, memory_id, workspace_id=workspace)
+        if not getattr(deletion, "data", None):
+            return _error("memory_not_found", "Note mémoire introuvable.", 404)
     except RuntimeError:
         return _error("service_not_configured", "Service mémoire indisponible.", 503)
     except Exception:
