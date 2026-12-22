@@ -6,12 +6,12 @@ Cette évolution est additive. L'application Android existante (identifiant `com
 ## Cibles
 | Cible | Livrable attendu | Statut initial |
 |---|---|---|
-| Android téléphone | Application Android existante | À préserver ; aucune modification de signature |
-| Tablettes Android | Interface web adaptée et application Android compatible grand écran | À tester |
-| Windows | Installateur téléchargeable | À construire |
-| macOS | Paquet installable | À construire |
-| Linux | Paquet installable | À construire |
-| iPadOS | Web responsive/installable si compatible ; application native si nécessaire | À évaluer |
+| Android téléphone | Application Android existante + lanceur PWA | Application existante préservée ; PWA installable à tester en préproduction |
+| Tablettes Android | Application web responsive / PWA | PWA installable ; validation ergonomique sur appareil réel à terminer |
+| Windows | PWA installable via Chrome/Edge ; installateur natif en option ultérieure | PWA préparée ; pas de MSI/EXE natif |
+| macOS | PWA installable via navigateur compatible ; paquet natif en option ultérieure | PWA préparée ; pas de DMG/PKG natif |
+| Linux | PWA installable via navigateur compatible ; paquet natif en option ultérieure | PWA préparée ; pas de DEB/RPM natif |
+| iPadOS | PWA via Safari / Ajouter à l’écran d’accueil | PWA préparée ; validation sur iPad réel à terminer |
 | Navigateur | Accès HTTPS à l'application web | Déjà présent |
 
 ## Architecture
@@ -40,5 +40,10 @@ Cette évolution est additive. L'application Android existante (identifiant `com
 8. Aucun secret présent dans les artefacts ou journaux.
 9. Publication annoncée seulement après validation réelle de chaque paquet.
 
-## État
-Cette branche établit le périmètre et les critères de livraison. Elle ne contient pas encore d'installateurs et ne déclare aucune nouvelle plateforme disponible. L'application Android existante et le site web restent inchangés.
+## État au 22 décembre 2026
+- Le lanceur `public-site/` possède un manifeste PWA, un service worker, un écran hors ligne limité au lanceur et une interface d’installation adaptée aux navigateurs compatibles. Guide : `docs/INSTALLER_SOWIA_MULTIPLATEFORME.md`.
+- La PWA ouvre l’application web existante et réutilise le compte et les données SOW IA. L’IA, l’authentification, les PDF et la synchronisation nécessitent Internet.
+- Les installateurs natifs Windows/macOS/Linux ne sont pas encore construits. Aucun binaire natif n’est annoncé.
+- L’API sécurisée est déployée en préproduction isolée, mais n’est pas encore le backend des clients PWA/desktop ; l’application Streamlit continue d’utiliser son intégration Supabase existante.
+- L’application Android existante, son identifiant et sa signature ne sont pas modifiés.
+- Aucun déploiement de production ni fusion n’est effectué dans cette étape.
