@@ -103,7 +103,10 @@ jobs:
                   continue
               requirement = Requirement(line)
               if canonicalize_name(requirement.name) == "pillow":
-                  direct_minimum_ok = Version("13.1.0") in requirement.specifier
+                  direct_minimum_ok = any(
+                      item.operator in {">=", "=="} and Version(item.version) >= required
+                      for item in requirement.specifier
+                  )
                   break
 
           if locked is None or locked < required or not direct_minimum_ok:
