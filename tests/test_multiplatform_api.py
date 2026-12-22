@@ -168,3 +168,90 @@ def test_conversations_clamps_limit_and_hides_database_errors(monkeypatch):
     assert response.json()["error"]["code"] == "service_not_configured"
     assert "database schema" not in response.text
     assert captured == {"workspace": "personal", "limit": 100}
+
+
+def test_conversation_messages_require_bearer_token():
+    response = TestClient(api.app).get("/v1/conversations/session-1/messages")
+    assert response.status_code == 401
+    assert response.json()["error"]["code"] == "unauthorized"
+
+
+def test_conversation_messages_return_only_owner_scoped_history(monkeypatch):
+    user = SimpleNamespace(id="verified-user")
+    captured = {}
+    monkeypatch.setattr(api, "_resolve_user", lambda token: user)
+    monkeypatch.setattr(api, "_create_user_client", lambda token: captured.setdefault("token", token) or object())
+
+    def get_rows(client, selected_user, session_id, limit, workspace_id):
+        captured.update({
+            "user": selected_user, "session_id": session_id,
+            "limit": limit, "workspace": workspace_id,
+        })
+        return [
+            {"role": "user", "content": "Bonjour", "user_id": "must-not-leak"},
+            {"role": "assistant", "content": "Bonjour, comment aider ?", "internal": "hidden"},
+            {"role": "system", "content": "not a public role"},
+            {"role": "assistant", "content": 123},
+        ]
+
+    monkeypatch.setattr("cloud_storage.get_history", get_rows)
+    response = TestClient(api.app).get(
+        "/v1/conversations/session-abc/messages?workspace=professional&limit=12",
+        headers={"Authorization": "Bearer access-token"},
+    )
+    assert response.status_code == 200
+    assert response.json() == {
+        "session_id": "session-abc",
+        "workspace": "professional",
+        "messages": [
+            {"role": "user", "content": "Bonjour"},
+            {"role": "assistant", "content": "Bonjour, comment aider ?"},
+        ],
+    }
+    assert captured["token"] == "access-token"
+    assert captured["user"] is user
+    assert captured["session_id"] == "session-abc"
+    assert captured["limit"] == 12
+    assert captured["workspace"] == "professional"
+    assert "must-not-leak" not in response.text
+    assert "hidden" not in response.text
+
+
+def test_conversation_messages_validate_workspace_limit_and_session(monkeypatch):
+    monkeypatch.setattr(api, "_resolve_user", lambda token: (_ for _ in ()).throw(AssertionError("auth should not run")))
+    client = TestClient(api.app)
+    headers = {"Authorization": "Bearer valid-token"}
+
+    invalid_workspace = client.get(
+        "/v1/conversations/session-1/messages?workspace=shared", headers=headers
+    )
+    invalid_limit = client.get(
+        "/v1/conversations/session-1/messages?limit=nope", headers=headers
+    )
+    invalid_session = client.get(
+        "/v1/conversations/%20/messages", headers=headers
+    )
+
+    assert invalid_workspace.status_code == 400
+    assert invalid_workspace.json()["error"]["code"] == "invalid_workspace"
+    assert invalid_limit.status_code == 400
+    assert invalid_limit.json()["error"]["code"] == "invalid_limit"
+    assert invalid_session.status_code == 400
+    assert invalid_session.json()["error"]["code"] == "invalid_conversation"
+
+
+def test_conversation_messages_hide_foreign_or_missing_history_errors(monkeypatch):
+    monkeypatch.setattr(api, "_resolve_user", lambda token: SimpleNamespace(id="verified-user"))
+    monkeypatch.setattr(api, "_create_user_client", lambda token: object())
+
+    def fail(*args, **kwargs):
+        raise PermissionError("foreign user or private schema details")
+
+    monkeypatch.setattr("cloud_storage.get_history", fail)
+    response = TestClient(api.app).get(
+        "/v1/conversations/session-foreign/messages",
+        headers={"Authorization": "Bearer valid-token"},
+    )
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "history_unavailable"
+    assert "private schema" not in response.text
