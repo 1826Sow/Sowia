@@ -34,6 +34,7 @@ jobs:
       - name: Resolve and audit Python dependencies
         run: |
           python -m venv /tmp/sowia-audit-venv
+          /tmp/sowia-audit-venv/bin/python -m pip install --upgrade pip setuptools
           /tmp/sowia-audit-venv/bin/python -m pip install --requirement requirements.txt
           # Pillow is built from the immutable upstream security-fix commit and is not published on PyPI.
           # Audit every other installed distribution; Pillow has a dedicated upstream regression test.
@@ -91,6 +92,7 @@ jobs:
       - name: Install test environment from committed exact lock
         run: |
           python -m venv /tmp/sowia-lock-venv
+          /tmp/sowia-lock-venv/bin/python -m pip install --upgrade pip setuptools
           /tmp/sowia-lock-venv/bin/python -m pip install --requirement requirements.lock
           /tmp/sowia-lock-venv/bin/python -m pip check
           # The pinned Pillow source revision is tested separately; audit the remaining environment.
