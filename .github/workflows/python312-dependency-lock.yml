@@ -31,11 +31,17 @@ jobs:
           pip-compile --version
       - name: Compile hash-locked Python 3.12 dependencies
         run: |
+          python - <<'PY'
+          from pathlib import Path
+          lines = Path("requirements.txt").read_text().splitlines()
+          filtered = [line for line in lines if not line.strip().lower().startswith("pillow @ git+")]
+          Path("/tmp/requirements-py312-hashes-input.txt").write_text("\n".join(filtered) + "\n")
+          PY
           pip-compile \
             --resolver=backtracking \
             --generate-hashes \
             --output-file=requirements-py312-hashes.lock \
-            requirements.txt
+            /tmp/requirements-py312-hashes-input.txt
       - name: Verify lock is installable with hashes
         run: |
           python -m venv /tmp/sowia-py312-lock-venv
@@ -43,6 +49,9 @@ jobs:
           /tmp/sowia-py312-lock-venv/bin/python -m pip install \
             --require-hashes \
             --requirement requirements-py312-hashes.lock
+          /tmp/sowia-py312-lock-venv/bin/python -m pip install --no-deps \
+            "Pillow @ git+https://github.com/python-pillow/Pillow.git@f1d7ae17507a9131ee5f7599dd045a6ef4d40e08"
+          /tmp/sowia-py312-lock-venv/bin/python -c "import PIL; assert PIL.__version__ == '13.1.0.dev0', PIL.__version__"
           /tmp/sowia-py312-lock-venv/bin/python -m pip check
       - name: Upload Python 3.12 lock candidate
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
