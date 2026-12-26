@@ -124,6 +124,15 @@ jobs:
               languageCheckError = [languageCheckError, `Fresh French page failed: ${String(restoreError)}`].filter(Boolean).join("; ");
             }
           }
+          // The primary sign-in form is intentionally inside a collapsed Streamlit expander.
+          // Open it before asserting the email and password fields are rendered.
+          if (!navigationError) {
+            const accountExpander = verificationPage.getByText("Connexion à mon compte SOW IA", { exact: true });
+            if (await accountExpander.count()) {
+              await accountExpander.first().click().catch(() => {});
+              await verificationPage.waitForTimeout(1500);
+            }
+          }
           const body = await verificationPage.locator("body").innerText().catch(() => "");
           const frenchAuthExpected = [
             "Connexion avec mot de passe",
