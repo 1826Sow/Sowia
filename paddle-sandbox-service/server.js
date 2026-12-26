@@ -30,8 +30,9 @@ async function inspectPermissions() {
   const caller = candidates.find(value => value && Array.isArray(value.permissions)) || null;
   return {
     ok: true,
-    environment: payload?.data?.environment || payload?.environment || payload?.data?.api_environment || null,
-    auth_method: caller?.type || caller?.method || null,
+    environment: payload?.data?.api?.environment || null,
+    auth_method: caller?.auth_type || null,
+    account_id: caller?.account?.id || null,
     permissions: caller?.permissions || null,
     response_keys: Object.keys(payload || {}),
     data_keys: Object.keys(payload?.data || {}),
@@ -114,4 +115,4 @@ const server = http.createServer(async (req, res) => {
   res.writeHead(404); res.end(JSON.stringify({ error: "Not found." }));
 });
 
-server.listen(PORT, "0.0.0.0", () => console.log(`SOW IA Paddle Sandbox service listening on ${PORT}`));
+server.listen(PORT, "0.0.0.0", () => {\n  console.log(`SOW IA Paddle Sandbox service listening on ${PORT}`);\n  if (API_KEY) inspectPermissions().then(result => {\n    const safe = { ok: result.ok, http_status: result.http_status || null, environment: result.environment || null, auth_method: result.auth_method || null, account_id: result.account_id || null, permissions: result.permissions || null, request_id: result.request_id || null, error: result.error || null };\n    console.log("PADDLE_SANDBOX_PERMISSION_DIAGNOSTIC " + JSON.stringify(safe));\n  }).catch(() => console.log("PADDLE_SANDBOX_PERMISSION_DIAGNOSTIC failed"));\n});
