@@ -137,6 +137,31 @@ def get_active_subscription(user_client, user):
     return None
 
 
+
+def get_active_paddle_subscription(user_client, user):
+    """Read an active or trialing Paddle subscription through the user's RLS client."""
+    user_id = getattr(user, "id", None)
+    if not user_id:
+        raise PermissionError("Connexion requise.")
+    result = (
+        user_client.table("sowia_paddle_subscriptions")
+        .select(
+            "status, paddle_subscription_id, paddle_customer_id, paddle_product_id, "
+            "paddle_price_id, plan, billing_cycle, amount, currency, "
+            "next_billed_at, current_period_ends_at, updated_at"
+        )
+        .eq("user_id", str(user_id))
+        .maybe_single()
+        .execute()
+    )
+    data = getattr(result, "data", None)
+    if not data:
+        return None
+    if str(data.get("status") or "").lower() in {"active", "trialing"}:
+        return data
+    return None
+
+
 def require_active_entitlement(user_client, user):
     """Allow Professional access for a valid one-time entitlement or active subscription.
 
@@ -152,4 +177,10 @@ def require_active_entitlement(user_client, user):
         subscription = None
     if subscription is not None:
         return subscription
+    try:
+        paddle_subscription = get_active_paddle_subscription(user_client, user)
+    except Exception:
+        paddle_subscription = None
+    if paddle_subscription is not None:
+        return paddle_subscription
     raise PermissionError("Un accès SOW IA Premium actif est nécessaire.")
