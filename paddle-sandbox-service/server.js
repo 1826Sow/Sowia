@@ -140,7 +140,7 @@ async function processPaddleWebhook(event) {
     "resolution=ignore-duplicates,return=representation");
   if (!Array.isArray(inserted) || inserted.length === 0) return { duplicate: true };
   try {
-    if (["subscription.created", "subscription.updated", "subscription.canceled"].includes(eventType)) {
+    if (eventType.startsWith("subscription.")) {
       const data = event.data || {}, subscriptionId = String(data.id || "");
       if (!/^sub_[a-z0-9]{26}$/.test(subscriptionId)) throw new Error("Invalid subscription identifier.");
       let userId = data.custom_data?.sowia_user_id;
@@ -164,7 +164,7 @@ async function processPaddleWebhook(event) {
       };
       await supabaseAdmin("sowia_paddle_subscriptions?on_conflict=paddle_subscription_id", "POST", payload, "resolution=merge-duplicates,return=minimal");
     }
-    const status = ["subscription.created", "subscription.updated", "subscription.canceled"].includes(eventType) ? "processed" : "ignored";
+    const status = eventType.startsWith("subscription.") ? "processed" : "ignored";
     await supabaseAdmin("sowia_paddle_webhook_events?event_id=eq." + encodeURIComponent(eventId), "PATCH",
       { processing_status: status, processed_at: new Date().toISOString() }, "return=minimal");
     return { duplicate: false };
