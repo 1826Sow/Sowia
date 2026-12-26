@@ -56,7 +56,8 @@ async function createCatalog() {
 }
 
 const server = http.createServer(async (req, res) => {
-  const pathname = new URL(req.url, "http://localhost").pathname.replace(/\\/+$/, "") || "/";
+  const rawPath = new URL(req.url, "http://localhost").pathname;
+  const pathname = rawPath.length > 1 && rawPath.endsWith("/") ? rawPath.slice(0, -1) : rawPath;
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   if (req.method === "GET" && (pathname === "/" || pathname === "/index.html")) {
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
