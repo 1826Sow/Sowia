@@ -49,12 +49,38 @@ jobs:
             --generate-hashes \
             --output-file=requirements-py312-hashes.lock \
             /tmp/requirements-py312-hashes-input.txt
-      - name: Verify lock is installable with hashes
+      - name: Exclude the vulnerable PyPI Pillow wheel from the hash lock
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          path = Path("requirements-py312-hashes.lock")
+          lines = path.read_text().splitlines()
+          output = []
+          skipping_pillow = False
+          removed = False
+          for line in lines:
+              if line.lower().startswith("pillow=="):
+                  skipping_pillow = True
+                  removed = True
+                  continue
+              if skipping_pillow:
+                  if line.startswith("    --hash=") or not line.strip():
+                      continue
+                  skipping_pillow = False
+              output.append(line)
+          if not removed:
+              raise SystemExit("Expected transitive PyPI Pillow entry was not found in generated lock")
+          path.write_text(
+              "# Pillow is installed separately from the immutable upstream security-fix commit.\n"
+              + "\n".join(output) + "\n"
+          )
+          PY
+      - name: Verify hash lock plus patched Pillow source are installable
         run: |
           python -m venv /tmp/sowia-py312-lock-venv
           /tmp/sowia-py312-lock-venv/bin/python -m pip install "pip==26.3"
           /tmp/sowia-py312-lock-venv/bin/python -m pip install \
-            --require-hashes \
+            --no-deps --require-hashes \
             --requirement requirements-py312-hashes.lock
           /tmp/sowia-py312-lock-venv/bin/python -m pip install --no-deps \
             "Pillow @ git+https://github.com/python-pillow/Pillow.git@f1d7ae17507a9131ee5f7599dd045a6ef4d40e08"
