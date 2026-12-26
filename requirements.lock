@@ -54,7 +54,7 @@ pytest==9.2.0
 python-dateutil==4.0.0
 python-dotenv==1.2.4
 python-multipart==0.0.33
-qrcode[pil]==8.2
+qrcode==8.2
 realtime==2.34.1
 referencing==0.37.0
 reportlab==5.1.0
