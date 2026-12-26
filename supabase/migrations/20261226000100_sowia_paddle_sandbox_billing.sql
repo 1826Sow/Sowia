@@ -28,7 +28,7 @@ drop policy if exists "Users can read their own SOW IA Paddle subscription"
 create policy "Users can read their own SOW IA Paddle subscription"
     on public.sowia_paddle_subscriptions for select to authenticated
     using (auth.uid() = user_id);
-revoke all on public.sowia_paddle_subscriptions from public, anon;
+revoke all on public.sowia_paddle_subscriptions from public, anon, authenticated;
 grant select on public.sowia_paddle_subscriptions to authenticated;
 grant all on public.sowia_paddle_subscriptions to service_role;
 
