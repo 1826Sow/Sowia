@@ -134,19 +134,22 @@ async function supabaseAdmin(path, method = "GET", body, prefer) {
 }
 async function processPaddleWebhook(event) {
   const eventId = String(event?.event_id || ""), eventType = String(event?.event_type || "");
-  if (!/^evt_[a-z0-9]{26}$/.test(eventId) || !eventType) throw new Error("Invalid Paddle event.");
+  const occurredAt = Date.parse(event?.occurred_at);
+  if (!/^evt_[a-z0-9]{26}$/.test(eventId) || !eventType || !Number.isFinite(occurredAt)) throw new Error("Invalid Paddle event.");
   const inserted = await supabaseAdmin("sowia_paddle_webhook_events", "POST",
-    { event_id: eventId, event_type: eventType, processing_status: "received" },
+    { event_id: eventId, event_type: eventType, occurred_at: new Date(occurredAt).toISOString(), processing_status: "received" },
     "resolution=ignore-duplicates,return=representation");
   if (!Array.isArray(inserted) || inserted.length === 0) return { duplicate: true };
   try {
     if (eventType.startsWith("subscription.")) {
       const data = event.data || {}, subscriptionId = String(data.id || "");
       if (!/^sub_[a-z0-9]{26}$/.test(subscriptionId)) throw new Error("Invalid subscription identifier.");
-      let userId = data.custom_data?.sowia_user_id;
-      if (!userId) {
-        const existing = await supabaseAdmin("sowia_paddle_subscriptions?select=user_id&paddle_subscription_id=eq." + encodeURIComponent(subscriptionId) + "&limit=1");
-        userId = existing?.[0]?.user_id;
+      const existing = await supabaseAdmin("sowia_paddle_subscriptions?select=user_id,last_event_occurred_at&paddle_subscription_id=eq." + encodeURIComponent(subscriptionId) + "&limit=1");
+      let userId = data.custom_data?.sowia_user_id || existing?.[0]?.user_id;
+      if (existing?.[0]?.last_event_occurred_at && Date.parse(existing[0].last_event_occurred_at) >= occurredAt) {
+        await supabaseAdmin("sowia_paddle_webhook_events?event_id=eq." + encodeURIComponent(eventId), "PATCH",
+          { processing_status: "processed", processed_at: new Date().toISOString() }, "return=minimal");
+        return { duplicate: false, stale: true };
       }
       if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(userId || ""))) throw new Error("Subscription has no SOW IA account mapping.");
       const item = Array.isArray(data.items) ? data.items[0] : null, price = item?.price || {}, custom = data.custom_data || {};
@@ -160,6 +163,7 @@ async function processPaddleWebhook(event) {
         amount: rawAmount === null ? null : (Number(rawAmount) / 100).toFixed(2),
         next_billed_at: data.next_billed_at || null,
         current_period_ends_at: data.current_billing_period?.ends_at || null,
+        last_event_occurred_at: new Date(occurredAt).toISOString(),
         updated_at: new Date().toISOString()
       };
       await supabaseAdmin("sowia_paddle_subscriptions?on_conflict=paddle_subscription_id", "POST", payload, "resolution=merge-duplicates,return=minimal");
