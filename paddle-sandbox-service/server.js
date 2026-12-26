@@ -20,6 +20,26 @@ async function paddle(path, method = "GET", body, key) {
   return payload.data;
 }
 
+async function inspectPermissions() {
+  const response = await fetch(BASE, { headers: { Authorization: `Bearer ${API_KEY}` } });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    return { ok: false, http_status: response.status, error: payload?.error?.detail || "Paddle API root request failed", request_id: payload?.meta?.request_id || null };
+  }
+  const candidates = [payload?.data?.caller, payload?.caller, payload?.meta?.caller, payload?.data];
+  const caller = candidates.find(value => value && Array.isArray(value.permissions)) || null;
+  return {
+    ok: true,
+    environment: payload?.data?.environment || payload?.environment || payload?.data?.api_environment || null,
+    auth_method: caller?.type || caller?.method || null,
+    permissions: caller?.permissions || null,
+    response_keys: Object.keys(payload || {}),
+    data_keys: Object.keys(payload?.data || {}),
+    caller_keys: Object.keys(caller || {}),
+    request_id: payload?.meta?.request_id || null
+  };
+}
+
 async function createCatalog() {
   const output = [];
   for (const plan of plans) {
@@ -65,6 +85,16 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.method === "GET" && pathname === "/healthz") {
     res.writeHead(200); return res.end(JSON.stringify({ ok: true, service: "sowia-paddle-sandbox-catalog" }));
+  }
+  if (req.method === "GET" && pathname === "/diagnose") {
+    if (!API_KEY) { res.writeHead(503); return res.end(JSON.stringify({ ok: false, error: "PADDLE_API_KEY is not configured." })); }
+    try {
+      const result = await inspectPermissions();
+      res.writeHead(result.ok ? 200 : 502);
+      return res.end(JSON.stringify(result, null, 2));
+    } catch (error) {
+      res.writeHead(502); return res.end(JSON.stringify({ ok: false, error: "Unable to contact Paddle API root." }));
+    }
   }
   if (req.method === "POST" && pathname === "/provision") {
     if (!API_KEY) { res.writeHead(503); return res.end(JSON.stringify({ error: "PADDLE_API_KEY is not configured." })); }
