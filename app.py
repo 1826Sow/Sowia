@@ -4697,6 +4697,7 @@ elif page == "Économie SOW IA":
 elif page == "Abonnement":
     st.subheader(translate_ui("👑 Abonnement Premium", language))
     st.write("Consultez ici l’état de votre accès Premium et les informations de votre abonnement.")
+    st.caption("Abonnement mensuel récurrent à 9,90 € : il reste distinct du paiement ponctuel Premium et conserve le parcours PayPal existant.")
     if not cloud_mode or current_user is None:
         st.warning("Connectez-vous à votre espace personnel pour consulter vos droits Premium.")
     else:
