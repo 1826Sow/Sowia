@@ -125,7 +125,12 @@ function verifyPaddleSignature(rawBody, signatureHeader) {
 }
 async function supabaseAdmin(path, method = "GET", body, prefer) {
   if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) throw new Error("Supabase server storage is not configured.");
-  const headers = { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: "Bearer " + SUPABASE_SERVICE_ROLE_KEY, "Content-Type": "application/json" };
+  const headers = { apikey: SUPABASE_SERVICE_ROLE_KEY, "Content-Type": "application/json" };
+  // Supabase sb_secret_* keys are API keys, not JWTs: send them only as apikey.
+  // Keep the Authorization bearer header for legacy service_role JWT keys.
+  if (!SUPABASE_SERVICE_ROLE_KEY.startsWith("sb_secret_")) {
+    headers.Authorization = "Bearer " + SUPABASE_SERVICE_ROLE_KEY;
+  }
   if (prefer) headers.Prefer = prefer;
   const response = await fetch(SUPABASE_URL + "/rest/v1/" + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
   const content = await response.text();
