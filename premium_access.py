@@ -151,15 +151,16 @@ def get_active_paddle_subscription(user_client, user):
             "next_billed_at, current_period_ends_at, updated_at"
         )
         .eq("user_id", str(user_id))
+        .in_("status", ["active", "trialing"])
+        .order("updated_at", desc=True)
+        .limit(1)
         .maybe_single()
         .execute()
     )
     data = getattr(result, "data", None)
     if not data:
         return None
-    if str(data.get("status") or "").lower() in {"active", "trialing"}:
-        return data
-    return None
+    return data
 
 
 def require_active_entitlement(user_client, user):
