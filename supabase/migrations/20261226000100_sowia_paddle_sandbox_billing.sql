@@ -50,7 +50,7 @@ create or replace function public.sowia_has_professional_access()
 returns boolean
 language plpgsql
 stable
-security invoker
+security definer
 set search_path = ''
 as $function$
 declare
@@ -62,36 +62,25 @@ begin
     current_user_id := (select auth.uid());
     if current_user_id is null then return false; end if;
 
-    if exists (
-        select 1 from pg_attribute
-        where attrelid = 'public.sowia_entitlements'::regclass
-          and attname = 'plan' and not attisdropped
-    ) then
-        execute
-            'select exists (
-                select 1 from public.sowia_entitlements as entitlement
-                where entitlement.user_id = $1
-                  and entitlement.plan = ''premium''
-                  and entitlement.status = ''active''
-                  and entitlement.provider = ''paypal''
-            )'
-        into has_one_time_entitlement using current_user_id;
-    else
-        select exists (
-            select 1 from public.sowia_entitlements as entitlement
-            where entitlement.user_id = current_user_id
-              and entitlement.status = 'active'
-              and entitlement.provider = 'paypal'
-        ) into has_one_time_entitlement;
-    end if;
+    select exists (
+        select 1
+        from public.sowia_entitlements as entitlement
+        where entitlement.user_id = current_user_id
+          and entitlement.plan = 'premium'
+          and entitlement.status = 'active'
+          and entitlement.provider = 'paypal'
+          and entitlement.paypal_access_blocked is false
+    ) into has_one_time_entitlement;
 
     if to_regclass('public.sowia_subscriptions') is not null then
         execute
             'select exists (
-                select 1 from public.sowia_subscriptions as subscription
+                select 1
+                from public.sowia_subscriptions as subscription
                 where subscription.user_id = $1
-                  and subscription.provider = ''paypal''
                   and subscription.status = ''active''
+                  and subscription.provider = ''paypal''
+                  and subscription.paypal_access_blocked is false
             )'
         into has_recurring_subscription using current_user_id;
     end if;
@@ -99,7 +88,8 @@ begin
     if to_regclass('public.sowia_paddle_subscriptions') is not null then
         execute
             'select exists (
-                select 1 from public.sowia_paddle_subscriptions as subscription
+                select 1
+                from public.sowia_paddle_subscriptions as subscription
                 where subscription.user_id = $1
                   and subscription.status in (''active'', ''trialing'')
             )'
@@ -112,5 +102,6 @@ begin
     );
 end;
 $function$;
+
 revoke all on function public.sowia_has_professional_access() from public, anon;
 grant execute on function public.sowia_has_professional_access() to authenticated;
