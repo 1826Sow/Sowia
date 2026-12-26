@@ -43,6 +43,9 @@ def test_invalid_pdf_is_rejected():
 
 
 def test_pillow_upstream_imagemath_overflow_fix_is_present():
+    import PIL
+
+    assert PIL.__version__ == "13.1.0.dev0"
     minimum = Image.new("I", (1, 1), -(2**31))
     minus_one = Image.new("I", (1, 1), -1)
     divided = ImageMath.lambda_eval(
