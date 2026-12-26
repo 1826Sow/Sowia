@@ -54,7 +54,7 @@ jobs:
           from pathlib import Path
           lines = Path("requirements.txt").read_text().splitlines()
           filtered = [line for line in lines if not line.strip().lower().startswith("pillow @ git+")]
-          Path("/tmp/final-tec-requirements-input.txt").write_text("\\n".join(filtered) + "\\n")
+          Path("/tmp/final-tec-requirements-input.txt").write_text("\n".join(filtered) + "\n")
           PY
           pip-compile --resolver=backtracking --generate-hashes --output-file=/tmp/final-tec-requirements-py312.lock /tmp/final-tec-requirements-input.txt
       - name: Exclude PyPI Pillow from the hash lock
@@ -74,7 +74,7 @@ jobs:
               output.append(line)
           if not removed:
               raise SystemExit("Expected transitive PyPI Pillow entry was not found")
-          path.write_text("# Pillow is installed separately from the immutable upstream security-fix commit.\\n" + "\\n".join(output) + "\\n")
+          path.write_text("# Pillow is installed separately from the immutable upstream security-fix commit.\n" + "\n".join(output) + "\n")
           PY
       - name: Install FINAL TEC test environment from hash lock
         run: |
