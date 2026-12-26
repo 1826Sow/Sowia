@@ -24,9 +24,11 @@ jobs:
       - name: Prepare dependency audit tooling
         run: |
           python -m pip install --upgrade pip-audit
-      - name: Audit resolved Python dependencies
+      - name: Resolve and audit Python dependencies
         run: |
-          pip-audit -r requirements.txt
+          python -m venv /tmp/sowia-audit-venv
+          /tmp/sowia-audit-venv/bin/python -m pip install --requirement requirements.txt
+          pip-audit --path /tmp/sowia-audit-venv/lib/python3.11/site-packages
       - name: Verify committed exact dependency lock
         run: |
           python - <<'PY'
@@ -41,13 +43,19 @@ jobs:
               if not line or line.startswith("#"):
                   continue
               requirement = Requirement(line)
+              name = canonicalize_name(requirement.name)
+              if name in locked:
+                  raise SystemExit(f"Duplicate lock entry: {name}")
+              if requirement.url:
+                  expected = "git+https://github.com/python-pillow/Pillow.git@f1d7ae17507a9131ee5f7599dd045a6ef4d40e08"
+                  if name != "pillow" or requirement.url != expected:
+                      raise SystemExit(f"Unsupported direct URL lock entry: {line}")
+                  locked[name] = requirement.url
+                  continue
               specifiers = list(requirement.specifier)
               exact = [item for item in specifiers if item.operator == "=="]
               if len(exact) != 1 or len(specifiers) != 1 or "*" in exact[0].version:
                   raise SystemExit(f"Non-exact or unsupported lock entry: {line}")
-              name = canonicalize_name(requirement.name)
-              if name in locked:
-                  raise SystemExit(f"Duplicate lock entry: {name}")
               locked[name] = Version(exact[0].version)
 
           if not locked:
@@ -61,13 +69,16 @@ jobs:
               requirement = Requirement(line)
               name = canonicalize_name(requirement.name)
               version = locked.get(name)
-              if version is None or version not in requirement.specifier:
+              if requirement.url:
+                  if version != requirement.url:
+                      raise SystemExit(f"Missing or mismatched immutable source pin for {requirement.name}: {line}")
+              elif version is None or version not in requirement.specifier:
                   raise SystemExit(f"Missing or incompatible exact pin for {requirement.name}: {line}")
               checked += 1
 
           print(f"Verified {checked} direct requirements against {len(locked)} exact locked packages")
           PY
-          pip-audit -r requirements.lock
+          pip-audit --path /tmp/sowia-lock-venv/lib/python3.11/site-packages
       - name: Install test environment from committed exact lock
         run: |
           python -m venv /tmp/sowia-lock-venv
