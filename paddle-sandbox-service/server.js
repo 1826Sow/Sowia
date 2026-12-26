@@ -58,6 +58,10 @@ async function createCatalog() {
 
 const server = http.createServer(async (req, res) => {
   res.setHeader("Content-Type", "application/json; charset=utf-8");
+  if (req.method === "GET" && req.url === "/") {
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+    return res.end(`<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SOW IA · Paddle Sandbox</title><body style="font:16px system-ui;max-width:620px;margin:50px auto;padding:20px"><h1>SOW IA · Catalogue Sandbox</h1><p>Cette page déclenche uniquement la création des 3 produits et de leurs 6 tarifs dans Paddle Sandbox.</p><label>Colle ici la même clé API Sandbox que tu as enregistrée dans Render :</label><p><input id="key" type="password" autocomplete="off" style="box-sizing:border-box;width:100%;padding:12px;margin:10px 0"></p><button id="go" style="padding:12px 18px">Créer le catalogue Sandbox</button><pre id="out" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre><script>document.getElementById("go").onclick=async()=>{const key=document.getElementById("key").value;if(!key)return;const b=document.getElementById("go"),o=document.getElementById("out");b.disabled=true;o.textContent="Création en cours…";try{const r=await fetch("/provision",{method:"POST",headers:{"x-setup-token":key}});const t=await r.text();o.textContent=t; if(!r.ok)b.disabled=false;else document.getElementById("key").value=""}catch(e){o.textContent=String(e);b.disabled=false}};</script></body></html>`);
+  }
   if (req.method === "GET" && req.url === "/healthz") {
     res.writeHead(200); return res.end(JSON.stringify({ ok: true, service: "sowia-paddle-sandbox-catalog" }));
   }
