@@ -139,7 +139,13 @@ async function processPaddleWebhook(event) {
   const inserted = await supabaseAdmin("sowia_paddle_webhook_events", "POST",
     { event_id: eventId, event_type: eventType, occurred_at: new Date(occurredAt).toISOString(), processing_status: "received" },
     "resolution=ignore-duplicates,return=representation");
-  if (!Array.isArray(inserted) || inserted.length === 0) return { duplicate: true };
+  if (!Array.isArray(inserted) || inserted.length === 0) {
+    const prior = await supabaseAdmin("sowia_paddle_webhook_events?select=processing_status&event_id=eq." + encodeURIComponent(eventId) + "&limit=1");
+    const priorStatus = prior?.[0]?.processing_status;
+    if (priorStatus === "processed" || priorStatus === "ignored") return { duplicate: true };
+    await supabaseAdmin("sowia_paddle_webhook_events?event_id=eq." + encodeURIComponent(eventId), "PATCH",
+      { processing_status: "received", processed_at: null }, "return=minimal");
+  }
   try {
     if (eventType.startsWith("subscription.")) {
       const data = event.data || {}, subscriptionId = String(data.id || "");
