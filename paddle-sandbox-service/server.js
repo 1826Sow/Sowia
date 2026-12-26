@@ -3,7 +3,6 @@ import crypto from "node:crypto";
 
 const PORT = Number(process.env.PORT || 10000);
 const API_KEY = process.env.PADDLE_API_KEY;
-const RUN_TOKEN = process.env.PADDLE_SETUP_TOKEN;
 const BASE = "https://sandbox-api.paddle.com";
 
 const plans = [
@@ -66,10 +65,10 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(200); return res.end(JSON.stringify({ ok: true, service: "sowia-paddle-sandbox-catalog" }));
   }
   if (req.method === "POST" && req.url === "/provision") {
-    if (!API_KEY || !RUN_TOKEN) { res.writeHead(503); return res.end(JSON.stringify({ error: "Missing server configuration." })); }
+    if (!API_KEY) { res.writeHead(503); return res.end(JSON.stringify({ error: "PADDLE_API_KEY is not configured." })); }
     const supplied = req.headers["x-setup-token"] || "";
     const a = Buffer.from(String(supplied));
-    const b = Buffer.from(String(RUN_TOKEN));
+    const b = Buffer.from(String(API_KEY));
     if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
       res.writeHead(401); return res.end(JSON.stringify({ error: "Unauthorized." }));
     }
