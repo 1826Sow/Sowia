@@ -1997,7 +1997,8 @@ elif page == "Hub SOWIA":
     metadata = getattr(current_user, "app_metadata", None) or {}
     is_sowia_admin = isinstance(metadata, dict) and (
         metadata.get("sowia_admin") is True or metadata.get("role") == "admin"
-    )    current_workspace = st.session_state.get("workspace_id", "personal")
+    )
+    current_workspace = st.session_state.get("workspace_id", "personal")
     workspace_title = "Professionnel" if current_workspace == "professional" else "Personnel"
     st.markdown(
         '<div class="partner-intro"><h3>🌐 SOW IA Executive Hub</h3>'
@@ -3996,7 +3997,8 @@ elif page == "Recherche Web":
                 evidence = normalize_evidence_results(collected)
                 st.session_state["information_verification_results"] = evidence
                 st.session_state["information_verification_claim_saved"] = claim.strip()
-            except (RuntimeError, ValueError) as exc:                st.error(str(exc))
+            except (RuntimeError, ValueError) as exc:
+                st.error(str(exc))
             except Exception:
                 st.error("La recherche de vérification a échoué. Réessayez plus tard.")
 
@@ -6065,7 +6067,8 @@ elif page == "SOWIA GLOBAL PORTFOLIO CONTROL":
         except Exception as portfolio_error:
             st.error("Le contrôle du portefeuille n'a pas pu être chargé.")
             st.caption(
-                "Vérifiez que les migrations GLOBAL ACTION GOVERNANCE, GLOBAL PERFORMANCE & IMPACT, "                "GLOBAL ALERTS et GLOBAL INTELLIGENCE sont appliquées. Diagnostic : "
+                "Vérifiez que les migrations GLOBAL ACTION GOVERNANCE, GLOBAL PERFORMANCE & IMPACT, "
+                "GLOBAL ALERTS et GLOBAL INTELLIGENCE sont appliquées. Diagnostic : "
                 + type(portfolio_error).__name__
             )
 
@@ -8064,7 +8067,8 @@ elif page == "SOW IA Business Club":
             st.error("Le Club Entreprises n'est pas encore initialisé dans Supabase. La migration supabase_business_club.sql doit être exécutée une fois.")
 
 
-elif page == "Opportunités et revenus":    st.subheader("📈 Opportunités et revenus de SOW IA")
+elif page == "Opportunités et revenus":
+    st.subheader("📈 Opportunités et revenus de SOW IA")
     st.caption(
         "Pilotez les niches commerciales, les offres et les prévisions. "
         "Les montants saisis ici sont des estimations, pas des ventes encaissées."
