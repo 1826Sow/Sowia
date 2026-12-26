@@ -186,19 +186,28 @@ const server = http.createServer(async (req, res) => {
   if (req.method === "GET" && pathname === "/healthz") {
     res.writeHead(200); return res.end(JSON.stringify({
       ok: true, service: "sowia-paddle-sandbox",
-      checkout_ready: Boolean(API_KEY && SUPABASE_URL && SUPABASE_ANON_KEY),
+      checkout_ready: Boolean(API_KEY && SUPABASE_URL && SUPABASE_ANON_KEY && SUPABASE_SERVICE_ROLE_KEY),
       webhook_ready: Boolean(PADDLE_WEBHOOK_SECRET && SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY),
       environment: "sandbox"
     }));
   }
   if (req.method === "POST" && pathname === "/checkout") {
-    if (!API_KEY || !SUPABASE_URL || !SUPABASE_ANON_KEY) return sendJson(res, 503, { ok: false, error: "Sandbox checkout is not configured." });
+    if (!API_KEY || !SUPABASE_URL || !SUPABASE_ANON_KEY || !SUPABASE_SERVICE_ROLE_KEY) return sendJson(res, 503, { ok: false, error: "Sandbox checkout is not configured." });
     try {
       const user = await authenticatedSupabaseUser(req);
       if (!user) return sendJson(res, 401, { ok: false, error: "Authentication required." });
       const raw = await readRequestBody(req, 8192), input = JSON.parse(raw || "{}");
       const plan = String(input.plan || "").toLowerCase(), cycle = String(input.billing_cycle || "").toLowerCase();
       if (!Object.hasOwn(priceIds, plan) || !["monthly", "yearly"].includes(cycle)) return sendJson(res, 400, { ok: false, error: "Invalid plan or billing cycle." });
+      const userFilter = encodeURIComponent(user.id);
+      const [oneTimeEntitlements, paypalSubscriptions, paddleSubscriptions] = await Promise.all([
+        supabaseAdmin("sowia_entitlements?select=user_id&user_id=eq." + userFilter + "&plan=eq.premium&provider=eq.paypal&status=eq.active&paypal_access_blocked=eq.false&limit=1"),
+        supabaseAdmin("sowia_subscriptions?select=user_id&user_id=eq." + userFilter + "&provider=eq.paypal&status=eq.active&limit=1"),
+        supabaseAdmin("sowia_paddle_subscriptions?select=user_id&user_id=eq." + userFilter + "&status=in.(active,trialing)&limit=1")
+      ]);
+      if ([oneTimeEntitlements, paypalSubscriptions, paddleSubscriptions].some(rows => Array.isArray(rows) && rows.length > 0)) {
+        return sendJson(res, 409, { ok: false, error: "An active SOW IA Premium entitlement or subscription already exists." });
+      }
       const transaction = await paddle("/transactions", "POST", {
         items: [{ price_id: priceIds[plan][cycle], quantity: 1 }],
         collection_mode: "automatic",
