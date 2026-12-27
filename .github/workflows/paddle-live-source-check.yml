@@ -1,0 +1,33 @@
+name: Paddle Live isolated service validation
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "paddle-live-service/**"
+      - ".github/workflows/paddle-live-source-check.yml"
+  push:
+    branches:
+      - paddle-live-isolated-service-v2
+    paths:
+      - "paddle-live-service/**"
+      - ".github/workflows/paddle-live-source-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  node-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check JavaScript syntax
+        run: node --check paddle-live-service/server.js
+      - name: Validate package metadata
+        run: node -e "const p=require('./paddle-live-service/package.json'); if(p.name!=='sowia-paddle-live-service'||!p.scripts?.start) process.exit(1)"
