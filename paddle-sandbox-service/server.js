@@ -45,33 +45,46 @@ async function inspectPermissions() {
 async function createCatalog() {
   const output = [];
   const generatedPriceIds = {};
+  const existingProducts = await paddle("/products?per_page=100");
+  const productRows = Array.isArray(existingProducts) ? existingProducts : [];
   for (const plan of plans) {
-    const product = await paddle("/products", "POST", {
-      name: `SOW IA ${plan.name}`,
-      description: `SOW IA subscription plan — ${plan.name}`,
-      tax_category: "saas"
-    }, `sowia-${ENVIRONMENT}-product-${plan.name.toLowerCase()}-v1`);
+    const productName = `SOW IA ${plan.name}`;
+    let product = productRows.find(item => item.name === productName);
+    if (!product) {
+      product = await paddle("/products", "POST", {
+        name: productName,
+        description: `SOW IA subscription plan — ${plan.name}`,
+        tax_category: "saas"
+      }, `sowia-${ENVIRONMENT}-product-${plan.name.toLowerCase()}-v1`);
+      productRows.push(product);
+    }
 
+    const existingPricesResponse = await paddle("/prices?product_id=" + encodeURIComponent(product.id) + "&per_page=100");
+    const existingPrices = Array.isArray(existingPricesResponse) ? existingPricesResponse : [];
     const prices = [];
     generatedPriceIds[plan.name.toLowerCase()] = {};
     for (const cycle of ["Monthly", "Yearly"]) {
       const monthly = cycle === "Monthly";
-      const amount = monthly ? plan.usdMonthly : plan.usdYearly;
-      const overrides = [
-        { country_codes: ["GB"], unit_price: { amount: monthly ? plan.gbpMonthly : plan.gbpYearly, currency_code: "GBP" } },
-        { country_codes: ["IE"], unit_price: { amount: monthly ? plan.eurMonthly : plan.eurYearly, currency_code: "EUR" } },
-        { country_codes: ["AU"], unit_price: { amount: monthly ? plan.audMonthly : plan.audYearly, currency_code: "AUD" } }
-      ];
-      const price = await paddle("/prices", "POST", {
-        product_id: product.id,
-        description: `${plan.name} — ${cycle.toLowerCase()} subscription; 7-day free trial`,
-        name: `${cycle} — ${plan.name}`,
-        billing_cycle: { interval: monthly ? "month" : "year", frequency: 1 },
-        trial_period: { interval: "day", frequency: 7, requires_payment_method: true },
-        unit_price: { amount, currency_code: "USD" },
-        unit_price_overrides: overrides,
-        tax_mode: "account_setting"
-      }, `sowia-${ENVIRONMENT}-price-${plan.name.toLowerCase()}-${cycle.toLowerCase()}-v1`);
+      const priceName = `${cycle} — ${plan.name}`;
+      let price = existingPrices.find(item => item.name === priceName);
+      if (!price) {
+        const overrides = [
+          { country_codes: ["GB"], unit_price: { amount: monthly ? plan.gbpMonthly : plan.gbpYearly, currency_code: "GBP" } },
+          { country_codes: ["IE"], unit_price: { amount: monthly ? plan.eurMonthly : plan.eurYearly, currency_code: "EUR" } },
+          { country_codes: ["AU"], unit_price: { amount: monthly ? plan.audMonthly : plan.audYearly, currency_code: "AUD" } }
+        ];
+        price = await paddle("/prices", "POST", {
+          product_id: product.id,
+          description: `${plan.name} — ${cycle.toLowerCase()} subscription; 7-day free trial`,
+          name: priceName,
+          billing_cycle: { interval: monthly ? "month" : "year", frequency: 1 },
+          trial_period: { interval: "day", frequency: 7, requires_payment_method: true },
+          unit_price: { amount: monthly ? plan.usdMonthly : plan.usdYearly, currency_code: "USD" },
+          unit_price_overrides: overrides,
+          tax_mode: "account_setting"
+        }, `sowia-${ENVIRONMENT}-price-${plan.name.toLowerCase()}-${cycle.toLowerCase()}-v1`);
+        existingPrices.push(price);
+      }
       generatedPriceIds[plan.name.toLowerCase()][cycle.toLowerCase()] = price.id;
       prices.push({ cycle, id: price.id, currency: price.unit_price?.currency_code, amount: price.unit_price?.amount });
     }
@@ -281,6 +294,10 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, "0.0.0.0", () => {
   console.log(`SOW IA Paddle ${ENVIRONMENT} service listening on ${PORT}`);
+  if (!priceIds && ENVIRONMENT === "live" && process.env.PADDLE_AUTO_PROVISION_CATALOG === "true" && API_KEY) {
+    createCatalog().then(catalog => console.log("PADDLE_LIVE_CATALOG_READY " + JSON.stringify(catalog)))
+      .catch(error => console.error("PADDLE_LIVE_CATALOG_PROVISION_FAILED", error?.message || "unknown"));
+  }
   if (API_KEY) inspectPermissions().then(result => {
     const safe = { ok: result.ok, http_status: result.http_status || null, environment: result.environment || null, auth_method: result.auth_method || null, account_id: result.account_id || null, permissions: result.permissions || null, request_id: result.request_id || null, error: result.error || null };
     console.log("PADDLE_SANDBOX_PERMISSION_DIAGNOSTIC " + JSON.stringify(safe));
