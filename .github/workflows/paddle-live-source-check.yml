@@ -1,6 +1,12 @@
 name: Paddle Live source validation
 
 on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "paddle-sandbox-service/**"
+      - ".github/workflows/paddle-live-source-check.yml"
   push:
     branches:
       - paddle-live-isolated-v1
