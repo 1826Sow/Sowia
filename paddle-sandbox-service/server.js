@@ -67,6 +67,18 @@ async function createCatalog() {
       const monthly = cycle === "Monthly";
       const priceName = `${cycle} — ${plan.name}`;
       let price = existingPrices.find(item => item.name === priceName);
+      const expectedAmount = monthly ? plan.usdMonthly : plan.usdYearly;
+      const expectedInterval = monthly ? "month" : "year";
+      if (price && (
+        String(price.unit_price?.amount) !== expectedAmount ||
+        price.unit_price?.currency_code !== "USD" ||
+        price.billing_cycle?.interval !== expectedInterval ||
+        Number(price.billing_cycle?.frequency) !== 1 ||
+        price.trial_period?.interval !== "day" ||
+        Number(price.trial_period?.frequency) !== 7
+      )) {
+        throw new Error(`Existing Live price configuration mismatch for ${priceName}; refusing to enable checkout.`);
+      }
       if (!price) {
         const overrides = [
           { country_codes: ["GB"], unit_price: { amount: monthly ? plan.gbpMonthly : plan.gbpYearly, currency_code: "GBP" } },
