@@ -313,5 +313,5 @@ server.listen(PORT, "0.0.0.0", () => {
   if (API_KEY) inspectPermissions().then(result => {
     const safe = { ok: result.ok, http_status: result.http_status || null, environment: result.environment || null, auth_method: result.auth_method || null, account_id: result.account_id || null, permissions: result.permissions || null, request_id: result.request_id || null, error: result.error || null };
     console.log("PADDLE_PERMISSION_DIAGNOSTIC " + JSON.stringify(safe));
-  }).catch(() => console.log("PADDLE_SANDBOX_PERMISSION_DIAGNOSTIC failed"));
+  }).catch(() => console.log("PADDLE_PERMISSION_DIAGNOSTIC failed"));
 });
