@@ -9,7 +9,7 @@ on:
       - ".github/workflows/paddle-live-source-check.yml"
   push:
     branches:
-      - paddle-live-isolated-v1
+      - paddle-live-clean-v1
     paths:
       - "paddle-sandbox-service/**"
       - ".github/workflows/paddle-live-source-check.yml"
