@@ -222,7 +222,7 @@ const server = http.createServer(async (req, res) => {
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   if (req.method === "GET" && (pathname === "/" || pathname === "/index.html")) {
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-    return res.end(`<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SOW IA · Paddle Live</title><body style="font:16px system-ui;max-width:620px;margin:50px auto;padding:20px"><h1>SOW IA · Catalogue Paddle</h1><p>Cette page déclenche la création des 3 produits et de leurs 6 tarifs dans l’environnement configuré.</p><label>Colle ici la même clé API Sandbox que tu as enregistrée dans Render :</label><p><input id="key" type="password" autocomplete="off" style="box-sizing:border-box;width:100%;padding:12px;margin:10px 0"></p><button id="go" style="padding:12px 18px">Créer le catalogue Sandbox</button><pre id="out" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre><script>document.getElementById("go").onclick=async()=>{const key=document.getElementById("key").value;if(!key)return;const b=document.getElementById("go"),o=document.getElementById("out");b.disabled=true;o.textContent="Création en cours…";try{const r=await fetch("/provision",{method:"POST",headers:{"x-setup-token":key}});const t=await r.text();o.textContent=t; if(!r.ok)b.disabled=false;else document.getElementById("key").value=""}catch(e){o.textContent=String(e);b.disabled=false}};</script></body></html>`);
+    return res.end(`<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SOW IA · Paddle Live</title><body style="font:16px system-ui;max-width:620px;margin:50px auto;padding:20px"><h1>SOW IA · Catalogue Paddle</h1><p>Cette page déclenche la création des 3 produits et de leurs 6 tarifs dans l’environnement configuré.</p><label>Colle ici la clé API Live configurée dans Render :</label><p><input id="key" type="password" autocomplete="off" style="box-sizing:border-box;width:100%;padding:12px;margin:10px 0"></p><button id="go" style="padding:12px 18px">Créer le catalogue Live</button><pre id="out" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre><script>document.getElementById("go").onclick=async()=>{const key=document.getElementById("key").value;if(!key)return;const b=document.getElementById("go"),o=document.getElementById("out");b.disabled=true;o.textContent="Création en cours…";try{const r=await fetch("/provision",{method:"POST",headers:{"x-setup-token":key}});const t=await r.text();o.textContent=t; if(!r.ok)b.disabled=false;else document.getElementById("key").value=""}catch(e){o.textContent=String(e);b.disabled=false}};</script></body></html>`);
   }
 
   if (req.method === "GET" && pathname === "/healthz") {
@@ -234,7 +234,7 @@ const server = http.createServer(async (req, res) => {
     }));
   }
   if (req.method === "POST" && pathname === "/checkout") {
-    if (!API_KEY || !SUPABASE_URL || !SUPABASE_ANON_KEY || !SUPABASE_SERVICE_ROLE_KEY) return sendJson(res, 503, { ok: false, error: "Sandbox checkout is not configured." });
+    if (!API_KEY || !SUPABASE_URL || !SUPABASE_ANON_KEY || !SUPABASE_SERVICE_ROLE_KEY) return sendJson(res, 503, { ok: false, error: "Live checkout is not configured." });
     try {
       const user = await authenticatedSupabaseUser(req);
       if (!user) return sendJson(res, 401, { ok: false, error: "Authentication required." });
@@ -257,10 +257,10 @@ const server = http.createServer(async (req, res) => {
       }, "sowia-" + user.id + "-" + plan + "-" + cycle + "-" + crypto.randomUUID());
       const checkoutUrl = transaction?.checkout?.url;
       if (typeof checkoutUrl !== "string" || !checkoutUrl.startsWith("https://")) return sendJson(res, 502, { ok: false, error: "Paddle did not return a secure checkout URL." });
-      return sendJson(res, 200, { ok: true, environment: "sandbox", transaction_id: transaction.id, checkout_url: checkoutUrl });
+      return sendJson(res, 200, { ok: true, environment: ENVIRONMENT, transaction_id: transaction.id, checkout_url: checkoutUrl });
     } catch (error) {
-      console.error("PADDLE_SANDBOX_CHECKOUT_ERROR", error?.message || "unknown");
-      return sendJson(res, 502, { ok: false, error: "Unable to prepare Sandbox checkout." });
+      console.error("PADDLE_CHECKOUT_ERROR", error?.message || "unknown");
+      return sendJson(res, 502, { ok: false, error: "Unable to prepare Live checkout." });
     }
   }
   if (req.method === "POST" && pathname === "/webhooks/paddle") {
@@ -271,7 +271,7 @@ const server = http.createServer(async (req, res) => {
       const result = await processPaddleWebhook(JSON.parse(raw));
       return sendJson(res, 200, { ok: true, ...result });
     } catch (error) {
-      console.error("PADDLE_SANDBOX_WEBHOOK_ERROR", error?.message || "unknown");
+      console.error("PADDLE_WEBHOOK_ERROR", error?.message || "unknown");
       return sendJson(res, 500, { ok: false, error: "Webhook processing failed; Paddle may retry." });
     }
   }
@@ -296,7 +296,7 @@ const server = http.createServer(async (req, res) => {
     }
     try {
       const result = await createCatalog();
-      res.writeHead(200); return res.end(JSON.stringify({ ok: true, environment: "sandbox", products: result }, null, 2));
+      res.writeHead(200); return res.end(JSON.stringify({ ok: true, environment: ENVIRONMENT, products: result }, null, 2));
     } catch (error) {
       res.writeHead(502); return res.end(JSON.stringify({ ok: false, error: error.message }));
     }
@@ -312,6 +312,6 @@ server.listen(PORT, "0.0.0.0", () => {
   }
   if (API_KEY) inspectPermissions().then(result => {
     const safe = { ok: result.ok, http_status: result.http_status || null, environment: result.environment || null, auth_method: result.auth_method || null, account_id: result.account_id || null, permissions: result.permissions || null, request_id: result.request_id || null, error: result.error || null };
-    console.log("PADDLE_SANDBOX_PERMISSION_DIAGNOSTIC " + JSON.stringify(safe));
+    console.log("PADDLE_PERMISSION_DIAGNOSTIC " + JSON.stringify(safe));
   }).catch(() => console.log("PADDLE_SANDBOX_PERMISSION_DIAGNOSTIC failed"));
 });
