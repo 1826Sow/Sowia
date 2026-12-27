@@ -4697,13 +4697,16 @@ elif page == "Économie SOW IA":
 elif page == "Abonnement":
     st.subheader(translate_ui("👑 Abonnement Premium", language))
     st.write("Consultez ici l’état de votre accès Premium et les informations de votre abonnement.")
+    st.caption("Abonnement mensuel récurrent à 9,90 € : il reste distinct du paiement ponctuel Premium et conserve le parcours PayPal existant.")
     if not cloud_mode or current_user is None:
         st.warning("Connectez-vous à votre espace personnel pour consulter vos droits Premium.")
     else:
         entitlement = None
         subscription = None
+        paddle_subscription = None
         entitlement_read_failed = False
         subscription_read_failed = False
+        paddle_subscription_read_failed = False
         try:
             entitlement = premium_access.get_entitlement(supabase_client, current_user)
         except Exception:
@@ -4713,15 +4716,27 @@ elif page == "Abonnement":
                 subscription = premium_access.get_active_subscription(supabase_client, current_user)
             except Exception:
                 subscription_read_failed = True
-        if entitlement_read_failed and subscription_read_failed:
+        if entitlement is None and subscription is None:
+            try:
+                paddle_subscription = premium_access.get_active_paddle_subscription(supabase_client, current_user)
+            except Exception:
+                paddle_subscription_read_failed = True
+        if entitlement_read_failed and subscription_read_failed and paddle_subscription_read_failed:
             st.error("Impossible de vérifier vos droits auprès de Supabase.")
 
-        if entitlement or subscription:
+        if entitlement or subscription or paddle_subscription:
             st.success("Votre accès SOW IA Premium est actif.")
             if subscription:
-                st.caption("Abonnement mensuel PayPal actif · renouvellement vérifié côté serveur.")
+                st.caption("Abonnement récurrent PayPal actif · renouvellement vérifié côté serveur.")
                 if subscription.get("next_billing_time"):
                     st.caption(f"Prochaine échéance indiquée par PayPal : {subscription['next_billing_time']}")
+            elif paddle_subscription:
+                paddle_plan = str(paddle_subscription.get("plan") or "—").title()
+                paddle_cycle = "annuel" if paddle_subscription.get("billing_cycle") == "yearly" else "mensuel"
+                paddle_status = str(paddle_subscription.get("status") or "").lower()
+                st.caption(f"Abonnement Paddle Sandbox · {paddle_plan} · {paddle_cycle} · {paddle_status}")
+                if paddle_subscription.get("current_period_ends_at"):
+                    st.caption(f"Fin de période indiquée par Paddle : {paddle_subscription['current_period_ends_at']}")
             else:
                 provider = str(entitlement.get("provider") or "—").strip().lower()
                 # Older entitlement rows may contain NULL amount/currency values.
@@ -4751,6 +4766,62 @@ elif page == "Abonnement":
                     )
             st.write("Votre droit d’accès est enregistré sur votre compte et sera retrouvé lors de vos prochaines connexions.")
         else:
+            st.markdown("#### Abonnement Paddle · Sandbox")
+            st.info("Parcours de test uniquement : aucun paiement réel et aucun accès Premium avant confirmation du webhook Paddle signé.")
+            paddle_plan_label = st.selectbox(
+                "Forfait Paddle",
+                ["Starter", "Pro", "Advanced"],
+                key="sowia_paddle_sandbox_plan",
+            )
+            paddle_cycle_label = st.radio(
+                "Périodicité Paddle",
+                ["Mensuel", "Annuel"],
+                horizontal=True,
+                key="sowia_paddle_sandbox_cycle",
+            )
+            if st.button(
+                "Préparer mon checkout Paddle Sandbox",
+                key="prepare_paddle_sandbox_checkout",
+                use_container_width=True,
+            ):
+                try:
+                    session_response = supabase_client.auth.get_session()
+                    auth_session = getattr(session_response, "session", session_response)
+                    access_token = getattr(auth_session, "access_token", None)
+                    if not access_token:
+                        raise RuntimeError("Session Supabase expirée. Reconnectez-vous.")
+                    import requests
+                    checkout_response = requests.post(
+                        "https://sowia-paddle-sandbox.onrender.com/checkout",
+                        headers={"Authorization": "Bearer " + str(access_token)},
+                        json={
+                            "plan": paddle_plan_label.lower(),
+                            "billing_cycle": "monthly" if paddle_cycle_label == "Mensuel" else "yearly",
+                        },
+                        timeout=25,
+                    )
+                    checkout_data = checkout_response.json()
+                    if not checkout_response.ok or checkout_data.get("ok") is not True:
+                        raise RuntimeError("Le service Paddle Sandbox n'est pas encore configuré ou a refusé la demande.")
+                    from urllib.parse import urlparse
+                    checkout_url = str(checkout_data.get("checkout_url") or "")
+                    checkout_host = (urlparse(checkout_url).hostname or "").lower()
+                    if not checkout_url.startswith("https://") or not checkout_host.endswith("paddle.com") or "sandbox" not in checkout_host:
+                        raise RuntimeError("Paddle n'a pas retourné une adresse de checkout Sandbox valide.")
+                    st.session_state["sowia_paddle_sandbox_checkout_url"] = checkout_url
+                    st.success("Checkout Sandbox préparé. Aucun accès Premium n'est encore accordé.")
+                except Exception as paddle_error:
+                    st.session_state.pop("sowia_paddle_sandbox_checkout_url", None)
+                    st.error("Impossible de préparer le checkout Paddle Sandbox.")
+                    st.caption("Diagnostic technique (sans identifiants) : " + type(paddle_error).__name__)
+            paddle_checkout_url = st.session_state.get("sowia_paddle_sandbox_checkout_url")
+            if paddle_checkout_url:
+                st.link_button(
+                    "Continuer vers Paddle Sandbox",
+                    paddle_checkout_url,
+                    use_container_width=True,
+                )
+
             # One-time Premium checkout runs through an authenticated Supabase Edge Function.
             # The PayPal secret and service-role key are never read by Streamlit.
             if paypal_edge.checkout_enabled():

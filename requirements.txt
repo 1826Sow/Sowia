@@ -1,6 +1,6 @@
 streamlit==1.67.0
 openai==3.50.0
-pypdf>=7.0.1
+pypdf>=7.2.0
 pypdfium2>=4.30
 pytesseract>=0.3.13
 python-dotenv>=1.0
@@ -10,9 +10,9 @@ stripe==16.1.0
 pytest>=8.0
 supabase>=2.20,<3
 reportlab>=4.2
-qrcode[pil]>=8.0
+qrcode>=8.0
 # FINAL TEC dual-approval security adapters
 cryptography>=50,<51
 rfc8785>=0.1.4,<1
 PyJWT[crypto]>=2.10,<3
-Pillow>=10.0
+Pillow @ git+https://github.com/python-pillow/Pillow.git@f1d7ae17507a9131ee5f7599dd045a6ef4d40e08

@@ -34,7 +34,7 @@ numpy==2.4.6
 openai==3.50.0
 packaging==26.3
 pandas==3.1.1
-pillow==13.0.0
+Pillow @ git+https://github.com/python-pillow/Pillow.git@f1d7ae17507a9131ee5f7599dd045a6ef4d40e08
 pluggy==1.7.0
 postgrest==2.34.1
 primp==2.0.1
@@ -47,14 +47,14 @@ pydantic==2.14.3
 pydeck==0.9.3
 pygments==2.21.0
 PyJWT[crypto]==2.15.1
-pypdf==7.1.0
+pypdf==7.2.0
 pypdfium2==5.15.2
 pytesseract==0.3.13
 pytest==9.2.0
 python-dateutil==4.0.0
 python-dotenv==1.2.4
 python-multipart==0.0.33
-qrcode[pil]==8.2
+qrcode==8.2
 realtime==2.34.1
 referencing==0.37.0
 reportlab==5.1.0

@@ -9,3 +9,5 @@ main = "worker.js"
 directory = "./public-site"
 binding = "ASSETS"
 run_worker_first = ["/wake"]
+
+[previews]

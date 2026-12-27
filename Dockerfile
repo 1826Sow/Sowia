@@ -1,4 +1,9 @@
 FROM python:3.11-slim
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential pkg-config zlib1g-dev libjpeg62-turbo-dev libfreetype6-dev \
+    liblcms2-dev libopenjp2-7-dev libtiff-dev libwebp-dev libharfbuzz-dev \
+    libfribidi-dev libxcb1-dev \
+    && rm -rf /var/lib/apt/lists/*
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 WORKDIR /app
