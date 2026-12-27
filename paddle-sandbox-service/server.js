@@ -3,7 +3,8 @@ import crypto from "node:crypto";
 
 const PORT = Number(process.env.PORT || 10000);
 const API_KEY = process.env.PADDLE_API_KEY;
-const BASE = "https://sandbox-api.paddle.com";
+const BASE = process.env.PADDLE_API_BASE_URL || "https://api.paddle.com";
+const ENVIRONMENT = BASE.includes("sandbox-api.paddle.com") ? "sandbox" : "live";
 
 const plans = [
   { name: "Starter", usdMonthly: "1000", usdYearly: "10000", gbpMonthly: "800", gbpYearly: "8000", eurMonthly: "900", eurYearly: "9000", audMonthly: "1500", audYearly: "15000" },
@@ -43,14 +44,16 @@ async function inspectPermissions() {
 
 async function createCatalog() {
   const output = [];
+  const generatedPriceIds = {};
   for (const plan of plans) {
     const product = await paddle("/products", "POST", {
       name: `SOW IA ${plan.name}`,
       description: `SOW IA subscription plan — ${plan.name}`,
       tax_category: "saas"
-    }, `sowia-sandbox-product-${plan.name.toLowerCase()}-v1`);
+    }, `sowia-${ENVIRONMENT}-product-${plan.name.toLowerCase()}-v1`);
 
     const prices = [];
+    generatedPriceIds[plan.name.toLowerCase()] = {};
     for (const cycle of ["Monthly", "Yearly"]) {
       const monthly = cycle === "Monthly";
       const amount = monthly ? plan.usdMonthly : plan.usdYearly;
@@ -68,11 +71,13 @@ async function createCatalog() {
         unit_price: { amount, currency_code: "USD" },
         unit_price_overrides: overrides,
         tax_mode: "account_setting"
-      }, `sowia-sandbox-price-${plan.name.toLowerCase()}-${cycle.toLowerCase()}-v1`);
+      }, `sowia-${ENVIRONMENT}-price-${plan.name.toLowerCase()}-${cycle.toLowerCase()}-v1`);
+      generatedPriceIds[plan.name.toLowerCase()][cycle.toLowerCase()] = price.id;
       prices.push({ cycle, id: price.id, currency: price.unit_price?.currency_code, amount: price.unit_price?.amount });
     }
     output.push({ plan: plan.name, product_id: product.id, prices });
   }
+  priceIds = generatedPriceIds;
   return output;
 }
 
@@ -82,11 +87,8 @@ const SUPABASE_URL = String(process.env.SUPABASE_URL || "").replace(/\/+$/, "");
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || "";
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 const PADDLE_WEBHOOK_SECRET = process.env.PADDLE_WEBHOOK_SECRET || "";
-const priceIds = {
-  starter: { monthly: "pri_01mastm8aaajsdtvkr4b6rdyat", yearly: "pri_01mastm8f20hs9pmx8f7fjy28k" },
-  pro: { monthly: "pri_01mastm8sbs0s0bsryzd5as5q8", yearly: "pri_01mastm8xp8d2qavyw172ckmcz" },
-  advanced: { monthly: "pri_01mastm9733an620h1t94ppxdh", yearly: "pri_01mastm9bdxtsk521tdjad6gwa" }
-};
+let priceIds = null;
+try { priceIds = process.env.PADDLE_PRICE_IDS_JSON ? JSON.parse(process.env.PADDLE_PRICE_IDS_JSON) : null; } catch { priceIds = null; }
 function readRequestBody(req, maxBytes = 32768) {
   return new Promise((resolve, reject) => {
     const chunks = []; let size = 0;
@@ -195,15 +197,15 @@ const server = http.createServer(async (req, res) => {
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   if (req.method === "GET" && (pathname === "/" || pathname === "/index.html")) {
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-    return res.end(`<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SOW IA · Paddle Sandbox</title><body style="font:16px system-ui;max-width:620px;margin:50px auto;padding:20px"><h1>SOW IA · Catalogue Sandbox</h1><p>Cette page déclenche uniquement la création des 3 produits et de leurs 6 tarifs dans Paddle Sandbox.</p><label>Colle ici la même clé API Sandbox que tu as enregistrée dans Render :</label><p><input id="key" type="password" autocomplete="off" style="box-sizing:border-box;width:100%;padding:12px;margin:10px 0"></p><button id="go" style="padding:12px 18px">Créer le catalogue Sandbox</button><pre id="out" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre><script>document.getElementById("go").onclick=async()=>{const key=document.getElementById("key").value;if(!key)return;const b=document.getElementById("go"),o=document.getElementById("out");b.disabled=true;o.textContent="Création en cours…";try{const r=await fetch("/provision",{method:"POST",headers:{"x-setup-token":key}});const t=await r.text();o.textContent=t; if(!r.ok)b.disabled=false;else document.getElementById("key").value=""}catch(e){o.textContent=String(e);b.disabled=false}};</script></body></html>`);
+    return res.end(`<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SOW IA · Paddle Live</title><body style="font:16px system-ui;max-width:620px;margin:50px auto;padding:20px"><h1>SOW IA · Catalogue Paddle</h1><p>Cette page déclenche la création des 3 produits et de leurs 6 tarifs dans l’environnement configuré.</p><label>Colle ici la même clé API Sandbox que tu as enregistrée dans Render :</label><p><input id="key" type="password" autocomplete="off" style="box-sizing:border-box;width:100%;padding:12px;margin:10px 0"></p><button id="go" style="padding:12px 18px">Créer le catalogue Sandbox</button><pre id="out" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre><script>document.getElementById("go").onclick=async()=>{const key=document.getElementById("key").value;if(!key)return;const b=document.getElementById("go"),o=document.getElementById("out");b.disabled=true;o.textContent="Création en cours…";try{const r=await fetch("/provision",{method:"POST",headers:{"x-setup-token":key}});const t=await r.text();o.textContent=t; if(!r.ok)b.disabled=false;else document.getElementById("key").value=""}catch(e){o.textContent=String(e);b.disabled=false}};</script></body></html>`);
   }
 
   if (req.method === "GET" && pathname === "/healthz") {
     res.writeHead(200); return res.end(JSON.stringify({
-      ok: true, service: "sowia-paddle-sandbox",
-      checkout_ready: Boolean(API_KEY && SUPABASE_URL && SUPABASE_ANON_KEY && SUPABASE_SERVICE_ROLE_KEY),
+      ok: true, service: "sowia-paddle-" + ENVIRONMENT,
+      checkout_ready: Boolean(API_KEY && SUPABASE_URL && SUPABASE_ANON_KEY && SUPABASE_SERVICE_ROLE_KEY && priceIds),
       webhook_ready: Boolean(PADDLE_WEBHOOK_SECRET && SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY),
-      environment: "sandbox"
+      environment: ENVIRONMENT
     }));
   }
   if (req.method === "POST" && pathname === "/checkout") {
@@ -213,7 +215,7 @@ const server = http.createServer(async (req, res) => {
       if (!user) return sendJson(res, 401, { ok: false, error: "Authentication required." });
       const raw = await readRequestBody(req, 8192), input = JSON.parse(raw || "{}");
       const plan = String(input.plan || "").toLowerCase(), cycle = String(input.billing_cycle || "").toLowerCase();
-      if (!Object.hasOwn(priceIds, plan) || !["monthly", "yearly"].includes(cycle)) return sendJson(res, 400, { ok: false, error: "Invalid plan or billing cycle." });
+      if (!priceIds || !Object.hasOwn(priceIds, plan) || !["monthly", "yearly"].includes(cycle) || !priceIds[plan]?.[cycle]) return sendJson(res, 400, { ok: false, error: "Invalid plan or billing cycle." });
       const userFilter = encodeURIComponent(user.id);
       const [oneTimeEntitlements, paypalSubscriptions, paddleSubscriptions] = await Promise.all([
         supabaseAdmin("sowia_entitlements?select=user_id&user_id=eq." + userFilter + "&plan=eq.premium&provider=eq.paypal&status=eq.active&paypal_access_blocked=eq.false&limit=1"),
@@ -226,7 +228,7 @@ const server = http.createServer(async (req, res) => {
       const transaction = await paddle("/transactions", "POST", {
         items: [{ price_id: priceIds[plan][cycle], quantity: 1 }],
         collection_mode: "automatic",
-        custom_data: { sowia_user_id: user.id, plan, billing_cycle: cycle, integration: "sowia-paddle-sandbox" }
+        custom_data: { sowia_user_id: user.id, plan, billing_cycle: cycle, integration: "sowia-paddle-" + ENVIRONMENT }
       }, "sowia-" + user.id + "-" + plan + "-" + cycle + "-" + crypto.randomUUID());
       const checkoutUrl = transaction?.checkout?.url;
       if (typeof checkoutUrl !== "string" || !checkoutUrl.startsWith("https://")) return sendJson(res, 502, { ok: false, error: "Paddle did not return a secure checkout URL." });
@@ -278,7 +280,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, "0.0.0.0", () => {
-  console.log(`SOW IA Paddle Sandbox service listening on ${PORT}`);
+  console.log(`SOW IA Paddle ${ENVIRONMENT} service listening on ${PORT}`);
   if (API_KEY) inspectPermissions().then(result => {
     const safe = { ok: result.ok, http_status: result.http_status || null, environment: result.environment || null, auth_method: result.auth_method || null, account_id: result.account_id || null, permissions: result.permissions || null, request_id: result.request_id || null, error: result.error || null };
     console.log("PADDLE_SANDBOX_PERMISSION_DIAGNOSTIC " + JSON.stringify(safe));
